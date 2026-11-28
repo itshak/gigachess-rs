@@ -1700,7 +1700,13 @@ impl Board {
                 let mut candidates=((p[2]|p[4])&bishop_ray|(p[3]|p[4])&rook_ray)&allowed;
                 #[cfg(not(all(feature="exp-ray-combined",not(feature="exp-slider-planes"),not(feature="exp-implicit-queen"))))]
                 let mut candidates=bishops|rooks;
-                #[cfg(feature="exp-checker-magic")]
+                #[cfg(feature="exp-hq-checkers")]
+                {
+                    if bishops!=0{result|=attacks::hq_bishop(sq,occ)&bishops;}
+                    if rooks!=0{result|=attacks::hq_rook(sq,occ)&rooks;}
+                    candidates=0;
+                }
+                #[cfg(all(feature="exp-checker-magic",not(feature="exp-hq-checkers")))]
                 {
                     if bishops!=0{result|=attacks::bishop_attacks(sq,occ)&bishops;}
                     if rooks!=0{result|=attacks::rook_attacks(sq,occ)&rooks;}

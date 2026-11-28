@@ -12,6 +12,10 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-hq-bishop = []
+exp-hq-rook = []
+exp-hq-checkers = []
+exp-hq-rbit = []
 exp-vector-role-checkers = ["exp-vector-role-mutation"]
 exp-vector-role-mutation = []
 exp-vector-role-capture = ["exp-vector-role-mutation"]

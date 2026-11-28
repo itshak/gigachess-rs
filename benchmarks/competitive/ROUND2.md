@@ -883,3 +883,22 @@ and all peers profile-optimized together; paired unprofiled
 baseline has identical features for PGO runs, O for vector runs.
 Use toolchain-matched llvm-profdata via llvm-tools-preview.
 Four configs x six platforms. Round30/31 evidence archived.
+
+## Round 33: small-table arithmetic slider attacks
+Round32 release and deep perft passed. First local vector-all
+screen trusted 1.112x, checked 1.149x, materialize 0.687x,
+full perft 0.823x. Capture-only screen trusted 1.084x
+(min 1.032x), checked 1.140x, materialize 1.271x,
+full perft 1.199x; some large shifts on unrelated operations
+indicate machine drift. Fused screen and all CI still pending.
+Do not promote yet.
+New independent hyperbola quintessence line arithmetic:
+byte reverse file/diagonal, small 8x256 byte rank table;
+alternative full bit reverse intended for AArch64 RBIT.
+Origin excluded from occupancy, nearest blockers included.
+Test bishop-only, all sliders, checker-only, and RBIT variant.
+No change to wire, hash/checker or board contracts. Both
+arithmetic variants passed exhaustive occupancy subsets on
+all rook/bishop rays, with source present/absent and irrelevant
+squares occupied. Full targeted regression gate also run.
+Prioritize ARM/Mac evidence, retain PEXT native control.
