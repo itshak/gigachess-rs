@@ -1531,6 +1531,20 @@ impl Board {
                         }
                     }
                 }
+                #[cfg(feature="exp-checker-two-ended")]
+                while candidates!=0{
+                    // Lowest and highest candidate are independent;
+                    // for a single bit both lookups coincide and OR
+                    // preserves it. Never index an empty mask.
+                    let lo=candidates.trailing_zeros() as usize;
+                    let hi=63-candidates.leading_zeros() as usize;
+                    let a=1u64<<lo;let b=1u64<<hi;
+                    candidates&=!(a|b);
+                    let clear_a=crate::bitboard::between_for_geometry(k,lo)&occ==0;
+                    let clear_b=crate::bitboard::between_for_geometry(k,hi)&occ==0;
+                    result|=(a&0u64.wrapping_sub(clear_a as u64))|(b&0u64.wrapping_sub(clear_b as u64));
+                }
+                #[cfg(not(feature="exp-checker-two-ended"))]
                 while candidates!=0{
                     #[cfg(feature="exp-checker-lowbit")]
                     {
@@ -2959,7 +2973,18 @@ impl Board {
                         let king_mask=(3u8<<((1-ui)*2))&0u8.wrapping_sub((role==5) as u8);
                         old&(CLEAR[from as usize]|CLEAR[to as usize]|king_mask)
                     };
-                    #[cfg(not(feature="exp-castle-delta-std"))]
+                    #[cfg(all(feature="exp-castle-delta-pair",not(feature="exp-castle-delta-std")))]
+                    let cleared=if self.is_chess960(){old&!self.castle_rights_after(role,us,from,to)}else{
+                        static PAIR:[u8;4096]={
+                            let mut t=[0;4096];let mut i=0;
+                            let mut clear=[0u8;64];clear[0]=2;clear[4]=3;clear[7]=1;
+                            clear[56]=8;clear[60]=12;clear[63]=4;
+                            while i<4096{t[i]=clear[i&63]|clear[i>>6];i+=1;}t
+                        };
+                        let king=(3u8<<((1-ui)*2))&0u8.wrapping_sub((role==5) as u8);
+                        old&(PAIR[(mv.word() as usize)&4095]|king)
+                    };
+                    #[cfg(not(any(feature="exp-castle-delta-std",feature="exp-castle-delta-pair")))]
                     let cleared=old&!self.castle_rights_after(role,us,from,to);
                     if cleared!=0{
                         self.set_castling(old^cleared);

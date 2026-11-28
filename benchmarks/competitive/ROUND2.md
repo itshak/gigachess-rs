@@ -729,3 +729,26 @@ error corrected before submission; ten exact regressions passed.
 Test three isolates, combined, and revisit cached-king/kingless
 88-byte board layouts on T-home with exact hash baseline.
 Original strict score remains unchanged. O remains paired reference.
+
+## Round 27: square-major move keys, two-ended checkers, rights pair
+Round26 all six CI and local release/deep/ABBA passed. Combined
+transition 494/522, 473 >=1.03, 81 >=2x, cold 6/6; materialize
+36/36, full perft 36/36, corpus count 12/12, recompute 12/12.
+Trusted 1.041x O, but locally 0.977x T-home. EP neighbor
+493, locally trusted 1.068x T-home, CI 0.974x O. Source role
+488, clock mask 487. Both 88-byte layouts regressed snapshots:
+cached packed king 470, 0.847x O; kingless 479, 0.844x O.
+Keep 96-byte layout. All six hash recompute 12/12, cold 6/6.
+T-home stays candidate. Previous peak T-fixed 495/522.
+New square-major move delta uses 16-key padded square rows,
+with source turn key folded and destination original, without
+affecting general hash recomputation. Tested every valid
+color/role/square pair and both turn flags (98304).
+Two-ended checker scan resolves high and low candidate together,
+including the singleton case, using exact between masks.
+Castling delta pair directly indexes combined rights-clear table
+by wire from/to bits; retain Chess960 fallback and king clear.
+Ten combined targeted regressions and key exhaustive test passed.
+Six configurations: combined-transition repeat, three isolates,
+all three on T-home, and all three plus combined transition.
+Native strict contract and O paired reference unchanged.
