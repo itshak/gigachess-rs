@@ -359,6 +359,35 @@ impl ReplayPosition{
     }
 }
 
+// Each color's raw rook metadata is either one/two absent-zero
+// coordinates, or two ordered nonzero squares on the same rank.
+// There are fewer than 512 such pairs including permissive FEN ranks.
+// Encode both pairs in 18 bits, with the high two bits in state[7:6].
+// The low six state bits retain their original meaning.
+#[cfg(feature="exp-rook-pair-meta")]
+const fn rook_pair_tables()->([u16;4096],[u16;512]){
+    let mut encode=[u16::MAX;4096];let mut decode=[0u16;512];
+    let mut k=0;let mut n=0;
+    while k<64{
+        let mut q=0;
+        while q<64{
+            if k==0||q==0||(k/8==q/8&&k>q){
+                encode[k*64+q]=n as u16;
+                decode[n]=(k*64+q) as u16;n+=1;
+            }
+            q+=1;
+        }k+=1;
+    }
+    assert!(n<=512);(encode,decode)
+}
+#[cfg(feature="exp-rook-pair-meta")]
+static ROOK_PAIR_TABLES:([u16;4096],[u16;512])=rook_pair_tables();
+#[cfg(feature="exp-rook-pair-meta")]
+const START_ROOK_PAIRS:u32={
+    let t=rook_pair_tables().0;
+    t[7*64] as u32|((t[63*64+56] as u32)<<9)
+};
+
 /// Board size in bytes (compact `Copy` layout, close-gap D3).
 pub const BOARD_SIZE: usize = core::mem::size_of::<Board>();
 
@@ -478,10 +507,14 @@ impl Board {
             turn: Color::White,
             #[cfg(not(feature="exp-packed-meta"))]
             castling: 0b1111,
-            #[cfg(feature="exp-packed-meta")]
+            #[cfg(all(feature="exp-packed-meta",not(feature="exp-rook-pair-meta")))]
             castle_packed:0x1807,
-            #[cfg(feature="exp-packed-meta")]
+            #[cfg(all(feature="exp-packed-meta",not(feature="exp-rook-pair-meta")))]
             state:31,
+            #[cfg(feature="exp-rook-pair-meta")]
+            castle_packed:START_ROOK_PAIRS as u16,
+            #[cfg(feature="exp-rook-pair-meta")]
+            state:31|(((START_ROOK_PAIRS>>16) as u8)<<6),
             ep: NO_EP,
             halfmove: 0,
             fullmove: 1,
@@ -520,7 +553,13 @@ impl Board {
     }
     #[inline(always)]
     fn rook_index(&self,i:usize)->u8{
-        #[cfg(feature="exp-packed-meta")]
+        #[cfg(feature="exp-rook-pair-meta")]
+        {
+            let packed=self.castle_packed as u32|(((self.state>>6) as u32)<<16);
+            let pair=ROOK_PAIR_TABLES.1[((packed>>((i>>1)*9))&511) as usize];
+            return ((pair>>((1-(i&1))*6))&63) as u8;
+        }
+        #[cfg(all(feature="exp-packed-meta",not(feature="exp-rook-pair-meta")))]
         {
             let n=((self.castle_packed>>(i*4))&15) as u8;
             if i<2||n==0{n}else{n+55}
@@ -537,7 +576,16 @@ impl Board {
     }
     #[inline(always)]
     fn set_rook_squares(&mut self,squares:[u8;4]){
-        #[cfg(feature="exp-packed-meta")]
+        #[cfg(feature="exp-rook-pair-meta")]
+        {
+            let a=ROOK_PAIR_TABLES.0[squares[0] as usize*64+squares[1] as usize];
+            let b=ROOK_PAIR_TABLES.0[squares[2] as usize*64+squares[3] as usize];
+            assert!(a<512&&b<512,"invalid ordered rook metadata");
+            let packed=a as u32|((b as u32)<<9);
+            self.castle_packed=packed as u16;
+            self.state=(self.state&63)|(((packed>>16) as u8)<<6);
+        }
+        #[cfg(all(feature="exp-packed-meta",not(feature="exp-rook-pair-meta")))]
         {
             let mut packed=0u16;
             for (i,sq) in squares.into_iter().enumerate(){
@@ -563,7 +611,9 @@ impl Board {
             bits&=!(p[3]|p[4]);
             return (bits.trailing_zeros() as u8)&63;
         }
-        #[cfg(all(feature="exp-packed-meta",not(feature="exp-cached-packed-king")))]
+        #[cfg(all(feature="exp-rook-pair-meta",not(feature="exp-cached-packed-king")))]
+        {return (self.bb(i,5).trailing_zeros() as u8)&63;}
+        #[cfg(all(feature="exp-packed-meta",not(feature="exp-cached-packed-king"),not(feature="exp-rook-pair-meta")))]
         {let bits=self.bb(i,5);if bits==0{0}else{bits.trailing_zeros() as u8}}
         #[cfg(any(not(feature="exp-packed-meta"),feature="exp-cached-packed-king"))]
         {self.king_sq[i]}
@@ -5448,4 +5498,26 @@ fn local_checker_row_matches_generic_for_arbitrary_occupancy(){
             }
         }}
     }
+}
+
+#[cfg(all(test,feature="exp-rook-pair-meta"))]
+#[test]
+fn packed_rook_pairs_preserve_all_raw_coordinates_and_state(){
+    let mut b=Board::empty();
+    let mut pairs=Vec::new();
+    for k in 0..64u8{for q in 0..64u8{
+        if k==0||q==0||(k/8==q/8&&k>q){pairs.push([k,q]);}
+    }}
+    for a in &pairs{for c in &pairs{
+        let raw=[a[0],a[1],c[0],c[1]];
+        b.set_rook_squares(raw);
+        for rights in [0,1,6,15]{
+            b.set_castling(rights);b.set_turn(Color::Black);b.set_960(true);
+            assert_eq!(b.rook_squares(),raw);assert_eq!(b.rights_raw(),rights);
+            assert_eq!(b.turn(),Color::Black);assert!(b.is_chess960());
+            b.set_turn(Color::White);b.set_960(false);
+            assert_eq!(b.rook_squares(),raw);assert_eq!(b.turn(),Color::White);assert!(!b.is_chess960());
+        }
+    }}
+    assert_eq!(Board::startpos().rook_squares(),[7,0,63,56]);
 }

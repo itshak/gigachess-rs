@@ -826,3 +826,29 @@ is a separate API, not a replacement for native full-board
 snapshots or the strict 522 comparisons. Supplemental benchmark
 compares both native cache-free and exact final-output contracts.
 Four configs x six platforms via push-triggered workflow.
+
+## Round 31: exact full-board rook pair compression
+Round29 all 24 jobs passed; recovered singleton six-platform
+evidence from public CI log envelope: 492/522, 488 >=1.03,
+77 >=2x; full perft/materialize/FEN parse all 36/36;
+hash recompute 12/12; trusted 5/12 0.823x peer, 1.018x O.
+Round30 full/deep/default layout passed. Local candidate compact
+prepared 18.169 ns/ply vs Shakmaty native 25.786 (1.419x);
+compact wire 28.581 vs 25.786, full 30.087. Exact final
+prepared 20.421 vs Shakmaty exact 25.310 (1.239x).
+These are distinct input and output contracts, not strict wins.
+Promotion word store regressed materialize 0.895x, bulk perft
+0.847x T-home; combined bulk-write also regressed.
+Round30 CI evidence not yet verified.
+New exp-rook-pair-meta compresses all ordered same-rank raw
+rook coordinate pairs, including zero slots and non-back-rank
+FEN, into two 9-bit codes. Fits upper two bits in existing state
+byte. Preserve both 16-bit clocks, exact EP byte, variant,
+rights, turn and inactive raw rook coordinates. Keep six roles,
+two color occupancy planes, full cached hash/checker masks.
+Derive kings via direct role bitboard intersection and CTZ.
+Unaligned 88-byte Board; no bitboard removal or cache deferral.
+Eleven targeted tests and exhaustive cross-product of encodable
+rook pairs/state transitions passed. Need full release and deep
+tests plus benchmark evidence before considering promotion.
+Four configs x six platforms; unchanged strict comparison.
