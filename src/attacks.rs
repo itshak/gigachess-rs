@@ -78,8 +78,85 @@ fn pext_available() -> bool {
     }
 }
 
+// Hyperbola quintessence, independently implemented from the standard
+// arithmetic identity: subtract the origin in forward/reversed line
+// order, XOR the results, and mask to the line. Source is excluded from
+// occupancy before subtraction. Byte reversal reverses file/diagonal
+// ordering because there is at most one square per rank on those lines.
+#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers"))]
+const HQ_LINES:[[u64;4];64]={
+    let mut out=[[0;4];64];let mut sq=0;
+    while sq<64{
+        let mut other=0;
+        while other<64{
+            if sq!=other{
+                let df=(other%8) as i32-(sq%8) as i32;
+                let dr=(other/8) as i32-(sq/8) as i32;
+                if df==0{out[sq][0]|=1u64<<other;}
+                if dr==0{out[sq][1]|=1u64<<other;}
+                if df==dr{out[sq][2]|=1u64<<other;}
+                if df==-dr{out[sq][3]|=1u64<<other;}
+            }
+            other+=1;
+        }sq+=1;
+    }out
+};
+
+#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers"))]
+#[inline(always)]
+fn hq_reverse(x:u64)->u64{
+    #[cfg(feature="exp-hq-rbit")]
+    {x.reverse_bits()}
+    #[cfg(not(feature="exp-hq-rbit"))]
+    {x.swap_bytes()}
+}
+#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers"))]
+#[inline(always)]
+fn hq_line(occ:u64,mask:u64,origin:u64,reverse_origin:u64)->u64{
+    let b=occ&mask;
+    (b.wrapping_sub(origin)^hq_reverse(hq_reverse(b).wrapping_sub(reverse_origin)))&mask
+}
+#[cfg(any(feature="exp-hq-rook",feature="exp-hq-checkers"))]
+const HQ_RANK:[[u8;256];8]={
+    let mut out=[[0;256];8];let mut f=0;
+    while f<8{
+        let mut occ=0;
+        while occ<256{
+            let mut a=0u8;
+            let mut q=f+1;
+            while q<8{a|=1u8<<q;if occ&(1<<q)!=0{break;}q+=1;}
+            let mut q=f;
+            while q>0{q-=1;a|=1u8<<q;if occ&(1<<q)!=0{break;}}
+            out[f][occ]=a;occ+=1;
+        }f+=1;
+    }out
+};
+#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-checkers"))]
+#[inline(always)]
+pub(crate) fn hq_bishop(sq:u8,occ:u64)->u64{
+    let origin=1u64<<sq;let rev=hq_reverse(origin);
+    let row=&HQ_LINES[sq as usize];
+    hq_line(occ,row[2],origin,rev)|hq_line(occ,row[3],origin,rev)
+}
+#[cfg(any(feature="exp-hq-rook",feature="exp-hq-checkers"))]
+#[inline(always)]
+pub(crate) fn hq_rook(sq:u8,occ:u64)->u64{
+    let origin=1u64<<sq;let rev=hq_reverse(origin);
+    let row=&HQ_LINES[sq as usize];
+    let file=hq_line(occ,row[0],origin,rev);
+    #[cfg(feature="exp-hq-rbit")]
+    {file|hq_line(occ,row[1],origin,rev)}
+    #[cfg(not(feature="exp-hq-rbit"))]
+    {
+        let shift=sq&56;
+        file|((HQ_RANK[(sq&7) as usize][((occ>>shift)&255) as usize] as u64)<<shift)
+    }
+}
+
 #[inline(always)]
 pub fn rook_attacks(sq: u8, occ: u64) -> u64 {
+    #[cfg(feature="exp-hq-rook")]
+    {return hq_rook(sq,occ);}
     #[cfg(feature="exp-blocked-sliders")]
     {
         const ADJ:[u64;64]={
@@ -123,6 +200,8 @@ pub fn rook_attacks(sq: u8, occ: u64) -> u64 {
 
 #[inline(always)]
 pub fn bishop_attacks(sq: u8, occ: u64) -> u64 {
+    #[cfg(feature="exp-hq-bishop")]
+    {return hq_bishop(sq,occ);}
     #[cfg(feature="exp-blocked-sliders")]
     {
         const ADJ:[u64;64]={
@@ -422,3 +501,28 @@ mod tests {
     }
 }
 
+
+#[cfg(all(test,any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers")))]
+#[test]
+fn hyperbola_matches_all_line_blockers_and_source_occupancy(){
+    for sq in 0..64u8{
+        for (diag,dirs) in [(true,&BISHOP_DIRS),(false,&ROOK_DIRS)]{
+            #[cfg(not(any(feature="exp-hq-bishop",feature="exp-hq-checkers")))]
+            if diag{continue;}
+            #[cfg(not(any(feature="exp-hq-rook",feature="exp-hq-checkers")))]
+            if !diag{continue;}
+            let mask=slow_attacks(sq,0,dirs);
+            let mut occ=0;
+            loop{
+                for o in [occ,occ|(1u64<<sq),occ|!mask]{
+                    let expected=slow_attacks(sq,o,dirs);
+                    #[cfg(any(feature="exp-hq-bishop",feature="exp-hq-checkers"))]
+                    if diag{assert_eq!(hq_bishop(sq,o),expected,"bishop {sq} {o:x}");}
+                    #[cfg(any(feature="exp-hq-rook",feature="exp-hq-checkers"))]
+                    if !diag{assert_eq!(hq_rook(sq,o),expected,"rook {sq} {o:x}");}
+                }
+                occ=occ.wrapping_sub(mask)&mask;if occ==0{break;}
+            }
+        }
+    }
+}
