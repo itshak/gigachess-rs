@@ -79,6 +79,27 @@ pub(crate) fn piece_key_optional(color:usize,role:usize,sq:usize)->u64{
 /// for one larger lookup, keeping the exact Polyglot contract.
 #[inline(always)]
 pub(crate) fn piece_move_delta<const TURN:bool>(color:usize,role:usize,from:u8,to:u8)->u64 {
+    #[cfg(feature="exp-key-square-delta")]
+    {
+        // Square-major rows share cache lines between all role/color
+        // keys for a square. Pad each row to sixteen keys so both
+        // addresses are simple shift/OR operations.
+        static KEYS:[[u64;1024];2]={
+            let mut t=[[0;1024];2];let mut i=0;
+            while i<768{
+                let j=((i&63)<<4)|(i>>6);
+                t[0][j]=POLYGLOT_RANDOM_ARRAY[i];
+                t[1][j]=POLYGLOT_RANDOM_ARRAY[i]^POLYGLOT_RANDOM_ARRAY[TURN_KEY];
+                i+=1;
+            }t
+        };
+        debug_assert!(color<2&&role<6&&from<64&&to<64);
+        let piece=(role*2+color)&15;
+        let src=((from as usize&63)<<4)|piece;
+        let dst=((to as usize&63)<<4)|piece;
+        return KEYS[TURN as usize][src]^KEYS[0][dst];
+    }
+
     #[cfg(feature="exp-key-turn-padded")]
     {
         // Power-of-two tables allow a masked index without a bounds branch.
@@ -480,5 +501,15 @@ fn padded_move_delta_matches_all_polyglot_pairs(){
         let expected=piece_key_indices(color,role,from)^piece_key_indices(color,role,to);
         assert_eq!(piece_move_delta::<false>(color,role,from,to),expected);
         assert_eq!(piece_move_delta::<true>(color,role,from,to),expected^turn_key());
+    }}}}
+}
+
+#[cfg(all(test,feature="exp-key-square-delta"))]
+#[test]
+fn square_major_delta_matches_every_pair(){
+    for c in 0..2{for r in 0..6{for f in 0..64u8{for t in 0..64u8{
+        let expected=piece_key_indices(c,r,f)^piece_key_indices(c,r,t);
+        assert_eq!(piece_move_delta::<false>(c,r,f,t),expected);
+        assert_eq!(piece_move_delta::<true>(c,r,f,t),expected^turn_key());
     }}}}
 }
