@@ -14,6 +14,10 @@ ultra = { package = "ultrachess-core", git = "https://github.com/yahorbarkouski/
 ferrum = { package = "ferrum-movegen", git = "https://github.com/TheChii/ferrum-movegen", rev = "cd46b935e606ad559e88d89642db2d425d4a5872" }
 
 [features]
+exp-quiet-core = ["gigachess/exp-quiet-core"]
+exp-quiet-core-rights = ["gigachess/exp-quiet-core-rights", "exp-quiet-core"]
+exp-quiet-core-pawn = ["gigachess/exp-quiet-core-pawn", "exp-quiet-core"]
+exp-replay-costs = ["gigachess/exp-replay-costs"]
 exp-key-square-delta = ["gigachess/exp-key-square-delta"]
 exp-checker-two-ended = ["gigachess/exp-checker-two-ended"]
 exp-castle-delta-pair = ["gigachess/exp-castle-delta-pair"]

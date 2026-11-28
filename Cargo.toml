@@ -12,6 +12,10 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-quiet-core = []
+exp-quiet-core-rights = ["exp-quiet-core"]
+exp-quiet-core-pawn = ["exp-quiet-core"]
+exp-replay-costs = []
 exp-key-square-delta = []
 exp-checker-two-ended = []
 exp-castle-delta-pair = []

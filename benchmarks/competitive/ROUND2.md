@@ -752,3 +752,28 @@ Ten combined targeted regressions and key exhaustive test passed.
 Six configurations: combined-transition repeat, three isolates,
 all three on T-home, and all three plus combined transition.
 Native strict contract and O paired reference unchanged.
+
+## Round 28: quiet full-state fast path and replay-cost attribution
+Round27 all six CI, local full/deep tests and four paired screens passed.
+Transition repeat 495/522, 487 >=1.03, 81 >=2x, cold 6/6;
+castle pair 495/522, 487 >=1.03, 77 >=2x, cold 6/6.
+Square delta 492, two-ended 490, three combined 491,
+all transition and new features 487. All six recompute 12/12.
+Two-ended local trusted 1.205x T-home, CI 1.017x O,
+no replicated gain of that magnitude. Castle pair local trusted
+1.053x T-home, CI 1.032x O. Square delta local trusted 0.891x,
+combined local 0.830x. Avoid promoting these solely by win count.
+New quiet-core path excludes captures, kings, EP, promotion and
+rights changes; applies only when HASH && CHECKERS, retains full
+undo snapshot and exact caches. Optional active standard rights
+gate excludes all rights-touch squares; optional single pawn
+steps exclude double pushes. Ten exact regressions passed.
+New --replay-costs diagnostic validates FEN, full recomputation,
+actual checkers and promised caches at every 18954 real plies.
+Compares full, hash-only, checker-only, neither-cache state and
+Shakmaty native with original native strict benchmark unchanged.
+State-only does not promise caches; existing partial make may
+still perform some incidental hash work. Timings compare complete
+kernels, not additive isolated instruction costs.
+Test quiet-core, rights, pawn, both; repeat two-ended and castle
+pair with T-home. O remains paired baseline.

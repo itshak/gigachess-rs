@@ -2877,6 +2877,25 @@ impl Board {
             #[cfg(not(feature="exp-raw-promotion-gate"))]
             let ordinary=mv.promotion().is_none();
             if !PREPARED&&ordinary&&self.occ[ui]&t==0&&!(role==0&&from&7!=to&7&&enemy==0){
+                #[cfg(feature="exp-quiet-core")]
+                if HASH&&CHECKERS&&enemy==0&&self.ep==NO_EP&&role!=5
+                    &&(role!=0||(cfg!(feature="exp-quiet-core-pawn")&&from.abs_diff(to)!=16))
+                    &&(self.rights_raw()==0||(cfg!(feature="exp-quiet-core-rights")&&!self.is_chess960()&&(f|t)&0x9100000000000091==0))
+                {
+                    // No captures, king moves, promotions, EP transitions
+                    // or rights changes. Preserve the full Undo contract
+                    // at the caller; compute exactly the same cached state.
+                    let next_own=self.occ[ui]^(f^t);
+                    let next_occ=next_own|self.occ[ti];
+                    let hash=self.hash^zobrist::piece_move_delta::<true>(ui,role as usize,from,to);
+                    self.bb_toggle(ui,role as usize,f^t);
+                    self.occ[ui]=next_own;
+                    self.halfmove=if role==0{0}else{self.halfmove+1};
+                    self.fullmove+=(us==Color::Black) as u16;
+                    self.hash=hash;self.set_turn(us.other());
+                    self.checkers=self.attackers_to(self.king_index(ti),us,next_occ);
+                    return TransitionUndo{captured:EMPTY,castled:false,#[cfg(feature="exp-undo-role")] moved:role+us as u8*6};
+                }
                 #[cfg(feature="exp-no-rights-kernel")]
                 if self.rights_raw()==0&&self.ep==NO_EP{
                     let mut hash=self.hash^zobrist::piece_move_delta::<HASH>(ui,role as usize,from,to);
@@ -3599,6 +3618,19 @@ impl Board {
             return self.null_transition::<false, true>();
         }
         self.make_move_unchecked_with::<false, true>(mv)
+    }
+
+    /// Experimental diagnostic-only make: exact piece state, clocks and
+    /// rights, but neither cached hash nor checker mask is maintained.
+    /// Neither cache may be read; not an equivalent full-state operation.
+    #[cfg(feature="exp-replay-costs")]
+    #[inline(always)]
+    pub fn make_move_state_unchecked(&mut self,mv:Move)->Undo{
+        if mv.is_null(){
+            debug_assert!(self.pass_is_legal(),"null pass while in check");
+            return self.null_transition::<false,false>();
+        }
+        self.make_move_unchecked_with::<false,false>(mv)
     }
 
     /// Plays a null move (pass): the position stays, the side to move flips.
