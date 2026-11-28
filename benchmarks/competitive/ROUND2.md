@@ -777,3 +777,25 @@ still perform some incidental hash work. Timings compare complete
 kernels, not additive isolated instruction costs.
 Test quiet-core, rights, pawn, both; repeat two-ended and castle
 pair with T-home. O remains paired baseline.
+
+## Round 29: cache-local checker geometry
+Round28 all six CI completed successfully but artifact download failed
+(401 and unauthenticated API rate limit); gh auth status invalid.
+Do not claim their win counts until the complete evidence is retrieved.
+Local release/deep, four ABBA screens and six diagnostic runs passed.
+Baseline median ns/ply: full 22.220, hash-only 16.829, checker-only
+23.102, neither-cache 18.705, Shakmaty native 19.165. High drift;
+these are whole-kernel times, not additive costs. Quiet-core local
+trusted 0.869x, rights 0.803x, pawn 1.086x, combined 0.983x.
+Retain T-home and test checker geometry directly.
+New per-target cache-aligned row combines leaper/slider masks and
+between masks, used only for ordinary transition refresh. Single
+candidate and paired candidate scan variants are independent.
+Ten targeted tests passed; each of three variants passed 66048
+direct comparisons (four FENs, all squares, both colors, original
+and 128 pseudorandom occupancies). Generic attack API unchanged.
+SSH still authenticates. Use isolated push-triggered workflow
+round29-bakeoff.yml for four models x six environments, with
+unchanged strict inputs and O paired baseline. Log compressed
+public TSV and cold evidence as a recovery path alongside artifacts.
+Round28 raw local evidence archived; CI artifact recovery pending.

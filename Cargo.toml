@@ -12,6 +12,9 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-checker-local-row = []
+exp-checker-local-single = ["exp-checker-local-row"]
+exp-checker-local-dual = ["exp-checker-local-row"]
 exp-quiet-core = []
 exp-quiet-core-rights = ["exp-quiet-core"]
 exp-quiet-core-pawn = ["exp-quiet-core"]
