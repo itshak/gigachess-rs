@@ -1360,6 +1360,62 @@ impl Board {
         #[cfg(not(all(feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"))))]
         self.attackers_to(king,us,self.occupied())
     }
+    // Keep the geometry for one target king in a contiguous cache-aligned
+    // row. The masks occupy one cache line, followed by the between masks.
+    // Used only for full ordinary transitions; generic attack queries retain
+    // their established implementation.
+    #[cfg(feature="exp-checker-local-row")]
+    #[inline(always)]
+    fn refresh_local_row(&self,king:u8,by:Color,occ:u64)->u64{
+        #[cfg(all(feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-implicit-pawn"),not(feature="exp-implicit-queen")))]
+        {
+            #[derive(Clone,Copy)]
+            #[repr(C,align(64))]
+            struct Row { masks:[u64;8], between:[u64;64] }
+            static ROWS:[Row;64]={
+                let mut rows=[Row{masks:[0;8],between:[0;64]};64];
+                let mut k=0;
+                while k<64{
+                    rows[k].masks=[PAWN_ATT[0][k],PAWN_ATT[1][k],KNIGHT_ATT[k],KING_ATT[k],
+                        crate::bitboard::EMPTY_BISHOP_RAYS[k],crate::bitboard::EMPTY_ROOK_RAYS[k],0,0];
+                    rows[k].between=crate::bitboard::BETWEEN[k];k+=1;
+                }rows
+            };
+            let r=&ROWS[king as usize];let p=&self.roles;
+            let own=self.occ[by.index()];
+            let mut hits=(r.masks[by.other().index()]&p[0]|r.masks[2]&p[1]|r.masks[3]&p[5])&own;
+            let mut candidates=((p[2]|p[4])&r.masks[4]|(p[3]|p[4])&r.masks[5])&own;
+            #[cfg(feature="exp-checker-local-single")]
+            if candidates!=0{
+                let a=candidates.trailing_zeros() as usize;
+                let low=candidates&candidates.wrapping_neg();
+                candidates^=low;
+                hits|=low&0u64.wrapping_sub((r.between[a]&occ==0) as u64);
+                if candidates==0{return hits;}
+            }
+            #[cfg(feature="exp-checker-local-dual")]
+            while candidates!=0{
+                let a=candidates.trailing_zeros() as usize;
+                let low=candidates&candidates.wrapping_neg();candidates^=low;
+                if candidates==0{
+                    hits|=low&0u64.wrapping_sub((r.between[a]&occ==0) as u64);break;
+                }
+                let b=candidates.trailing_zeros() as usize;
+                let low2=candidates&candidates.wrapping_neg();candidates^=low2;
+                let clear_a=r.between[a]&occ==0;let clear_b=r.between[b]&occ==0;
+                hits|=(low&0u64.wrapping_sub(clear_a as u64))|(low2&0u64.wrapping_sub(clear_b as u64));
+            }
+            #[cfg(not(feature="exp-checker-local-dual"))]
+            while candidates!=0{
+                let a=candidates.trailing_zeros() as usize;
+                let low=candidates&candidates.wrapping_neg();candidates^=low;
+                hits|=low&0u64.wrapping_sub((r.between[a]&occ==0) as u64);
+            }
+            return hits;
+        }
+        #[cfg(not(all(feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-implicit-pawn"),not(feature="exp-implicit-queen"))))]
+        {self.attackers_to(king,by,occ)}
+    }
     // The transition already knows the new mover occupancy and union.
     // Reuse these values instead of reloading both color planes and
     // applying color masks separately to each slider role.
@@ -3056,7 +3112,9 @@ impl Board {
                     {self.checkers=predicted;}
                     #[cfg(all(feature="exp-checker-color",not(feature="exp-checker-predict"),not(feature="exp-transition-known-occ")))]
                     {self.checkers=self.refresh_color::<SIDE>(self.king_index(ti),us);}
-                    #[cfg(not(any(feature="exp-checker-color",feature="exp-checker-predict",feature="exp-transition-known-occ")))]
+                    #[cfg(all(feature="exp-checker-local-row",not(any(feature="exp-checker-color",feature="exp-checker-predict",feature="exp-transition-known-occ"))))]
+                    {self.checkers=self.refresh_local_row(self.king_index(ti),us,self.occupied());}
+                    #[cfg(not(any(feature="exp-checker-color",feature="exp-checker-predict",feature="exp-transition-known-occ",feature="exp-checker-local-row")))]
                     {self.checkers=self.attackers_to(self.king_index(ti),us,self.occupied());}
                 }
                 return TransitionUndo{captured,castled:false,#[cfg(feature="exp-undo-role")] moved:role+us as u8*6};
@@ -5264,5 +5322,27 @@ impl<F:FnMut(&Board)> MoveSink for FullLeafSink<'_,F>{
         }
         #[cfg(not(all(feature="exp-promotion-batch",not(feature="exp-no-promotion-batch"))))]
         while targets!=0 {let to=pop_lsb(&mut targets);let from=(to as i16-offset as i16) as u8;for r in 1..=4{self.push_one(Move(from as u16|((to as u16)<<6)|(r<<12)));}}
+    }
+}
+
+#[cfg(all(test,feature="exp-checker-local-row"))]
+#[test]
+fn local_checker_row_matches_generic_for_arbitrary_occupancy(){
+    let fens=[
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+    ];
+    let mut state=0x192837465abcdeffu64;
+    for fen in fens {
+        let b=crate::fen::parse_fen(fen).unwrap();
+        for sq in 0..64u8{for by in [Color::White,Color::Black]{
+            assert_eq!(b.refresh_local_row(sq,by,b.occupied()),b.attackers_to(sq,by,b.occupied()));
+            for _ in 0..128{
+                state^=state<<13;state^=state>>7;state^=state<<17;
+                assert_eq!(b.refresh_local_row(sq,by,state),b.attackers_to(sq,by,state));
+            }
+        }}
     }
 }
