@@ -18,6 +18,8 @@ pub mod types;
 pub mod zobrist;
 
 pub use board::{Board, IllegalMove, Undo};
+#[cfg(feature="exp-replay-position")]
+pub use board::{ReplayPosition,ReplayMove};
 #[cfg(feature="exp-prepared-move")]
 pub use board::PreparedMove;
 pub use moves::Move;

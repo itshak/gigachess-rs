@@ -799,3 +799,30 @@ round29-bakeoff.yml for four models x six environments, with
 unchanged strict inputs and O paired baseline. Log compressed
 public TSV and cold evidence as a recovery path alongside artifacts.
 Round28 raw local evidence archived; CI artifact recovery pending.
+
+## Round 30: independently implemented compact trusted replay
+Round29 local full and deep passed. Local T-home paired trusted
+ratios: row 1.096x, singleton 1.190x, dual 0.826x.
+Singleton checked 1.371x. CI 23 of 24 jobs passed at checkpoint;
+complete matrix still pending. Round29 local evidence archived.
+The standard public generator already writes directly to ArrayVec;
+the MoveList-to-ArrayVec conversion is not on its main path.
+UltraChess MIT sink and split pin techniques were already adopted.
+New promotion-word-store checks capacity and publishes length once
+after writing four transparent u16 promotion words with one
+unaligned u64 store in native byte order; preserves public order.
+New independent ReplayPosition is 80 bytes, with six role planes,
+both color masks, exact raw rook metadata and clocks, no cached
+hash/checker values. ReplayMove is 4 bytes and carries trusted
+position-specific role/capture data without replacing Move16.
+Full conversion pays both cache reconstructions; special moves
+use canonical Board transition. Both compact wire and prepared
+replay matched exact Board on all 18954 real plies and dedicated
+promotion, EP, Chess960, null and near-limit clock fixtures.
+Promotion buffer order tested across 233 offsets/prefix lengths
+for six pawn directions. Eleven targeted tests passed.
+A smaller full-state Board remains unresolved; ReplayPosition
+is a separate API, not a replacement for native full-board
+snapshots or the strict 522 comparisons. Supplemental benchmark
+compares both native cache-free and exact final-output contracts.
+Four configs x six platforms via push-triggered workflow.

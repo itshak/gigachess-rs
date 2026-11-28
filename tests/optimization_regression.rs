@@ -442,3 +442,64 @@ fn batch_replay_exact_final_state_and_prefixes(){
         }
     }
 }
+
+#[cfg(feature="exp-replay-position")]
+#[test]
+fn compact_replay_exact_state_every_prefix(){
+    use gigachess::ReplayPosition;
+    assert_eq!(core::mem::size_of::<ReplayPosition>(),80);
+    assert_eq!(core::mem::size_of::<gigachess::ReplayMove>(),4);
+    let mut count=0;
+    for line in include_str!("../benchmarks/competitive/data/lichess-2013-01-first300.uci").lines(){
+        let mut full=Board::startpos();
+        let mut wire=ReplayPosition::from_board(&full);let mut prepared=wire;
+        for token in line.split_ascii_whitespace(){
+            let m=full.legal_moves().into_iter().find(|&m|uci(&full,m)==token).unwrap();
+            let p=prepared.prepare_unchecked(m);
+            full.make_move_unchecked(m);
+            wire.play_unchecked(m);prepared.play_prepared_unchecked(p);
+            assert_eq!(wire,prepared);
+            assert_eq!(wire.to_board(),full);
+            count+=1;
+        }
+    }
+    assert_eq!(count,18954);
+    for fen in [
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "4k3/P7/8/3pP3/8/8/8/4K3 w - d6 0 1",
+        "4k2r/6P1/8/8/8/8/8/4K3 w - - 0 1",
+        "7k/8/8/8/8/8/8/2RKR3 w Q - 0 1",
+        "7k/8/8/8/8/8/8/3KR3 w K - 0 1",
+        "r2k3r/8/8/8/8/8/8/R2K3R w HAha - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 b - - 65534 65534"
+    ]{
+        let b=parse_fen(fen).unwrap();
+        let original=ReplayPosition::from_board(&b);assert_eq!(original.to_board(),b);
+        for m in b.legal_moves().into_iter().chain(if b.in_check(){None}else{Some(Move::NULL)}){
+            let mut full=b;let mut wire=original;let mut prepared=original;
+            full.make_move_unchecked(m);
+            let p=prepared.prepare_unchecked(m);
+            wire.play_unchecked(m);prepared.play_prepared_unchecked(p);
+            assert_eq!(wire,prepared);
+            assert_eq!(wire.to_board(),full,"{fen} {m}");
+        }
+    }
+}
+#[cfg(feature="exp-promotion-word-store")]
+#[test]
+fn promotion_word_store_order_and_capacity(){
+    use gigachess::movegen::{MoveSink,MAX_MOVES};
+    for offset in [7i8,8,9,-7,-8,-9]{
+        let targets=if offset>0{0x7e00000000000000u64}else{0x7eu64};
+        for prefix in 0..=MAX_MOVES-24 {
+            let mut a:arrayvec::ArrayVec<Move,MAX_MOVES>=arrayvec::ArrayVec::new();
+            for _ in 0..prefix{a.push(Move::NULL);}
+            a.push_pawn_promotions_offset(targets,offset);
+            let expected:Vec<_>=(0..64u8).filter(|&sq|targets&(1u64<<sq)!=0).flat_map(|sq|{
+                let from=(sq as i16-offset as i16) as u8;
+                [Role::Knight,Role::Bishop,Role::Rook,Role::Queen].map(move|r|Move::new(Square(from),Square(sq),Some(r)))
+            }).collect();
+            assert_eq!(&a[prefix..],expected.as_slice());
+        }
+    }
+}

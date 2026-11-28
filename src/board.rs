@@ -256,6 +256,109 @@ pub struct Board {
     // `rook_sq[4]` and `hash`/`checkers` for SAN/search.
 }
 
+/// Compact trusted-replay state. Neither hash nor checker information is
+/// stored, so there are no stale cache accessors. Convert to Board for
+/// an exact full-state snapshot, analysis, or move generation.
+#[cfg(feature="exp-replay-position")]
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[repr(C)]
+pub struct ReplayPosition{
+    roles:[u64;6],occ:[u64;2],king_sq:[u8;2],rooks:[u8;4],
+    side:Color,rights:u8,ep:u8,variant:bool,halfmove:u16,fullmove:u16,
+}
+
+/// Position-specific expanded trusted move, retaining the original wire word.
+/// It is valid only at the position where it was prepared.
+#[cfg(feature="exp-replay-position")]
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct ReplayMove{wire:Move,role:u8,capture:u8}
+
+#[cfg(feature="exp-replay-position")]
+impl ReplayPosition{
+    #[inline]
+    pub fn from_board(b:&Board)->Self{
+        let roles=core::array::from_fn(|r|b.bb(0,r)|b.bb(1,r));
+        Self{roles,occ:b.occ,king_sq:[b.king_index(0),b.king_index(1)],rooks:b.rook_squares(),
+            side:b.turn(),rights:b.rights_raw(),ep:b.ep,variant:b.is_chess960(),halfmove:b.halfmove,fullmove:b.fullmove}
+    }
+    #[inline]
+    pub fn startpos()->Self{Self::from_board(&Board::startpos())}
+    #[inline(always)]
+    pub fn turn(&self)->Color{self.side}
+    #[inline(always)]
+    pub fn occupied(&self)->u64{self.occ[0]|self.occ[1]}
+    /// Rebuild the exact full-state board, including both caches. Preserve
+    /// inactive rook metadata and the variant flag even after rights expire.
+    pub fn to_board(&self)->Board{
+        let mut b=Board::empty();
+        #[cfg(all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))]
+        {b.roles=self.roles;b.occ=self.occ;}
+        #[cfg(not(all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+        for r in 0..6{for c in 0..2{
+            let mut bits=self.roles[r]&self.occ[c];
+            while bits!=0{b.put_piece_no_hash(pop_lsb(&mut bits),(c*6+r) as u8);}
+        }}
+        b.set_king_index(0,self.king_sq[0]);b.set_king_index(1,self.king_sq[1]);
+        b.set_turn(self.side);b.set_castling(self.rights);b.set_rook_squares(self.rooks);
+        b.set_960(self.variant);b.ep=self.ep;b.halfmove=self.halfmove;b.fullmove=self.fullmove;
+        b.hash=b.zobrist_full();b.checkers=b.attackers_to(b.king_index(self.side.index()),self.side.other(),b.occupied());b
+    }
+    #[inline(always)]
+    fn role(&self,mask:u64)->u8{
+        let p=&self.roles;
+        if p[0]&mask!=0{0}else if p[1]&mask!=0{1}else if p[2]&mask!=0{2}else if p[3]&mask!=0{3}else if p[4]&mask!=0{4}else{5}
+    }
+    /// Prepare a legal move for this exact position. Retain the token
+    /// alongside its game/position; never use it for arbitrary input.
+    #[inline(always)]
+    pub fn prepare_unchecked(&self,m:Move)->ReplayMove{
+        if m.is_null(){return ReplayMove{wire:m,role:EMPTY,capture:EMPTY};}
+        let target=bit(m.to().0);
+        ReplayMove{wire:m,role:self.role(bit(m.from().0)),
+            capture:if target&self.occ[self.side.other().index()]!=0{self.role(target)}else{EMPTY}}
+    }
+    #[inline(always)]
+    pub fn play_unchecked(&mut self,m:Move){let p=self.prepare_unchecked(m);self.play_prepared_unchecked(p);}
+    /// Legal trusted move for the position that produced the token.
+    #[inline(always)]
+    pub fn play_prepared_unchecked(&mut self,p:ReplayMove){
+        let m=p.wire;
+        if m.is_null(){self.special(m);return;}
+        let from=m.from().0;let to=m.to().0;let f=bit(from);let t=bit(to);
+        let ui=self.side.index();let ti=ui^1;let role=p.role;let capture=p.capture;
+        debug_assert_eq!(role,self.role(f));
+        debug_assert_eq!(capture,if self.occ[ti]&t!=0{self.role(t)}else{EMPTY});
+        // Delegate Chess960/standard castling and en passant to the exact
+        // established transition. Promotions are handled directly.
+        if self.occ[ui]&t!=0||(role==0&&from&7!=to&7&&capture==EMPTY){self.special(m);return;}
+        if capture!=EMPTY{self.roles[capture as usize]&=!t;self.occ[ti]&=!t;}
+        if let Some(promoted)=m.promotion(){
+            self.roles[role as usize]&=!f;self.roles[promoted.index()]|=t;
+        }else{self.roles[role as usize]^=f^t;}
+        self.occ[ui]^=f^t;
+        if role==5{self.king_sq[ui]=to;}
+        if self.rights!=0{
+            // Match Board's standard mask, including unusual accepted FEN
+            // rights, and retain the exact Chess960 rook-square metadata.
+            const CLEAR:[u8;64]={let mut a=[0;64];a[0]=2;a[4]=3;a[7]=1;a[56]=8;a[60]=12;a[63]=4;a};
+            let mut clear=0;
+            if self.variant{
+                for i in 0..4{if self.rooks[i]==from||self.rooks[i]==to{clear|=1<<i;}}
+            }else{clear=CLEAR[from as usize]|CLEAR[to as usize];}
+            if role==5{clear|=3<<((1-ui)*2);}
+            self.rights&=!clear;
+        }
+        self.ep=if role==0&&from.abs_diff(to)==16{(from+to)/2}else{NO_EP};
+        self.halfmove=if role==0||capture!=EMPTY{0}else{self.halfmove+1};
+        self.fullmove+=(ui==0) as u16;self.side=self.side.other();
+    }
+    #[cold]
+    #[inline(never)]
+    fn special(&mut self,m:Move){
+        let mut b=self.to_board();b.make_move_unchecked(m);*self=Self::from_board(&b);
+    }
+}
+
 /// Board size in bytes (compact `Copy` layout, close-gap D3).
 pub const BOARD_SIZE: usize = core::mem::size_of::<Board>();
 

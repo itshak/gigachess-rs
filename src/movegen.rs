@@ -202,7 +202,31 @@ impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
 
     #[inline(always)]
     fn push_pawn_promotions_offset(&mut self, mut targets: u64, offset: i8) {
-        #[cfg(feature="exp-bulk-write")]
+        #[cfg(feature="exp-promotion-word-store")]
+        {
+            // Each promotion group is four adjacent transparent u16 moves.
+            // Use one unaligned 64-bit store per group, then publish length
+            // once. Endianness is explicit so order is platform independent.
+            let len=self.len();let count=4*targets.count_ones() as usize;
+            assert!(count<=MAX_MOVES-len);
+            let mut pos=len;
+            while targets!=0{
+                let to=pop_lsb(&mut targets);
+                let from=(to as i16-offset as i16) as u16;
+                let base=from|((to as u16)<<6);
+                let bytes=[(base|0x1000).to_ne_bytes(),(base|0x2000).to_ne_bytes(),
+                    (base|0x3000).to_ne_bytes(),(base|0x4000).to_ne_bytes()];
+                let word=u64::from_ne_bytes([bytes[0][0],bytes[0][1],bytes[1][0],bytes[1][1],
+                    bytes[2][0],bytes[2][1],bytes[3][0],bytes[3][1]]);
+                // SAFETY: group capacity checked, Move is one u16 and all
+                // bit patterns are valid. Unaligned store handles any offset.
+                unsafe{self.as_mut_ptr().add(pos).cast::<u64>().write_unaligned(word);}
+                pos+=4;
+            }
+            unsafe{self.set_len(pos);}
+            return;
+        }
+        #[cfg(all(feature="exp-bulk-write",not(feature="exp-promotion-word-store")))]
         {
             let len=self.len();let count=4*targets.count_ones() as usize;
             assert!(count<=MAX_MOVES-len);let mut pos=len;
