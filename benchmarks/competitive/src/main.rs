@@ -184,6 +184,12 @@ fn bench<T>(name: &str, case: &str, lib: &str, units: u64, mut f: impl FnMut() -
     if let Ok(filter)=std::env::var("BENCH_LIB"){
         if !filter.split(',').any(|x|x==lib){return;}
     }
+    // PGO training uses fixed iteration counts per operation/library.
+    // No clock-based differences in training workload and no timing claims.
+    if std::env::args().nth(1).as_deref()==Some("--pgo-train"){
+        for _ in 0..8{bb(f());}
+        return;
+    }
     let target = std::env::var("BENCH_MS")
         .ok()
         .and_then(|s| s.parse::<u64>().ok())
@@ -388,7 +394,18 @@ fn main() {
     }
     // Corpus runs after fixed cases, with its own parity gate.
     println!("operation\tcase\tlibrary\tunits_per_call\titerations\tmedian_ns\tmin_ns\tmax_ns\tp25_ns\tp75_ns");
-    for (name, fen, expected) in POS {
+    let training=std::env::args().nth(1).as_deref()==Some("--pgo-train");
+    // Independent training positions; all measured POS and real corpus
+    // remain unchanged. Expected counts are cross-validated across peers.
+    const TRAIN:[(&str,&str,u64);6]=[
+        ("train_open","rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",0),
+        ("train_minor","r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",0),
+        ("train_end","8/5pk1/4p1p1/3P4/3K2P1/8/5P2/8 w - - 0 35",0),
+        ("train_promo","4k3/P6p/8/8/8/8/p6P/4K3 w - - 0 1",0),
+        ("train_rooks","r3k2r/ppp2ppp/8/3pp3/3PP3/8/PPP2PPP/R3K2R w KQkq - 0 1",0),
+        ("train_tactic","4k2r/pp3pp1/2n1p2p/3q4/3P4/2N1P3/PP3PPP/R2QK2R w KQk - 0 1",0),
+    ];
+    for (name, fen, expected) in if training{TRAIN}else{POS} {
         let g = parse_fen(fen).unwrap();
         let s = shak(fen);
         let c = C::from_fen(fen, false).unwrap();
@@ -415,6 +432,7 @@ fn main() {
             pu(&mut u, 4, true),
             pf(&f, 4, true),
         ];
+        let expected=if training{totals[0]}else{expected};
         assert_eq!(totals, [expected; 6], "{name} perft4");
         let full = pg(&g, 3, false);
         assert_eq!(
@@ -477,12 +495,16 @@ fn main() {
     }
     row!("startpos","start",1,"giga"=>Board::startpos,"shakmaty"=>S::default,"cozy"=>C::default,"chess"=>J::default,"ultra"=>U::startpos,"ferrum"=>F::startpos);
     row!("startpos_internal_ab","start",1,"giga_template"=>Board::startpos,"giga_legacy_parse"=>||parse_fen(bb(POS[0].1)).unwrap());
-    chess960();
-    corpus("seeded", None);
-    corpus(
-        "lichess300",
-        Some(include_str!("../data/lichess-2013-01-first300.uci")),
-    );
+    if training{
+        corpus("pgo-train",None);
+    }else{
+        chess960();
+        corpus("seeded", None);
+        corpus(
+            "lichess300",
+            Some(include_str!("../data/lichess-2013-01-first300.uci")),
+        );
+    }
 }
 fn castle_uci(mut x: String, king: bool) -> String {
     if king {
@@ -523,12 +545,13 @@ fn corpus(label: &str, real: Option<&str>) {
     let mut ub = Vec::new();
     let mut fb = Vec::new();
     let mut games = Vec::new();
-    let mut rng = 0x83a765127acb3489u64;
+    let mut rng = if label=="pgo-train"{0x4de83b126e98a1c7u64}else{0x83a765127acb3489u64};
     let inputs: Vec<Vec<&str>> = match real {
         Some(s) => s
             .lines()
             .map(|l| l.split_ascii_whitespace().collect())
             .collect(),
+        None if label=="pgo-train"=>vec![vec!["";96];64],
         None => vec![vec![""; 64]; 32],
     };
     for requested_moves in inputs {

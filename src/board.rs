@@ -3014,6 +3014,102 @@ impl Board {
         {self.make_move_transition::<HASH,CHECKERS,HINT,SIDE,PREPARED>(mv,hint,capture_hint)}
     }
 
+    // Independently implemented parallel role-plane mutation: remove
+    // both endpoints from each plane, then insert the destination in
+    // the plane that contained the source. For equal-role captures this
+    // naturally keeps the target bit. No dynamic role-indexed store.
+    #[cfg(all(feature="exp-vector-role-mutation",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))]
+    #[inline(always)]
+    fn vector_move_roles(&mut self,f:u64,t:u64){
+        let clear=!(f|t);
+        #[cfg(target_arch="aarch64")]
+        unsafe{
+            use core::arch::aarch64::*;
+            let src=vdupq_n_u64(f);let dst=vdupq_n_u64(t);let keep=vdupq_n_u64(clear);
+            let ptr=self.roles.as_mut_ptr();
+            for i in [0,2,4]{
+                let old=vld1q_u64(ptr.add(i));
+                let moved=vtstq_u64(old,src);
+                let next=vorrq_u64(vandq_u64(old,keep),vandq_u64(moved,dst));
+                vst1q_u64(ptr.add(i),next);
+            }
+        }
+        #[cfg(all(target_arch="x86_64",target_feature="sse4.1"))]
+        unsafe{
+            use core::arch::x86_64::*;
+            let src=_mm_set1_epi64x(f as i64);let dst=_mm_set1_epi64x(t as i64);
+            let keep=_mm_set1_epi64x(clear as i64);
+            let ptr=self.roles.as_mut_ptr();
+            for i in [0,2,4]{
+                let old=_mm_loadu_si128(ptr.add(i).cast());
+                let moved=_mm_cmpeq_epi64(_mm_and_si128(old,src),src);
+                let next=_mm_or_si128(_mm_and_si128(old,keep),_mm_and_si128(moved,dst));
+                _mm_storeu_si128(ptr.add(i).cast(),next);
+            }
+        }
+        #[cfg(not(any(target_arch="aarch64",all(target_arch="x86_64",target_feature="sse4.1"))))]
+        for plane in &mut self.roles{
+            let moved=0u64.wrapping_sub((*plane&f!=0) as u64);
+            *plane=(*plane&clear)|(moved&t);
+        }
+    }
+
+    // Fuse role-plane updates with geometric checker filtering. The
+    // newly mutated vector lanes feed the checker masks directly, avoiding
+    // a second dependent role-plane load and preserving exact attacks
+    // even for permissive or pseudo-legal positions.
+    #[cfg(all(feature="exp-vector-role-checkers",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))]
+    #[inline(always)]
+    fn vector_move_roles_checkers(&mut self,f:u64,t:u64,k:usize,by:Color,own:u64,occ:u64)->u64{
+        let diag=crate::bitboard::EMPTY_BISHOP_RAYS[k];let ortho=crate::bitboard::EMPTY_ROOK_RAYS[k];
+        let masks=[PAWN_ATT[by.other().index()][k],KNIGHT_ATT[k],diag,ortho,diag|ortho,KING_ATT[k]];
+        let clear=!(f|t);
+        let mut hits=[0u64;6];
+        #[cfg(target_arch="aarch64")]
+        unsafe{
+            use core::arch::aarch64::*;
+            let src=vdupq_n_u64(f);let dst=vdupq_n_u64(t);let keep=vdupq_n_u64(clear);
+            let color=vdupq_n_u64(own);
+            let ptr=self.roles.as_mut_ptr();
+            for i in [0,2,4]{
+                let old=vld1q_u64(ptr.add(i));
+                let next=vorrq_u64(vandq_u64(old,keep),vandq_u64(vtstq_u64(old,src),dst));
+                vst1q_u64(ptr.add(i),next);
+                let h=vandq_u64(vandq_u64(next,color),vld1q_u64(masks.as_ptr().add(i)));
+                vst1q_u64(hits.as_mut_ptr().add(i),h);
+            }
+        }
+        #[cfg(all(target_arch="x86_64",target_feature="sse4.1"))]
+        unsafe{
+            use core::arch::x86_64::*;
+            let src=_mm_set1_epi64x(f as i64);let dst=_mm_set1_epi64x(t as i64);
+            let keep=_mm_set1_epi64x(clear as i64);let color=_mm_set1_epi64x(own as i64);
+            let ptr=self.roles.as_mut_ptr();
+            for i in [0,2,4]{
+                let old=_mm_loadu_si128(ptr.add(i).cast());
+                let moved=_mm_cmpeq_epi64(_mm_and_si128(old,src),src);
+                let next=_mm_or_si128(_mm_and_si128(old,keep),_mm_and_si128(moved,dst));
+                _mm_storeu_si128(ptr.add(i).cast(),next);
+                let h=_mm_and_si128(_mm_and_si128(next,color),_mm_loadu_si128(masks.as_ptr().add(i).cast()));
+                _mm_storeu_si128(hits.as_mut_ptr().add(i).cast(),h);
+            }
+        }
+        #[cfg(not(any(target_arch="aarch64",all(target_arch="x86_64",target_feature="sse4.1"))))]
+        for i in 0..6{
+            let moved=0u64.wrapping_sub((self.roles[i]&f!=0) as u64);
+            let next=(self.roles[i]&clear)|(moved&t);self.roles[i]=next;
+            hits[i]=next&own&masks[i];
+        }
+        let mut result=hits[0]|hits[1]|hits[5];
+        let mut candidates=hits[2]|hits[3]|hits[4];
+        while candidates!=0{
+            let a=candidates.trailing_zeros() as usize;
+            let low=candidates&candidates.wrapping_neg();candidates^=low;
+            result|=low&0u64.wrapping_sub((crate::bitboard::between_for_geometry(k,a)&occ==0) as u64);
+        }
+        result
+    }
+
     // Outline ordinary captures only. The normal quiet transition
     // stays inline, and the capture helper preserves the same role,
     // occupancy and incremental Polyglot update as the inline path.
@@ -3143,6 +3239,12 @@ impl Board {
                 let mut captured=EMPTY;
                 #[cfg(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox")))]
                 let mut delta=f^t;
+                #[cfg(all(feature="exp-vector-role-mutation",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined"))))]
+                let vector= !cfg!(feature="exp-vector-role-capture") || enemy!=0;
+                #[cfg(not(all(feature="exp-vector-role-mutation",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined")))))]
+                let vector=false;
+                #[cfg(all(feature="exp-vector-role-checkers",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined"))))]
+                let mut vector_checkers=0u64;
                 if enemy!=0{
                     #[cfg(all(feature="exp-capture-outlined",not(feature="exp-equal-capture")))]
                     {
@@ -3156,7 +3258,7 @@ impl Board {
                     #[cfg(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox")))]
                     if cap==role as usize{delta=f;}else{self.bb_remove(ti,cap,t);}
                     #[cfg(not(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox"))))]
-                    self.bb_remove(ti,cap,t);
+                    if !vector{self.bb_remove(ti,cap,t);}
                     self.occ[ti]^=t;
                     hash^=zobrist::piece_key_indices(ti,cap,to);
                     }
@@ -3164,7 +3266,20 @@ impl Board {
                 #[cfg(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox")))]
                 self.bb_toggle(ui,role as usize,delta);
                 #[cfg(not(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox"))))]
-                self.bb_toggle(ui,role as usize,f^t);
+                {
+                    #[cfg(all(feature="exp-vector-role-mutation",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined"))))]
+                    if vector{
+                        #[cfg(all(feature="exp-vector-role-checkers",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined"))))]
+                        if CHECKERS{
+                            let own=self.occ[ui]^(f^t);let occ=own|self.occ[ti];
+                            vector_checkers=self.vector_move_roles_checkers(f,t,self.king_index(ti) as usize,us,own,occ);
+                        }else{self.vector_move_roles(f,t);}
+                        #[cfg(not(all(feature="exp-vector-role-checkers",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined")))))]
+                        self.vector_move_roles(f,t);
+                    }else{self.bb_toggle(ui,role as usize,f^t);}
+                    #[cfg(not(all(feature="exp-vector-role-mutation",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined")))))]
+                    self.bb_toggle(ui,role as usize,f^t);
+                }
                 self.occ[ui]^=f^t;
                 hash^=zobrist::piece_move_delta::<HASH>(ui,role as usize,from,to);
                 if role==5{self.set_king_index(ui,to);}
@@ -3259,6 +3374,11 @@ impl Board {
                 self.fullmove+=(us==Color::Black) as u16;
                 self.hash=hash;self.set_turn(us.other());
                 if CHECKERS{
+                    #[cfg(all(feature="exp-vector-role-checkers",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox",feature="exp-equal-capture",feature="exp-capture-outlined"))))]
+                    if vector{
+                        self.checkers=vector_checkers;
+                        return TransitionUndo{captured,castled:false,#[cfg(feature="exp-undo-role")] moved:role+us as u8*6};
+                    }
                     #[cfg(all(feature="exp-transition-known-occ",not(feature="exp-checker-predict")))]
                     {self.checkers=self.refresh_known_occ(self.king_index(ti),us,next_own,next_occ);}
                     #[cfg(feature="exp-checker-predict")]
@@ -5520,4 +5640,22 @@ fn packed_rook_pairs_preserve_all_raw_coordinates_and_state(){
         }
     }}
     assert_eq!(Board::startpos().rook_squares(),[7,0,63,56]);
+}
+
+#[cfg(all(test,feature="exp-vector-role-mutation",feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-implicit-pawn",feature="exp-implicit-queen",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))]
+#[test]
+fn vector_role_mutation_matches_exact_role_transitions(){
+    for from in 0..64u8{for to in 0..64u8{
+        if from==to{continue;}
+        let f=bit(from);let t=bit(to);
+        for moved in 0..6{for capture in 0..7{
+            let mut b=Board::empty();b.roles[moved]=f;
+            if capture<6{b.roles[capture]|=t;}
+            let mut expected=b.roles;
+            if capture<6{expected[capture]&=!t;}
+            expected[moved]^=f^t;
+            b.vector_move_roles(f,t);
+            assert_eq!(b.roles,expected,"{from} {to} {moved} {capture}");
+        }}
+    }}
 }
