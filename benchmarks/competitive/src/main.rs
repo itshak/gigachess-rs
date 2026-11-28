@@ -309,8 +309,49 @@ fn replay_costs_benchmark(){
         "shakmaty_native"=>||{for x in &games{let mut b=S::default();for &m in &x.1{b.play_unchecked(m);}bb(b);}});
 }
 
+// Separate native state contract: compact positions do not expose cached
+// hashes or checkers. The final exact lanes pay conversion explicitly.
+#[cfg(feature="exp-replay-position")]
+fn compact_replay_benchmark(){
+    use gigachess::ReplayPosition;
+    let mut games=Vec::new();
+    for line in include_str!("../data/lichess-2013-01-first300.uci").lines(){
+        let mut b=Board::startpos();let mut r=ReplayPosition::startpos();let mut s=S::default();
+        let(mut words,mut prepared,mut expanded)=(Vec::new(),Vec::new(),Vec::new());
+        for token in line.split_ascii_whitespace(){
+            let m=b.legal_moves().into_iter().find(|&m|gu(&b,m)==token).unwrap();
+            let p=r.prepare_unchecked(m);
+            let sm=token.parse::<shakmaty::uci::UciMove>().unwrap().to_move(&s).unwrap();
+            b.make_move_unchecked(m);r.play_prepared_unchecked(p);s.play_unchecked(sm);
+            assert_eq!(r.to_board(),b);assert_eq!(s.zobrist_hash::<Zobrist64>(EnPassantMode::PseudoLegal).0,b.zobrist());
+            words.push(m);prepared.push(p);expanded.push(sm);
+        }
+        games.push((words,prepared,expanded));
+    }
+    let plies=games.iter().map(|g|g.0.len() as u64).sum();
+    assert_eq!(plies,18954);
+    eprintln!("Validated all {plies} plies; ReplayPosition={}B ReplayMove={}B Board={}B",
+        core::mem::size_of::<ReplayPosition>(),core::mem::size_of::<gigachess::ReplayMove>(),core::mem::size_of::<Board>());
+    println!("operation\tcase\tlibrary\tunits\titers\tmedian_ns\tmin_ns\tmax_ns\tp25_ns\tp75_ns");
+    row!("compact_replay_native","lichess300",plies,
+        "giga_full"=>||{for x in &games{let mut b=Board::startpos();for &m in &x.0{b.make_move_unchecked(m);}bb(b);}},
+        "giga_compact_wire"=>||{for x in &games{let mut b=ReplayPosition::startpos();for &m in &x.0{b.play_unchecked(m);}bb(b);}},
+        "giga_compact_prepared"=>||{for x in &games{let mut b=ReplayPosition::startpos();for &m in &x.1{b.play_prepared_unchecked(m);}bb(b);}},
+        "shakmaty_native"=>||{for x in &games{let mut b=S::default();for &m in &x.2{b.play_unchecked(m);}bb(b);}});
+    row!("compact_replay_final_exact","lichess300",plies,
+        "giga_full"=>||{for x in &games{let mut b=Board::startpos();for &m in &x.0{b.make_move_unchecked(m);}bb((b.zobrist(),b.checkers_bb()));bb(b);}},
+        "giga_compact_wire"=>||{for x in &games{let mut b=ReplayPosition::startpos();for &m in &x.0{b.play_unchecked(m);}let b=b.to_board();bb((b.zobrist(),b.checkers_bb()));bb(b);}},
+        "giga_compact_prepared"=>||{for x in &games{let mut b=ReplayPosition::startpos();for &m in &x.1{b.play_prepared_unchecked(m);}let b=b.to_board();bb((b.zobrist(),b.checkers_bb()));bb(b);}},
+        "shakmaty_final_exact"=>||{for x in &games{let mut b=S::default();for &m in &x.2{b.play_unchecked(m);}bb((b.zobrist_hash::<Zobrist64>(EnPassantMode::PseudoLegal),b.checkers()));bb(b);}});
+}
+
 fn main() {
     if let Some(arg) = std::env::args().nth(1) {
+        #[cfg(feature="exp-replay-position")]
+        if arg=="--compact-replay"{compact_replay_benchmark();return;}
+        #[cfg(not(feature="exp-replay-position"))]
+        if arg=="--compact-replay"{panic!("--compact-replay requires exp-replay-position");}
+
         #[cfg(feature="exp-replay-costs")]
         if arg=="--replay-costs"{replay_costs_benchmark();return;}
         #[cfg(not(feature="exp-replay-costs"))]

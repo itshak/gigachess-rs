@@ -12,6 +12,8 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-replay-position = []
+exp-promotion-word-store = []
 exp-checker-local-row = []
 exp-checker-local-single = ["exp-checker-local-row"]
 exp-checker-local-dual = ["exp-checker-local-row"]
