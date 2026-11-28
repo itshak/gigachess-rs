@@ -14,6 +14,7 @@ ultra = { package = "ultrachess-core", git = "https://github.com/yahorbarkouski/
 ferrum = { package = "ferrum-movegen", git = "https://github.com/TheChii/ferrum-movegen", rev = "cd46b935e606ad559e88d89642db2d425d4a5872" }
 
 [features]
+exp-rook-pair-meta = ["gigachess/exp-rook-pair-meta", "exp-packed-meta", "exp-unalign"]
 exp-replay-position = ["gigachess/exp-replay-position"]
 exp-promotion-word-store = ["gigachess/exp-promotion-word-store"]
 exp-checker-local-row = ["gigachess/exp-checker-local-row"]

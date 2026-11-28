@@ -12,6 +12,7 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-rook-pair-meta = ["exp-packed-meta", "exp-unalign"]
 exp-replay-position = []
 exp-promotion-word-store = []
 exp-checker-local-row = []
