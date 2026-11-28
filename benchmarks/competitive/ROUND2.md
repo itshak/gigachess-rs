@@ -852,3 +852,34 @@ Eleven targeted tests and exhaustive cross-product of encodable
 rook pairs/state transitions passed. Need full release and deep
 tests plus benchmark evidence before considering promotion.
 Four configs x six platforms; unchanged strict comparison.
+
+## Round 32: recurring-loss audit, fused SIMD dataflow and fair PGO
+Round31 all 24 CI passed, but full-state compact metadata rejected:
+home-repeat 490/522, rook-pair 462, pair+checker 472, pair+castle 471.
+Round30 home-repeat record 496/522, 486 >=1.03, 84 >=2x, cold6/6.
+Compact prepared replay beat Shakmaty native all six environments
+(1.039x Mac, 1.099x ARM, 1.518x native, 1.438x PEXT, 1.512x portable,
+1.932x Windows); distinct input/cache contract, not strict wins.
+25 archived strong runs >=490 show recurring native replay and ARM
+snapshot losses. Raw snapshot timings on ARM near 3.2 vs 3.0 ns;
+many other sub-3% losses are runner drift. See recurrence.txt.
+Avoid repeating packed 80/88-byte full-state layouts: six planes
+and direct king metadata are beneficial, snapshot size alone is
+not a predictor of copying cost. No claims of universal superiority.
+New vector role mutation clears both move endpoints across six
+planes, inserts destination only in the source plane, naturally
+handles same-role captures. SSE4.1 and AArch64 NEON, portable
+scalar fallback. Test all ordinary moves and captures-only.
+Fused variant filters attack masks while newly mutated planes
+are in vector lanes, avoiding subsequent dependent role loads.
+No assumption that opponent was not in check before move.
+Ten regression tests passed both portable and native SIMD; all
+169344 synthetic source/destination/moved/capture cases passed.
+PGO training uses six independent FENs, 64 deterministic random
+games with a different seed (6046 positions, 6043 plies), and
+eight fixed repetitions per operation/library. Training parity
+passed. Measured 522 original comparisons unchanged. Both Giga
+and all peers profile-optimized together; paired unprofiled
+baseline has identical features for PGO runs, O for vector runs.
+Use toolchain-matched llvm-profdata via llvm-tools-preview.
+Four configs x six platforms. Round30/31 evidence archived.

@@ -12,6 +12,9 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-vector-role-checkers = ["exp-vector-role-mutation"]
+exp-vector-role-mutation = []
+exp-vector-role-capture = ["exp-vector-role-mutation"]
 exp-rook-pair-meta = ["exp-packed-meta", "exp-unalign"]
 exp-replay-position = []
 exp-promotion-word-store = []
