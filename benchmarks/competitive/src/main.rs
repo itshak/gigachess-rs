@@ -273,8 +273,49 @@ fn batch_replay_benchmark(){
         "shakmaty_final_exact"=>||{for x in &games{let mut b=S::default();for &m in &x.1{b.play_unchecked(m);}bb((b.zobrist_hash::<Zobrist64>(EnPassantMode::PseudoLegal),b.checkers()));bb(b);}});
 }
 
+// Supplemental cost attribution. All four Giga lanes consume the same
+// original 16-bit moves. Only the full lane promises both cached values.
+#[cfg(feature="exp-replay-costs")]
+fn replay_costs_benchmark(){
+    let mut games=Vec::new();
+    for line in include_str!("../data/lichess-2013-01-first300.uci").lines(){
+        let mut full=Board::startpos();let mut h=full;let mut c=full;let mut state=full;
+        let mut s=S::default();let mut words=Vec::new();let mut expanded=Vec::new();
+        for token in line.split_ascii_whitespace(){
+            let m=full.legal_moves().into_iter().find(|&m|gu(&full,m)==token).unwrap();
+            let sm=token.parse::<shakmaty::uci::UciMove>().unwrap().to_move(&s).unwrap();
+            full.make_move_unchecked(m);h.make_move_hashed(m);c.make_move_checkered(m);state.make_move_state_unchecked(m);s.play_unchecked(sm);
+            for b in [&h,&c,&state]{
+                assert_eq!(b.to_fen(),full.to_fen());
+                assert_eq!(b.zobrist_full(),full.zobrist());
+                assert_eq!(b.attackers_to(b.king_square(b.turn()).0,b.turn().other(),b.occupied()),full.checkers_bb());
+            }
+            assert_eq!(h.zobrist(),full.zobrist());
+            assert_eq!(c.checkers_bb(),full.checkers_bb());
+            assert_eq!(s.zobrist_hash::<Zobrist64>(EnPassantMode::PseudoLegal).0,full.zobrist());
+            words.push(m);expanded.push(sm);
+        }
+        games.push((words,expanded));
+    }
+    let plies=games.iter().map(|g|g.0.len() as u64).sum();
+    assert_eq!(plies,18954);
+    eprintln!("Validated exact state and promised caches at every one of {plies} plies");
+    println!("operation\tcase\tlibrary\tunits\titers\tmedian_ns\tmin_ns\tmax_ns\tp25_ns\tp75_ns");
+    row!("replay_costs","lichess300",plies,
+        "giga_full"=>||{for x in &games{let mut b=Board::startpos();for &m in &x.0{b.make_move_unchecked(m);}bb(b);}},
+        "giga_hash_only"=>||{for x in &games{let mut b=Board::startpos();for &m in &x.0{b.make_move_hashed(m);}bb(b);}},
+        "giga_checkers_only"=>||{for x in &games{let mut b=Board::startpos();for &m in &x.0{b.make_move_checkered(m);}bb(b);}},
+        "giga_state_only"=>||{for x in &games{let mut b=Board::startpos();for &m in &x.0{b.make_move_state_unchecked(m);}bb(b);}},
+        "shakmaty_native"=>||{for x in &games{let mut b=S::default();for &m in &x.1{b.play_unchecked(m);}bb(b);}});
+}
+
 fn main() {
     if let Some(arg) = std::env::args().nth(1) {
+        #[cfg(feature="exp-replay-costs")]
+        if arg=="--replay-costs"{replay_costs_benchmark();return;}
+        #[cfg(not(feature="exp-replay-costs"))]
+        if arg=="--replay-costs"{panic!("--replay-costs requires exp-replay-costs");}
+
         #[cfg(feature="exp-batch-replay")]
         if arg=="--batch-replay"{batch_replay_benchmark();return;}
         #[cfg(not(feature="exp-batch-replay"))]
