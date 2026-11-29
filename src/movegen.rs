@@ -152,9 +152,44 @@ impl MoveSink for MoveList {
     }
 }
 
+// Two moves per loop iteration; a single length publication and capacity
+// check per target bitboard. The typed pair copy avoids assumptions about
+// Move layout, alignment or native byte order.
+#[cfg(feature="exp-pair-move-store")]
+#[inline(always)]
+fn emit_pairs<F:Fn(u8)->Move>(out:&mut arrayvec::ArrayVec<Move,MAX_MOVES>,mut targets:u64,encode:F){
+    let len=out.len();
+    let count=targets.count_ones() as usize;
+    assert!(count<=MAX_MOVES-len);
+    let mut pos=len;
+    let dst=out.as_mut_ptr();
+    while targets!=0{
+        let first=pop_lsb(&mut targets);
+        if targets==0{
+            // SAFETY: capacity checked for every set bit, including the tail.
+            unsafe{dst.add(pos).write(encode(first));}
+            pos+=1;break;
+        }
+        let second=pop_lsb(&mut targets);
+        let pair=[encode(first),encode(second)];
+        // SAFETY: exactly two available slots, typed initialized source,
+        // disjoint local pair and ArrayVec storage.
+        unsafe{core::ptr::copy_nonoverlapping(pair.as_ptr(),dst.add(pos),2);}
+        pos+=2;
+    }
+    debug_assert_eq!(pos,len+count);
+    // SAFETY: all newly published entries initialized in ascending order.
+    unsafe{out.set_len(pos);}
+}
+
 impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
     #[inline(always)]
     fn push_targets(&mut self, from: u8, mut targets: u64) {
+        #[cfg(feature="exp-pair-move-store")]
+        {
+            emit_pairs(self,targets,|to|Move(from as u16|((to as u16)<<6)));
+            return;
+        }
         #[cfg(feature="exp-bulk-write")]
         {
             let len=self.len();let count=targets.count_ones() as usize;
@@ -179,6 +214,11 @@ impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
 
     #[inline(always)]
     fn push_pawn_targets_offset(&mut self, mut targets: u64, offset: i8) {
+        #[cfg(feature="exp-pair-pawn-store")]
+        {
+            emit_pairs(self,targets,|to|Move(((to as i16-offset as i16) as u16)|((to as u16)<<6)));
+            return;
+        }
         #[cfg(feature="exp-bulk-write")]
         {
             let len=self.len();let count=targets.count_ones() as usize;
@@ -625,4 +665,47 @@ pub(crate) fn geometry(ksq:u8,occ:u64,bq:u64,rq:u64,own:u64)->(u64,u64,u64){
         else if between&own!=0 && between&(between-1)==0 {hv|=between;}
     }
     (check,hv,diag)
+}
+
+
+#[cfg(all(test,feature="exp-pair-move-store"))]
+mod pair_store_tests{
+    use super::*;
+    #[test]
+    fn pair_emission_preserves_order_and_existing_prefix(){
+        let mut seed=0xafd524d183b34217u64;
+        for n in 0..8192{
+            seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
+            let targets=match n%5{0=>0,1=>1u64<<(n%64),2=>u64::MAX,_=>seed};
+            let from=(n%64) as u8;
+            let mut expected=MoveList::new();
+            let mut actual=arrayvec::ArrayVec::<Move,MAX_MOVES>::new();
+            for _ in 0..n%7{expected.push_one(Move::NULL);actual.push_one(Move::NULL);}
+            expected.push_targets(from,targets);actual.push_targets(from,targets);
+            assert_eq!(actual.as_slice(),expected.as_slice());
+            for offset in [-16i8,-9,-8,-7,7,8,9,16]{
+                let valid=if offset<0{targets>>(offset.unsigned_abs())}else{targets<<(offset as u32)};
+                let mut e=MoveList::new();let mut a=arrayvec::ArrayVec::<Move,MAX_MOVES>::new();
+                e.push_pawn_targets_offset(valid,offset);a.push_pawn_targets_offset(valid,offset);
+                assert_eq!(a.as_slice(),e.as_slice());
+            }
+        }
+    }
+    #[test]
+    fn pair_emission_exact_capacity(){
+        let mut out=arrayvec::ArrayVec::<Move,MAX_MOVES>::new();
+        for _ in 0..MAX_MOVES-64{out.push(Move::NULL);}
+        out.push_targets(7,u64::MAX);
+        assert_eq!(out.len(),MAX_MOVES);
+        for (i,m) in out[MAX_MOVES-64..].iter().enumerate(){
+            assert_eq!(*m,Move(7|((i as u16)<<6)));
+        }
+    }
+    #[test]
+    #[should_panic]
+    fn pair_emission_over_capacity_rejected(){
+        let mut out=arrayvec::ArrayVec::<Move,MAX_MOVES>::new();
+        for _ in 0..MAX_MOVES-1{out.push(Move::NULL);}
+        out.push_targets(7,3);
+    }
 }

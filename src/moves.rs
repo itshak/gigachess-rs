@@ -8,6 +8,7 @@ use crate::types::{Role, Square};
 
 /// A chess move packed into 16 bits (the `moves2` binary database format).
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default)]
+#[cfg_attr(feature="exp-promotion-word-store",repr(transparent))]
 pub struct Move(pub u16);
 
 impl Move {
