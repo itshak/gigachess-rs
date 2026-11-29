@@ -12,6 +12,9 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-small-displacement-key = ["exp-role-kernel"]
+exp-small-displacement-pawn = ["exp-small-displacement-key"]
+exp-small-displacement-knight = ["exp-small-displacement-key"]
 exp-pair-move-store = []
 exp-pair-pawn-store = ["exp-pair-move-store"]
 exp-role-precheck = ["exp-hq-checkers", "exp-role-kernel"]

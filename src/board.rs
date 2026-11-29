@@ -3264,7 +3264,13 @@ impl Board {
             hash^=zobrist::piece_key_indices(ti,cap,to);
         }
         self.bb_toggle(ui,R,f^t);self.occ[ui]^=f^t;
-        hash^=zobrist::piece_move_delta::<HASH>(ui,R,from,to);
+        #[cfg(feature="exp-small-displacement-key")]
+        if (R==0&&cfg!(feature="exp-small-displacement-pawn"))||
+            (R==1&&cfg!(feature="exp-small-displacement-knight")){
+            hash^=zobrist::small_displacement_delta::<R,HASH>(ui,from,to);
+        }else{hash^=zobrist::piece_move_delta::<HASH>(ui,R,from,to);}
+        #[cfg(not(feature="exp-small-displacement-key"))]
+        {hash^=zobrist::piece_move_delta::<HASH>(ui,R,from,to);}
         if R==5{self.set_king_index(ui,to);}
         // For non-king moves neither standard nor Chess960 rights can
         // change away from the home ranks; retain the full fallback.
