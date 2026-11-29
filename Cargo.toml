@@ -12,6 +12,9 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-role-pair-decode = []
+exp-role-geometry = ["exp-known-role"]
+exp-ep-key-mask = []
 exp-layout-cache-middle = ["exp-layout-roles"]
 exp-role-kernel = []
 exp-role-kernel-outlined = ["exp-role-kernel"]

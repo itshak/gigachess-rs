@@ -920,3 +920,22 @@ Supplemental --snapshot-batch compares actual native clones into
 preallocated arrays of 32 and 4096 mixed boards, with whole
 destination observed. This does not replace or enter the strict
 522 score. Run ABBA diagnostics across all five models and platforms.
+
+## Round 35: shared endpoint decoding and EP hash cancellation
+Round34 full release and deep perft passed. Preliminary local
+role-inline trusted0.756x/checked0.674x, role-outlined
+trusted0.808x/checked0.945x. Reject these unless CI contradicts.
+Batch clone diagnostic on outlined candidate mixed4096 Giga
+8.555 ns/board vs Ferrum 9.732; hot32 Giga2.987 vs Ferrum2.397.
+The two workloads are separate, not a substitute for strict snapshot.
+New joint capture decoder derives three binary role masks once and
+extracts source and target roles from the same data. No board layout
+change. Geometry decoder verifies selected plane and falls back to
+exact source lookup, so it handles even noncanonical move geometry.
+Masked EP cancellation uses padded (capturer mask,key) table with
+zero sentinel, retaining precise Polyglot pseudo-legal EP semantics.
+Exhaustive 145152 source/destination/role/capture combinations
+validated both role decoders; 8320 EP/single-pawn tests passed.
+All ten targeted regressions passed with combined HQ + decoders.
+Four independent six-platform configurations; original strict 522
+plus supplemental batch copies. No production changes.

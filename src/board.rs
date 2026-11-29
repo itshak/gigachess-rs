@@ -3137,6 +3137,56 @@ impl Board {
         ((ti*6+cap) as u8,zobrist::piece_key_indices(ti,cap,to))
     }
 
+    // Decode both endpoints of a capture from the same three binary
+    // role masks. Role bitboards are disjoint: P=0,N=1,B=2,R=3,Q=4,K=5.
+    // An empty square decodes to zero; callers test occupancy separately.
+    #[cfg(all(feature="exp-role-pair-decode",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+    #[inline(always)]
+    fn role_pair_decode(&self,from:u8,to:u8)->(u8,u8){
+        let p=&self.roles;
+        let a=p[1]|p[3]|p[5];let b=p[2]|p[3];let c=p[4]|p[5];
+        let decode=|sq:u8|->u8{
+            (((a>>sq)&1)|(((b>>sq)&1)<<1)|(((c>>sq)&1)<<2)) as u8
+        };
+        (decode(from),decode(to))
+    }
+
+    // Geometry selects a smaller set of plausible moving roles; verify
+    // the selected plane, then use exact old lookup for all other inputs.
+    // This preserves unchecked/pseudo-legal behavior, not just legal moves.
+    #[cfg(all(feature="exp-role-geometry",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+    #[inline(always)]
+    fn role_geometry_decode(&self,from:u8,to:u8,us:Color)->u8{
+        let f=bit(from);let t=bit(to);let p=&self.roles;
+        if p[0]&f!=0{return 0;}
+        if KNIGHT_ATT[from as usize]&t!=0&&p[1]&f!=0{return 1;}
+        if crate::bitboard::EMPTY_ROOK_RAYS[from as usize]&t!=0{
+            if p[3]&f!=0{return 3;}
+            if p[4]&f!=0{return 4;}
+        }else if crate::bitboard::EMPTY_BISHOP_RAYS[from as usize]&t!=0{
+            if p[2]&f!=0{return 2;}
+            if p[4]&f!=0{return 4;}
+        }
+        self.role_at_occupied(from,us)
+    }
+
+    // One padded EP key and capturer mask row. Never add a non-relevant
+    // file key; the no-EP sentinel has zero data. Branchless cancellation
+    // of previous EP contribution with a mask derived from actual pawns.
+    #[cfg(feature="exp-ep-key-mask")]
+    #[inline(always)]
+    fn ep_hash_masked(&self,ep:u8,side:Color)->u64{
+        const ROWS:[[(u64,u64);256];2]={
+            let mut a=[[(0,0);256];2];let mut i=0;
+            while i<64{
+                let key=crate::polyglot_keys::POLYGLOT_RANDOM_ARRAY[772+(i&7)];
+                a[0][i]=(PAWN_ATT[1][i],key);a[1][i]=(PAWN_ATT[0][i],key);i+=1;
+            }a
+        };
+        let (mask,key)=ROWS[side.index()][ep as usize];
+        key&0u64.wrapping_sub((mask&self.bb(side.index(),0)!=0) as u64)
+    }
+
     // Role-specialized ordinary transition. The dispatch is outside this
     // kernel, so a static role selects both the mutation and Polyglot row.
     // All special cases continue through the existing general transition.
@@ -3228,8 +3278,25 @@ impl Board {
                 #[cfg(not(all(feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-implicit-pawn"),not(feature="exp-implicit-queen"))))]
                 {self.role_at_occupied(from,us)}
             };
+            #[cfg(all(feature="exp-role-pair-decode",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+            let pair=if enemy!=0{Some(self.role_pair_decode(from,to))}else{None};
             #[cfg(not(feature="exp-transition-role-pair"))]
-            let role=if HINT{hint%6}else{self.role_at_occupied(from,us)};
+            let role=if HINT{hint%6}else{
+                #[cfg(all(feature="exp-role-pair-decode",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+                if let Some((r,_))=pair{r}else{
+                    #[cfg(all(feature="exp-role-geometry",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+                    {self.role_geometry_decode(from,to,us)}
+                    #[cfg(not(all(feature="exp-role-geometry",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))))]
+                    {self.role_at_occupied(from,us)}
+                }
+                #[cfg(not(all(feature="exp-role-pair-decode",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))))]
+                {
+                    #[cfg(all(feature="exp-role-geometry",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+                    {self.role_geometry_decode(from,to,us)}
+                    #[cfg(not(all(feature="exp-role-geometry",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))))]
+                    {self.role_at_occupied(from,us)}
+                }
+            };
             #[cfg(feature="exp-raw-promotion-gate")]
             let ordinary=(mv.word()>>12).wrapping_sub(1)>=4;
             #[cfg(not(feature="exp-raw-promotion-gate"))]
@@ -3306,6 +3373,9 @@ impl Board {
                 #[cfg(feature="exp-checker-predict")]
                 let predicted=if CHECKERS{self.ordinary_checkers_before(us,role,from,to)}else{0};
                 let mut hash=self.hash;
+                #[cfg(feature="exp-ep-key-mask")]
+                if HASH{hash^=self.ep_hash_masked(self.ep,us);}
+                #[cfg(not(feature="exp-ep-key-mask"))]
                 if HASH&&self.ep_relevant(self.ep,us){hash^=zobrist::ep_key(Square(self.ep));}
                 let mut captured=EMPTY;
                 #[cfg(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox")))]
@@ -3324,6 +3394,9 @@ impl Board {
                     }
                     #[cfg(any(not(feature="exp-capture-outlined"),feature="exp-equal-capture"))]
                     {
+                    #[cfg(all(feature="exp-role-pair-decode",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+                    let cap=pair.unwrap().1 as usize;
+                    #[cfg(not(all(feature="exp-role-pair-decode",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox"))))))]
                     let cap=self.role_at_occupied(to,us.other()) as usize;
                     captured=(ti*6+cap) as u8;
                     #[cfg(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox")))]
@@ -5729,4 +5802,32 @@ fn vector_role_mutation_matches_exact_role_transitions(){
             assert_eq!(b.roles,expected,"{from} {to} {moved} {capture}");
         }}
     }}
+}
+
+#[cfg(all(test,feature="exp-role-pair-decode",feature="exp-role-geometry",all(feature="exp-compact-board",not(any(feature="exp-slider-planes",feature="exp-kingless-board",feature="exp-nibble-role",feature="exp-role-planes",feature="exp-mailbox")))))]
+#[test]
+fn paired_and_geometry_role_decode_exact(){
+    for from in 0..64u8{for to in 0..64u8{
+        if from==to{continue;}
+        for r in 0..6usize{for cap in 0..6usize{
+            let mut b=Board::empty();
+            b.put_piece_no_hash(from,r as u8+6);
+            b.put_piece_no_hash(to,cap as u8);
+            assert_eq!(b.role_pair_decode(from,to),(r as u8,cap as u8));
+            assert_eq!(b.role_geometry_decode(from,to,Color::White),r as u8);
+        }}
+    }}
+}
+#[cfg(all(test,feature="exp-ep-key-mask"))]
+#[test]
+fn masked_ep_hash_matches_all_pawn_placements(){
+    for ep in (0..64u8).chain([NO_EP]){
+        for color in [Color::White,Color::Black]{
+            for sq in 0..64u8{
+                let mut b=Board::empty();b.put_piece_no_hash(sq,color as u8*6);
+                let expected=if b.ep_relevant(ep,color){zobrist::ep_key(Square(ep))}else{0};
+                assert_eq!(b.ep_hash_masked(ep,color),expected);
+            }
+        }
+    }
 }
