@@ -1,6 +1,6 @@
 # Board96 v1 initial implementation
 
-Candidate branch feat/shared-native-board-96; version 0.3.0, unpublished.
+Candidate branch feat/shared-native-board-96; originally numbered 0.3.0, intended release version 0.2.1.
 Native Board size/offset compile-time assertions; actual layout unchanged.
 Checked explicit LE codec, zero padding and inactive rook metadata, validated
 piece masks, kings, EP, rights, clocks, checkers and Polyglot, plus direct

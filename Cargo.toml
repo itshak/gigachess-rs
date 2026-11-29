@@ -1,10 +1,10 @@
 [package]
 name = "gigachess"
-version = "0.3.0"
+version = "0.2.1"
 edition = "2021"
 authors = ["GigaChess Contributors"]
 license = "MIT"
-description = "Benchmark-leading MIT Rust chess library: Chess960, PEXT/magic bitboards, Polyglot hashes and compact 16-bit replay."
+description = "MIT Rust chess library: shared 96-byte Board96, Chess960, PEXT/magic bitboards, Polyglot and compact 16-bit replay."
 repository = "https://github.com/itshak/gigachess-rs"
 homepage = "https://github.com/itshak/gigachess-rs"
 keywords = ["chess", "movegen", "bitboard", "pext", "zobrist"]

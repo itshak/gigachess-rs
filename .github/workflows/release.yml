@@ -71,6 +71,19 @@ jobs:
           fi
           cargo publish --locked
 
+      - name: Verify published crate
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..18}; do
+            if curl -fsSL https://index.crates.io/gi/ga/gigachess | jq -e --arg v "$VERSION" 'select(.vers == $v and .yanked == false)' >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

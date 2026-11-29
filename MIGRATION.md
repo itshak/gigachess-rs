@@ -1,4 +1,4 @@
-# Upgrading from 0.2.0 to 0.3.0
+# Upgrading from 0.2.0 to 0.2.1
 
 The native Board remains 96 bytes and 32-byte aligned. Use
 `Board::to_board96()`, `Board::encode_board96_into(&mut bytes)` and

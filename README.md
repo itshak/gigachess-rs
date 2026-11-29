@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>One of the fastest Rust chess libraries — MIT licensed.</strong><br>
-  PEXT / Fancy Magic bitboards, fast perft, 16-bit <code>moves2</code> binary replay engine, compact 96-byte positions, and allocation-free core move generation.
+  PEXT / Fancy Magic bitboards, fast perft, 16-bit <code>moves2</code> binary replay engine, compact 96-byte positions, checked binary interchange with JavaScript, and allocation-free core move generation.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 > Designed as the high-performance backend engine for large-scale chess database
 > workstations, master game indexing, and search front-ends.
 >
-> 🌐 **Looking for JavaScript or TypeScript?** Check out [**`gigachess` (JS/TS)**](https://github.com/itshak/gigachess) — a high-performance chess library in JavaScript, a 1-line drop-in replacement for `chess.js` and `chessops` with 3.5× faster move validation and 120,000 games/sec PGN parsing for web, mobile, and React frontends. Available on [npm](https://www.npmjs.com/package/gigachess).
+> 🌐 **Looking for JavaScript or TypeScript?** Check out [**`gigachess` (JS/TS)**](https://github.com/itshak/gigachess) — a high-performance pure TypeScript chess library with chess.js/chessops-style interfaces and the same Board96 binary format. Available on [npm](https://www.npmjs.com/package/gigachess).
 
 ## Features
 
@@ -61,7 +61,7 @@
 - **Engine API** — `Board` is plain data and `Copy`; `pseudo_legal_moves()`
   for engines with their own legality filters.
 
-## Board96 v1 — 0.3.0
+## Board96 v1 — 0.2.1
 
 The native `Board` retains its 96-byte size and 32-byte alignment. The
 new checked little-endian codec exchanges the same 96-byte payload with
@@ -73,9 +73,22 @@ interoperability. Compact moves2 and stored database formats remain
 unchanged. See [Board96 evidence](docs/research/board96-initial-implementation.md).
 
 Two five-platform runs passed correctness. Checked binary decoding was
-6.6–8.2× faster than FEN parsing on the repeat run. Native replay and
-movegen showed some slower platform-specific measurements; see the full
-report. The published 0.2.0 competitive benchmark results below remain historical.
+6.6–8.2× faster than FEN parsing on the repeat run:
+
+| Platform | FEN decode (ns/position) | Board96 decode (ns/position) | Speedup |
+|---|---:|---:|---:|
+| Linux x64 | 237.2 | 33.0 | 7.19× |
+| Linux ARM64 | 241.4 | 35.6 | 6.78× |
+| Windows x64 | 305.6 | 40.0 | 7.64× |
+| Windows ARM64 | 243.3 | 36.7 | 6.62× |
+| macOS ARM64 | 260.4 | 31.6 | 8.24× |
+
+Native replay and move generation showed some slower platform-specific
+measurements against 0.2.0 (macOS checked replay 0.721×, movegen 0.843×;
+Windows x64 trusted replay 0.687×). These are noisy paired measurements,
+not a proven causal cost of the codec. See the [full raw repeat results](benchmarks/board96-results/run-46296001537).
+The 0.2.0 competitive results below are historical, not a new 522-case
+competitive measurement of 0.2.1.
 
 ## Performance — v0.2.0
 

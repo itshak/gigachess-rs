@@ -20,7 +20,7 @@ a gratuitous new Rust board or another legacy runtime representation.
 - Coordinate actual dependency migrations for CBVault and BlindBase Rust,
   including direct decoding of compact stored position formats. Preserve
   stored data, validate existing databases, no forced 96B disk records.
-- Native API changes permitted pre-1.0; use 0.3.0 for the next public
+- Native API changes permitted pre-1.0; use 0.2.1 for the next public
   minor if codec APIs ship, with changelog/migration. No release now.
 
 ## Impact
