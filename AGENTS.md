@@ -37,6 +37,7 @@ cargo test --features pext         # test with hardware PEXT enabled
    - Reusing algorithms/code from MIT crates (e.g. `cozy-chess`) is encouraged with proper attribution.
    - **NEVER** copy code from GPL repositories (`shakmaty`, `chessops`, `stockfish` C++).
 2. **Performance First:**
+   - Follow [ADR-007](openspec/adr/007-native-first-performance-versioning-and-shared-board.md): native performance and architecture take precedence over pre-1.0 backward API compatibility. Breaking changes use a new minor before 1.0, major afterwards; document migration for every release. Keep external facades isolated. Prefer the shared Rust-shaped Board design when measured performance is comparable.
    - Keep move generation zero-allocation. Use stack arrays (`ArrayVec`) rather than `Vec`.
    - In hot loops, prefer bitwise operations and precomputed tables.
 3. **OpenSpec Traceability:**
@@ -54,11 +55,12 @@ counterpart is in `itshak/gigachess` JS. Test golden fixtures in both repos:
 - Rust `tests/data/position-keys-v1.tsv` and `tests/data/moves2-v1.tsv`
 - JS `tests/position-keys-v1.tsv` and `tests/moves2-v1.tsv`
 
-Rules are the same across language boundaries: a1=0, White=0, Black=1,
+Rules are the same across language boundaries: a1=0; Rust Color is Black=0, White=1 (current JS is the reverse; explicit conversion until a joint binary contract),
 packed `from | (to << 6) | (promo << 12)`, canonical castling king-source to
 INITIAL ROOK square, `0xffff` null move, SAN `--`/UCI `0000`, Polyglot
 vectors and Chess960 castling-key seed `0x00C0_FFEE_DABA_D00D`.
 Polyglot EP hashing is pseudo-legal; FIDE repetition hashes must use legal EP.
 This Rust crate remains independently optimized; the JS library must remain
-pure TypeScript without mandatory WASM loading. Any wire/rules change needs
+pure TypeScript without mandatory WASM loading. Prefer a common logical
+Board and benchmark a versioned portable binary contract per ADR-007. Any wire/rules change needs
 joint design, golden vectors and tests in BOTH repositories.

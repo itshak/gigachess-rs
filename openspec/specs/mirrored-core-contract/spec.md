@@ -7,7 +7,7 @@ Define the stable chess rules, position keys, packed-move representation, and in
 ## Requirements
 
 ### Requirement: The two engines SHALL expose identical chess-state semantics
-Both engines use a1=0, h8=63; White=0, Black=1; the same square orientation,
+Both engines use a1=0, h8=63; the same square orientation. Native color discriminants differ (Rust Black=0, White=1; current JS White=0, Black=1); convert explicitly at boundaries until a joint binary contract is adopted. They share
 standard and Chess960 rules, castling rights associated with actual rook
 squares, null-move representation, promotion codes, and Polyglot key vectors.
 Implementation data structures, APIs and runtime initialization mechanisms MAY
