@@ -153,6 +153,92 @@ pub(crate) fn hq_rook(sq:u8,occ:u64)->u64{
     }
 }
 
+// Exact first occupied square per direction. The four ascending
+// directions use lowbit; the four descending directions use highbit.
+// A candidate slider attacks iff it is the first occupied square on
+// its ray. No dependent candidate-index -> BETWEEN lookup.
+#[cfg(feature="exp-nearest-ray-checkers")]
+const CHECK_RAYS:[[u64;8];64]={
+    let mut rows=[[0;8];64];let mut k=0;
+    let dirs=[(1i32,0i32),(-1,1),(0,1),(1,1),(-1,0),(1,-1),(0,-1),(-1,-1)];
+    while k<64{
+        let mut d=0;while d<8{
+            let (df,dr)=dirs[d];let mut f=(k%8) as i32+df;let mut r=(k/8) as i32+dr;
+            while f>=0&&f<8&&r>=0&&r<8{
+                rows[k][d]|=1u64<<(r*8+f);f+=df;r+=dr;
+            }d+=1;
+        }k+=1;
+    }rows
+};
+#[cfg(feature="exp-nearest-ray-checkers")]
+#[inline(always)]
+pub(crate) fn nearest_ray_checkers(sq:u8,occ:u64,candidates:u64)->u64{
+    if candidates==0{return 0;}
+    // Include the candidate squares even if a caller supplies a
+    // hypothetical occupancy that omits them. Such callers are handled
+    // by the generic BETWEEN path if any candidate is absent.
+    if candidates&!occ!=0{
+        let mut c=candidates;let mut hits=0;
+        while c!=0{
+            let a=c.trailing_zeros() as usize;let low=c&c.wrapping_neg();c^=low;
+            if crate::bitboard::BETWEEN[sq as usize][a]&occ==0{hits|=low;}
+        }return hits;
+    }
+    let rays=&CHECK_RAYS[sq as usize];
+    #[cfg(all(feature="exp-nearest-ray-simd",target_arch="aarch64"))]
+    unsafe{
+        use core::arch::aarch64::*;
+        let o=vdupq_n_u64(occ);let c=vdupq_n_u64(candidates);
+        let zero=vdupq_n_u64(0);
+        let reverse=|x:uint64x2_t|vreinterpretq_u64_u8(vrev64q_u8(vrbitq_u8(vreinterpretq_u8_u64(x))));
+        let mut hit=zero;
+        for i in [0,2,4,6]{
+            let ray=vld1q_u64(rays.as_ptr().add(i));
+            let x=vandq_u64(ray,o);
+            let n=if i<4{vandq_u64(x,vsubq_u64(zero,x))}else{
+                let y=reverse(x);reverse(vandq_u64(y,vsubq_u64(zero,y)))
+            };
+            hit=vorrq_u64(hit,vandq_u64(n,c));
+        }
+        return vgetq_lane_u64::<0>(hit)|vgetq_lane_u64::<1>(hit);
+    }
+    #[cfg(not(all(feature="exp-nearest-ray-simd",target_arch="aarch64")))]
+    {
+        let mut hit=0;
+        for i in 0..4{
+            let x=occ&rays[i];
+            hit|=x&x.wrapping_neg();
+        }
+        for i in 4..8{
+            let x=occ&rays[i];
+            // Shift masked to avoid shifting by 64 when x is zero.
+            let b=1u64<<((63u32.wrapping_sub(x.leading_zeros()))&63);
+            hit|=x&b;
+        }
+        hit&candidates
+    }
+}
+#[cfg(all(test,feature="exp-nearest-ray-checkers"))]
+#[test]
+fn nearest_ray_exact_for_arbitrary_occupancy(){
+    let mut seed=0x783fab28b5e1a931u64;
+    for k in 0..64u8{
+        let ray=crate::bitboard::EMPTY_ROOK_RAYS[k as usize]|crate::bitboard::EMPTY_BISHOP_RAYS[k as usize];
+        for i in 0..8192{
+            seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
+            let occ=seed;
+            seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
+            let cand=if i&1==0{seed&ray&occ}else{seed&ray};
+            let mut c=cand;let mut expected=0;
+            while c!=0{
+                let a=c.trailing_zeros() as usize;let low=c&c.wrapping_neg();c^=low;
+                if crate::bitboard::BETWEEN[k as usize][a]&occ==0{expected|=low;}
+            }
+            assert_eq!(nearest_ray_checkers(k,occ,cand),expected);
+        }
+    }
+}
+
 #[inline(always)]
 pub fn rook_attacks(sq: u8, occ: u64) -> u64 {
     #[cfg(feature="exp-hq-rook")]

@@ -1708,6 +1708,10 @@ impl Board {
                 let mut candidates=((p[2]|p[4])&bishop_ray|(p[3]|p[4])&rook_ray)&allowed;
                 #[cfg(not(all(feature="exp-ray-combined",not(feature="exp-slider-planes"),not(feature="exp-implicit-queen"))))]
                 let mut candidates=bishops|rooks;
+                #[cfg(feature="exp-nearest-ray-checkers")]
+                {
+                    return result|attacks::nearest_ray_checkers(sq,occ,candidates);
+                }
                 #[cfg(feature="exp-hq-checkers")]
                 {
                     if bishops!=0{result|=attacks::hq_bishop(sq,occ)&bishops;}

@@ -939,3 +939,22 @@ validated both role decoders; 8320 EP/single-pawn tests passed.
 All ten targeted regressions passed with combined HQ + decoders.
 Four independent six-platform configurations; original strict 522
 plus supplemental batch copies. No production changes.
+
+## Round 36: nearest occupied ray checker kernel
+Round34 full release/deep passed. All five local trusted replay
+screens regressed (inline .756, outlined .808, common .885,
+HQ castle .947, cache-middle .926). All five mixed4096 copy
+diagnostics beat Ferrum; hot32 three of five. Original strict
+snapshots are unchanged; batch measurements are supplemental.
+Round34 two CI matrices queued after branch trigger delay;
+Round35 CI queued. No strict record improvement established.
+New exact nearest-ray checker kernel: per king eight disjoint
+direction masks, lowbit on ascending rays and highbit on descending.
+Return nearest blockers intersected with the candidate sliders.
+If hypothetical occupancy omits a candidate square, use exact
+BETWEEN fallback. ARM NEON variant processes pairs, reversing
+bytes and bits per 64-bit lane on descending rays. Portable scalar
+524288 randomized candidate/occupancy comparisons passed, including
+hypothetical occupancy; all ten targeted regression tests passed.
+ARM SIMD still requires native CI confirmation. Four six-platform
+models including a local-row control; original 522 rows preserved.
