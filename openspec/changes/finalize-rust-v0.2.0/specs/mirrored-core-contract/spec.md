@@ -37,6 +37,7 @@ alone.
   reachability, even if that capture would illegally expose the king.
 
 ### Requirement: FIDE repetition equivalence SHALL NOT redefine Polyglot keys
+FIDE repetition keys SHALL use legal en-passant availability without changing the Polyglot key semantics.
 
 #### Scenario: Phantom or pinned en-passant target
 - **GIVEN** identical boards, turns and castling rights where one FEN has an
@@ -53,6 +54,7 @@ alone.
 - **THEN** the repetition keys differ.
 
 ### Requirement: Public state and replay SHALL not corrupt unrelated boards
+Public board state and checked replay SHALL preserve independent board ownership and reject invalid input without exposing corrupted state.
 
 #### Scenario: Castling ownership
 - **WHEN** a consumer makes, unmakes or clones a board, or inspects a second
@@ -73,6 +75,7 @@ alone.
   the checked parser rejects odd byte *lengths*.
 
 ### Requirement: Cross-language verification SHALL be reproducible
+Both engines SHALL run reproducible shared golden fixtures and independent differential verification for rule-engine changes.
 
 #### Scenario: Any future rule-engine release
 - **WHEN** a change modifies move generation, castle-right clearing, Chess960,
