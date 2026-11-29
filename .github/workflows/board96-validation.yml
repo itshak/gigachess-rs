@@ -2,7 +2,7 @@ name: Shared Board96 Rust validation
 on:
   push:
     branches: [feat/shared-native-board-96]
-    paths: ['src/**', 'tests/**', 'examples/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/board96-validation.yml']
+    paths: ['.gitattributes', 'src/**', 'tests/**', 'examples/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/board96-validation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
           mkdir -p evidence
           git rev-parse HEAD > evidence/commit.txt
           rustc -vV > evidence/environment.txt
-          cargo test --locked --release > evidence/tests.txt 2>&1
+          cargo test --locked --release > evidence/tests.txt 2>&1 || { tail -100 evidence/tests.txt; exit 1; }
       - name: Pinned v0.2.0 baseline
         uses: actions/checkout@v4
         with:
