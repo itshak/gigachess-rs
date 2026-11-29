@@ -61,7 +61,7 @@
 - **Engine API** — `Board` is plain data and `Copy`; `pseudo_legal_moves()`
   for engines with their own legality filters.
 
-## Board96 v1 — 0.3.0 candidate
+## Board96 v1 — 0.3.0
 
 The native `Board` retains its 96-byte size and 32-byte alignment. The
 new checked little-endian codec exchanges the same 96-byte payload with
@@ -72,10 +72,10 @@ Use `Board::to_board96`, `Board::encode_board96_into`,
 interoperability. Compact moves2 and stored database formats remain
 unchanged. See [Board96 evidence](docs/research/board96-initial-implementation.md).
 
-The first five-platform candidate run passed correctness, with checked
-binary decoding 6.66–10.56× faster than FEN parsing. Repeat validation
-of isolated macOS native performance deficits is in progress; the
-published 0.2.0 benchmark results below remain historical.
+Two five-platform runs passed correctness. Checked binary decoding was
+6.6–8.2× faster than FEN parsing on the repeat run. Native replay and
+movegen showed some slower platform-specific measurements; see the full
+report. The published 0.2.0 competitive benchmark results below remain historical.
 
 ## Performance — v0.2.0
 
