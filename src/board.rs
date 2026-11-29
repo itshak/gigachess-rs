@@ -218,6 +218,14 @@ pub struct Board {
     mailbox: [u8; 64],
     #[cfg(not(feature="exp-layout-hot"))]
     occ: [u64; 2],       // occupancy per color
+    // Same 96-byte state, alternate cache/metadata order. With the
+    // common six-role layout, the first two cache lines hold all
+    // role and occupancy data; the final 32 bytes hold both caches
+    // followed by metadata. No compressed fields or extra decoding.
+    #[cfg(feature="exp-layout-cache-middle")]
+    hash:u64,
+    #[cfg(feature="exp-layout-cache-middle")]
+    checkers:u64,
     #[cfg(all(not(feature="exp-layout-hot"),any(not(feature="exp-packed-meta"),feature="exp-cached-packed-king")))]
     king_sq: [u8; 2],
     /// Rook square backing each castling right (bit 0..3 = WK, WQ, BK, BQ).
@@ -242,11 +250,11 @@ pub struct Board {
     /// for `standard` `ultrachess` parity (`25ns` vs `78ns`).
     #[cfg(all(not(feature="exp-layout-hot"),not(feature="exp-packed-meta")))]
     is_chess960: bool,
-    #[cfg(feature="exp-layout-roles")]
+    #[cfg(all(feature="exp-layout-roles",not(feature="exp-layout-cache-middle")))]
     hash: u64,
     /// Cached checkers: enemy attackers to `king_sq[turn]`. `in_check()` is
     /// `checkers != 0` without scan (ultrachess D3, 0.32ns both states).
-    #[cfg(feature="exp-layout-roles")]
+    #[cfg(all(feature="exp-layout-roles",not(feature="exp-layout-cache-middle")))]
     checkers: u64,
     // Close-gap D3 (task 4.1): `mailbox: [u8;64]` removed — `piece_at` scans
     // the 12 bitboards (`piece_code_at`); `castle_mask: [u8;64]` removed —
@@ -3129,6 +3137,45 @@ impl Board {
         ((ti*6+cap) as u8,zobrist::piece_key_indices(ti,cap,to))
     }
 
+    // Role-specialized ordinary transition. The dispatch is outside this
+    // kernel, so a static role selects both the mutation and Polyglot row.
+    // All special cases continue through the existing general transition.
+    #[cfg(all(feature="exp-role-kernel",feature="exp-special-cold",feature="exp-undo-outside",feature="exp-known-role",feature="exp-mutation"))]
+    #[cfg_attr(feature="exp-role-kernel-outlined",inline(never))]
+    #[cfg_attr(not(feature="exp-role-kernel-outlined"),inline(always))]
+    fn ordinary_role_kernel<const R:usize,const HASH:bool,const CHECKERS:bool,const SIDE:u8>(
+        &mut self,from:u8,to:u8,f:u64,t:u64,enemy:u64,us:Color
+    )->TransitionUndo{
+        let ui=if SIDE<2{SIDE as usize}else{us.index()};let ti=ui^1;
+        let mut hash=self.hash;
+        if HASH&&self.ep_relevant(self.ep,us){hash^=zobrist::ep_key(Square(self.ep));}
+        let mut captured=EMPTY;
+        if enemy!=0{
+            let cap=self.role_at_occupied(to,us.other()) as usize;
+            captured=(ti*6+cap) as u8;
+            self.bb_remove(ti,cap,t);self.occ[ti]^=t;
+            hash^=zobrist::piece_key_indices(ti,cap,to);
+        }
+        self.bb_toggle(ui,R,f^t);self.occ[ui]^=f^t;
+        hash^=zobrist::piece_move_delta::<HASH>(ui,R,from,to);
+        if R==5{self.set_king_index(ui,to);}
+        if self.rights_raw()!=0{
+            let old=self.rights_raw();
+            let cleared=old&!self.castle_rights_after(R as u8,us,from,to);
+            if cleared!=0{self.set_castling(old^cleared);if HASH{hash^=self.castle_rights_hash(cleared);}}
+        }
+        self.ep=NO_EP;
+        if R==0&&from.abs_diff(to)==16{
+            let ep=(from+to)/2;self.ep=ep;
+            if HASH&&self.ep_relevant(ep,us.other()){hash^=zobrist::ep_key(Square(ep));}
+        }
+        self.halfmove=if R==0||enemy!=0{0}else{self.halfmove+1};
+        self.fullmove+=(us==Color::Black) as u16;
+        self.hash=hash;self.set_turn(us.other());
+        if CHECKERS{self.checkers=self.attackers_to(self.king_index(ti),us,self.occupied());}
+        TransitionUndo{captured,castled:false,#[cfg(feature="exp-undo-role")] moved:R as u8+us as u8*6}
+    }
+
     #[cfg_attr(feature="exp-inline-make",inline(always))]
     fn make_move_transition<const HASH:bool,const CHECKERS:bool,const HINT:bool,const SIDE:u8,const PREPARED:bool>(
         &mut self,mv:Move,hint:u8,capture_hint:u8
@@ -3188,6 +3235,24 @@ impl Board {
             #[cfg(not(feature="exp-raw-promotion-gate"))]
             let ordinary=mv.promotion().is_none();
             if !PREPARED&&ordinary&&self.occ[ui]&t==0&&!(role==0&&from&7!=to&7&&enemy==0){
+                #[cfg(feature="exp-role-kernel")]
+                {
+                    macro_rules! kernel{($r:literal)=>{self.ordinary_role_kernel::<$r,HASH,CHECKERS,SIDE>(from,to,f,t,enemy,us)}}
+                    match role{
+                        0=>return kernel!(0),
+                        1=>return kernel!(1),
+                        #[cfg(not(feature="exp-role-kernel-common"))]
+                        2=>return kernel!(2),
+                        #[cfg(not(feature="exp-role-kernel-common"))]
+                        3=>return kernel!(3),
+                        #[cfg(not(feature="exp-role-kernel-common"))]
+                        4=>return kernel!(4),
+                        #[cfg(not(feature="exp-role-kernel-common"))]
+                        5=>return kernel!(5),
+                        _=>{}
+                    }
+                }
+
                 #[cfg(feature="exp-quiet-core")]
                 if HASH&&CHECKERS&&enemy==0&&self.ep==NO_EP&&role!=5
                     &&(role!=0||(cfg!(feature="exp-quiet-core-pawn")&&from.abs_diff(to)!=16))

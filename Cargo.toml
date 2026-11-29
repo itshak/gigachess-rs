@@ -12,6 +12,10 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-layout-cache-middle = ["exp-layout-roles"]
+exp-role-kernel = []
+exp-role-kernel-outlined = ["exp-role-kernel"]
+exp-role-kernel-common = ["exp-role-kernel"]
 exp-hq-bishop = []
 exp-hq-rook = []
 exp-hq-checkers = []

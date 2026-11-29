@@ -351,8 +351,38 @@ fn compact_replay_benchmark(){
         "shakmaty_final_exact"=>||{for x in &games{let mut b=S::default();for &m in &x.2{b.play_unchecked(m);}bb((b.zobrist_hash::<Zobrist64>(EnPassantMode::PseudoLegal),b.checkers()));bb(b);}});
 }
 
+// Supplemental native snapshot workloads. Timed copies operate on
+// preallocated destinations and a mixed position set, not allocation or
+// FEN parsing. Observe the entire destination slice after each copy batch.
+// Separate from the original single-snapshot strict rows.
+fn snapshot_batch_benchmark(){
+    fn clone_batch<T:Clone>(src:&[T],dst:&mut [T]){
+        for (s,d) in bb(src).iter().zip(dst.iter_mut()){*d=s.clone();}
+        bb(&*dst);
+    }
+    println!("operation\tcase\tlibrary\tunits_per_call\titerations\tmedian_ns\tmin_ns\tmax_ns\tp25_ns\tp75_ns");
+    for (label,n) in [("hot32",32usize),("mixed4096",4096)]{
+        let g:Vec<_>=(0..n).map(|i|parse_fen(POS[i%6].1).unwrap()).collect();
+        let s:Vec<_>=(0..n).map(|i|shak(POS[i%6].1)).collect();
+        let c:Vec<_>=(0..n).map(|i|C::from_fen(POS[i%6].1,false).unwrap()).collect();
+        let j:Vec<J>=(0..n).map(|i|POS[i%6].1.parse().unwrap()).collect();
+        let u:Vec<_>=(0..n).map(|i|ultra::parse_fen(POS[i%6].1).unwrap()).collect();
+        let f:Vec<_>=(0..n).map(|i|F::from_fen(POS[i%6].1).unwrap()).collect();
+        let(mut gd,mut sd,mut cd,mut jd,mut ud,mut fd)=(g.clone(),s.clone(),c.clone(),j.clone(),u.clone(),f.clone());
+        row!("snapshot_batch",label,n as u64,
+            "giga"=>||clone_batch(&g,&mut gd),
+            "shakmaty"=>||clone_batch(&s,&mut sd),
+            "cozy"=>||clone_batch(&c,&mut cd),
+            "chess"=>||clone_batch(&j,&mut jd),
+            "ultra"=>||clone_batch(&u,&mut ud),
+            "ferrum"=>||clone_batch(&f,&mut fd));
+        for (i,b) in gd.iter().enumerate(){assert_eq!(*b,g[i]);assert_eq!(b.zobrist(),g[i].zobrist());}
+    }
+}
+
 fn main() {
     if let Some(arg) = std::env::args().nth(1) {
+        if arg=="--snapshot-batch"{snapshot_batch_benchmark();return;}
         #[cfg(feature="exp-replay-position")]
         if arg=="--compact-replay"{compact_replay_benchmark();return;}
         #[cfg(not(feature="exp-replay-position"))]
