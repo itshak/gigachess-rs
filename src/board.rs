@@ -105,6 +105,7 @@ pub struct Undo {
     castling: u8,
     ep: u8,
     halfmove: u16,
+    fullmove: u16,
     captured: u8,
 
     /// True when the move was a castling move (king-from → rook-square).
@@ -203,6 +204,10 @@ pub struct Board {
 
 /// Board size in bytes (compact `Copy` layout, close-gap D3).
 pub const BOARD_SIZE: usize = core::mem::size_of::<Board>();
+
+#[path = "board96.rs"]
+mod board96;
+pub use board96::{Board96Error, Board96Fields, BOARD96_SIZE, BOARD96_VERSION};
 
 impl Board {
     /// Empty board with White to move.
@@ -1984,6 +1989,7 @@ impl Board {
                 castling: self.rights_raw(),
                 ep: self.ep,
                 halfmove: self.halfmove,
+                fullmove: self.fullmove,
                 captured: EMPTY,
                 castled: false,
             };
@@ -2095,9 +2101,9 @@ impl Board {
         self.halfmove = if R == 0 || (!QUIET && enemy != 0) {
             0
         } else {
-            self.halfmove + 1
+            self.halfmove.saturating_add(1)
         };
-        self.fullmove += (us == Color::Black) as u16;
+        self.fullmove = self.fullmove.saturating_add((us == Color::Black) as u16);
         self.hash = hash;
         self.set_turn(us.other());
 
@@ -2247,10 +2253,10 @@ impl Board {
                     self.halfmove = if role == 0 || enemy != 0 {
                         0
                     } else {
-                        self.halfmove + 1
+                        self.halfmove.saturating_add(1)
                     };
                 }
-                self.fullmove += (us == Color::Black) as u16;
+                self.fullmove = self.fullmove.saturating_add((us == Color::Black) as u16);
                 self.hash = hash;
                 self.set_turn(us.other());
                 if CHECKERS {
@@ -2363,10 +2369,10 @@ impl Board {
             if is_pawn {
                 self.halfmove = 0;
             } else {
-                self.halfmove += 1;
+                self.halfmove = self.halfmove.saturating_add(1);
             }
             if us == Color::Black {
-                self.fullmove += 1;
+                self.fullmove = self.fullmove.saturating_add(1);
             }
             self.set_turn(them);
             if HASH {
@@ -2464,10 +2470,10 @@ impl Board {
         if is_pawn || undo.captured != EMPTY {
             self.halfmove = 0;
         } else {
-            self.halfmove += 1;
+            self.halfmove = self.halfmove.saturating_add(1);
         }
         if us == Color::Black {
-            self.fullmove += 1;
+            self.fullmove = self.fullmove.saturating_add(1);
         }
 
         self.set_turn(us.other());
@@ -2599,6 +2605,7 @@ impl Board {
             castling: self.rights_raw(),
             ep: self.ep,
             halfmove: self.halfmove,
+            fullmove: self.fullmove,
             captured: EMPTY,
 
             castled: false,
@@ -2614,7 +2621,7 @@ impl Board {
         // A pass is a move, not a half-move: after the pass White is to move with the number
         // advanced, whoever passed (this is what keeps FEN's "White to move" and number increments
         // consistent).
-        self.fullmove += 1;
+        self.fullmove = self.fullmove.saturating_add(1);
         self.set_turn(us.other());
         if HASH {
             self.hash ^= zobrist::turn_key();
@@ -2671,7 +2678,7 @@ impl Board {
     #[inline(always)]
     pub fn unmake_null_move(&mut self, undo: Undo) {
         self.set_turn(self.turn().other());
-        self.fullmove -= 1;
+        self.fullmove = undo.fullmove;
         self.hash = undo.hash;
         self.checkers = undo.checkers;
         self.set_castling(undo.castling);
@@ -2701,6 +2708,7 @@ impl Board {
             castling: self.rights_raw(),
             ep: self.ep,
             halfmove: 0,
+            fullmove: 0,
             captured: EMPTY,
 
             castled: false,
@@ -3024,9 +3032,7 @@ impl Board {
         );
         let us = self.turn().other(); // the mover
         self.set_turn(us);
-        if us == Color::Black {
-            self.fullmove -= 1;
-        }
+        self.fullmove = undo.fullmove;
         let from = mv.from().0;
         let to = mv.to().0;
 
@@ -3205,6 +3211,7 @@ impl Board {
             castling: self.rights_raw(),
             ep: self.ep,
             halfmove: self.halfmove,
+            fullmove: self.fullmove,
             captured: EMPTY,
 
             castled: false,
@@ -3335,10 +3342,10 @@ impl Board {
         if is_pawn || undo.captured != EMPTY {
             self.halfmove = 0;
         } else {
-            self.halfmove += 1;
+            self.halfmove = self.halfmove.saturating_add(1);
         }
         if us == Color::Black {
-            self.fullmove += 1;
+            self.fullmove = self.fullmove.saturating_add(1);
         }
 
         self.set_turn(us.other());
@@ -3354,9 +3361,7 @@ impl Board {
         );
         let us = self.turn().other(); // mover
         self.set_turn(us);
-        if us == Color::Black {
-            self.fullmove -= 1;
-        }
+        self.fullmove = undo.fullmove;
         let from = mv.from().0;
         let to = mv.to().0;
 

@@ -158,7 +158,7 @@ source = "git+https://github.com/TheChii/ferrum-movegen?rev=cd46b935e606ad559e88
 
 [[package]]
 name = "gigachess"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "arrayvec 0.7.8",
  "rayon",

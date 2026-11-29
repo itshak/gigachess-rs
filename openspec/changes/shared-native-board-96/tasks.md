@@ -4,9 +4,9 @@
 - [ ] 1.3 Audit native API and compatibility facade, old docs and downstream dependency versions; document selected names and versioning.
 
 ## 2. Safe direct codec
-- [ ] 2.1 Implement explicit little-endian Board96 encode into caller-owned buffer and owned snapshot; zero reserved bytes and canonicalize absent rights, reject stale caches.
-- [ ] 2.2 Implement checked decode with lengths/enums/flags/masks/kings/rights/EP/clocks/cache validation and atomic error; trusted fast decode only if safe and benchmarked.
-- [ ] 2.3 Add exact binary roundtrip, arbitrary byte offset, corruption, overflow, full per-ply shared golden fixture tests with JS; verify fixture digest and no FEN roundtrip.
+- [x] 2.1 Implement explicit little-endian Board96 encode into caller-owned buffer and owned snapshot; zero reserved bytes and canonicalize absent rights, reject stale caches.
+- [x] 2.2 Implement checked decode with lengths/enums/flags/masks/kings/rights/EP/clocks/cache validation and atomic error; trusted fast decode only if safe and benchmarked.
+- [x] 2.3 Add exact binary roundtrip, arbitrary byte offset, corruption, overflow, full per-ply shared golden fixture tests with JS; verify fixture digest and no FEN roundtrip.
 - [ ] 2.4 Preserve native Copy Board, direct move/undo/replay, private perft and hashes; test all 960, deep perft, moves2/SAN/UCI/null/repetition and shared reference fixtures.
 
 ## 3. Consumers and evidence
@@ -20,3 +20,5 @@
 - [ ] 4.1 Update native/binary documentation, ADRs, mirrored spec, changelog, migration, repo metadata and crate version 0.3.0 if public API ships; preserve prior release evidence.
 - [ ] 4.2 Verify exact final CI, clean package install, shared fixture digest and downstream revisions; resolve outstanding acceptance jointly.
 - [ ] 4.3 Merge validated candidate and publish through normal release workflow only after acceptance; verify crates.io/GitHub and downstream resolved versions, archive paired work when complete.
+
+Local codec/field import and fixtures implemented. Native full release and downstream checks remain open; task 1.1 awaits cross-ABI CI.
