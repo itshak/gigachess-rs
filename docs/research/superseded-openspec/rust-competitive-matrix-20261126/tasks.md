@@ -1,0 +1,12 @@
+- [x] Audit JS v0.5.0..v0.6.0 versus Rust 0.1.11.
+- [x] Pin six native implementations in standalone harness.
+- [x] Add fixed perft, normalized corpus and replay lanes.
+- [x] Validate initial suite on all six CI runners (45763305461).
+- [x] Add real-game, two Chess960 cases, Polyglot and repetition lanes; pass local parity.
+- [x] Implement startpos template, paired A/B and release tests.
+- [x] Validate expanded suite on all CI runners (45764176187).
+- [ ] Add memory/allocation, cold-start, deeper and broader Chess960 cases.
+- [x] Run 26 independent counterbalanced experiments (52 successful CI jobs).
+- [x] Preserve raw repeated results, run metadata and candidate report.
+- [ ] Select combined winner after all three six-platform matrices; resolve regressions and remaining competitive deficits.
+- [ ] Verify generic x86 runtime PEXT dispatch and allocation counts before release.

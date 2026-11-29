@@ -1,0 +1,1 @@
+Validated all 18954 plies; ReplayPosition=80B ReplayMove=4B Board=96B

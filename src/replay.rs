@@ -38,10 +38,12 @@ pub enum Flow {
     Break,
 }
 
-/// Replays a validated `moves2` stream using fast unvalidated makes (`make_move_hashed`).
+/// Replays a validated `moves2` stream using full-state unchecked makes.
+/// Both incremental Polyglot and cached checkers remain valid at every callback.
 ///
 /// Designed for trusted stores (such as `.bbrb` reference collections or validated `.bbdb` databases)
-/// where moves were already verified legal upon ingest.
+/// where every word was already verified legal for this exact start position.
+/// Do not pass untrusted words; use [`replay_moves2_stream`] instead.
 /// Dispatches `Move::NULL` transparently.
 /// Invokes `callback(&board, ply)` at ply 0 (initial board) and after each move.
 /// If `callback` returns `Flow::Break`, replay terminates early and returns the current board.
@@ -55,7 +57,7 @@ where
     }
     for (i, &word) in moves.iter().enumerate() {
         let mv = Move::from_word(word);
-        board.make_move_hashed(mv);
+        board.make_move_unchecked(mv);
         if callback(&board, i + 1) == Flow::Break {
             break;
         }
@@ -140,7 +142,8 @@ mod tests {
         let mut games: Vec<Vec<u16>> = Vec::new();
         for n in 0..200u16 {
             let mut g = Vec::new();
-            let openings: [(&str, &str); 4] = [("e2", "e4"), ("d2", "d4"), ("g1", "f3"), ("c2", "c4")];
+            let openings: [(&str, &str); 4] =
+                [("e2", "e4"), ("d2", "d4"), ("g1", "f3"), ("c2", "c4")];
             let (f, t) = openings[(n % 4) as usize];
             push(&mut g, f, t);
             games.push(g);

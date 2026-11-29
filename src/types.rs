@@ -204,7 +204,11 @@ impl Piece {
             None
         } else {
             Some(Piece {
-                color: if code >= 6 { Color::White } else { Color::Black },
+                color: if code >= 6 {
+                    Color::White
+                } else {
+                    Color::Black
+                },
                 role: match code % 6 {
                     0 => Role::Pawn,
                     1 => Role::Knight,

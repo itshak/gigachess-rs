@@ -1,0 +1,3 @@
+# Round 43: sparse symmetric displacement hash
+
+Test precomputed source/destination/turn XOR for pawn and knight ordinary kernels without modifying the 16-bit input, clocks, hash or checkers. Unlike the dense 384 KiB delta table, each role table uses 8 KiB. Since XOR is symmetric, use the smaller square and absolute displacement. Four distinct slots represent pawn steps 7/8/9/16 or knight steps 6/10/15/17; unexpected displacements fall back to exact original key lookups. Captures still remove the captured piece key separately. The exhaustive test compares every endpoint pair for both colors and both turn-key modes across both roles. Three models: pawn only, knight only, both; unchanged champion reference and six-platform strict suite.

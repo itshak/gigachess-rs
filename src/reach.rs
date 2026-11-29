@@ -154,8 +154,12 @@ mod tests {
         let target = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1").unwrap();
         let sig = ReachSignature::from_board(&target);
 
-        let after_e4 = parse_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1").unwrap();
-        assert!(sig.unreachable_from(&after_e4), "Rule (a) must prune because e2 pawn has left home rank");
+        let after_e4 =
+            parse_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1").unwrap();
+        assert!(
+            sig.unreachable_from(&after_e4),
+            "Rule (a) must prune because e2 pawn has left home rank"
+        );
     }
 
     #[test]
@@ -165,11 +169,19 @@ mod tests {
         let sig = ReachSignature::from_board(&start);
 
         // If white has lost a knight or a pawn, startpos cannot be reached.
-        let white_missing_knight = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1").unwrap();
-        assert!(sig.unreachable_from(&white_missing_knight), "Rule (b) must prune when white has fewer men");
+        let white_missing_knight =
+            parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1").unwrap();
+        assert!(
+            sig.unreachable_from(&white_missing_knight),
+            "Rule (b) must prune when white has fewer men"
+        );
 
-        let white_missing_pawn = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/1PPPPPPP/RNBQKBNR w KQkq - 0 1").unwrap();
-        assert!(sig.unreachable_from(&white_missing_pawn), "Rule (b) must prune when white has fewer pawns");
+        let white_missing_pawn =
+            parse_fen("rnbqkbnr/pppppppp/8/8/8/8/1PPPPPPP/RNBQKBNR w KQkq - 0 1").unwrap();
+        assert!(
+            sig.unreachable_from(&white_missing_pawn),
+            "Rule (b) must prune when white has fewer pawns"
+        );
     }
 
     #[test]
@@ -183,20 +195,34 @@ mod tests {
         assert_eq!(sig.white_pawns, 7);
 
         // Candidate with 1 queen and 7 pawns:
-        let candidate = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1").unwrap();
-        assert_eq!(candidate.piece_bb(Color::White, Role::Queen).count_ones(), 1);
+        let candidate =
+            parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1").unwrap();
+        assert_eq!(
+            candidate.piece_bb(Color::White, Role::Queen).count_ones(),
+            1
+        );
         assert_eq!(candidate.piece_bb(Color::White, Role::Pawn).count_ones(), 7);
 
-        assert!(sig.unreachable_from(&candidate), "Rule (c) must prune because 1 queen + 0 excess pawns < 2 queens");
+        assert!(
+            sig.unreachable_from(&candidate),
+            "Rule (c) must prune because 1 queen + 0 excess pawns < 2 queens"
+        );
     }
 
     #[test]
     fn reachable_positions_not_pruned() {
         let start = Board::startpos();
-        let target = parse_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2").unwrap();
+        let target =
+            parse_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2").unwrap();
         let sig = ReachSignature::from_board(&target);
 
-        assert!(!sig.unreachable_from(&start), "Target 1.e4 e5 must be reachable from startpos");
-        assert!(!sig.unreachable_from(&target), "Target must be reachable from itself");
+        assert!(
+            !sig.unreachable_from(&start),
+            "Target 1.e4 e5 must be reachable from startpos"
+        );
+        assert!(
+            !sig.unreachable_from(&target),
+            "Target must be reachable from itself"
+        );
     }
 }

@@ -1,3 +1,16 @@
+# Upgrading from 0.1.11 to 0.2.0
+
+The packed moves2 wire format and Polyglot/FIDE key algorithms remain unchanged.
+No re-encoding is required for valid 0.1.11 data. Checked playback now rejects
+reserved promotion values and promotion bits on non-pawn moves rather than
+accepting malformed aliases. Trusted replay requires prevalidated input and
+now maintains both cached checkers and incremental hashes throughout.
+The `Board` internal size/alignment can change; do not persist native memory
+images or assume its layout. Use FEN and moves2 at storage boundaries.
+
+The following sections describe the older Chess960 migration and do not
+introduce a new v0.2.0 data migration.
+
 # MIGRATION: GigaChess Chess960 / Hashing / Codec Changes
 
 This release intentionally breaks three stored-data contracts (project
