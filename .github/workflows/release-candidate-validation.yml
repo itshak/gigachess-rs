@@ -1,0 +1,153 @@
+name: GigaChess 0.2.0 release candidate validation
+on:
+  push:
+    branches: [release/finalize-rust-v0.2.0]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'build.rs'
+      - 'scripts/**'
+      - 'benchmarks/competitive/src/**'
+      - 'benchmarks/competitive/Cargo.toml'
+      - 'benchmarks/competitive/Cargo.lock'
+      - '.github/workflows/release-candidate-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, mode: portable}
+          - {os: ubuntu-24.04, mode: native}
+          - {os: ubuntu-24.04, mode: pext}
+          - {os: ubuntu-24.04-arm, mode: native}
+          - {os: macos-15, mode: native}
+          - {os: windows-2025, mode: native}
+    name: ${{ matrix.os }} / ${{ matrix.mode }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODE: ${{ matrix.mode }}
+      BENCH_MS: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+      - name: Environment and correctness gates
+        run: |
+          mkdir -p evidence
+          rustc -vV > evidence/environment.txt
+          cargo -V >> evidence/environment.txt
+          git rev-parse HEAD >> evidence/environment.txt
+          echo "mode=$MODE baseline=v0.1.11 candidate-api=enabled" >> evidence/environment.txt
+          if [[ "$RUNNER_OS" == Linux ]]; then lscpu >> evidence/environment.txt; fi
+          if [[ "$RUNNER_OS" == macOS ]]; then sysctl -n machdep.cpu.brand_string >> evidence/environment.txt || true; fi
+          if [[ "$RUNNER_OS" == Windows ]]; then powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Processor | Select-Object Name,NumberOfLogicalProcessors' >> evidence/environment.txt; fi
+          if [[ "$MODE" != portable ]]; then echo "RUSTFLAGS=-C target-cpu=native" >> "$GITHUB_ENV"; export RUSTFLAGS="-C target-cpu=native"; fi
+          if [[ "$MODE" == pext ]]; then
+            grep -qw bmi2 /proc/cpuinfo
+            echo "BASE_FEATURES=pext" >> "$GITHUB_ENV"
+            echo "CANDIDATE_FEATURES=pext,candidate-api" >> "$GITHUB_ENV"
+            cargo test --locked --release --features pext > evidence/tests.txt 2>&1
+          else
+            echo "BASE_FEATURES=" >> "$GITHUB_ENV"
+            echo "CANDIDATE_FEATURES=candidate-api" >> "$GITHUB_ENV"
+            cargo test --locked --release > evidence/tests.txt 2>&1
+          fi
+          echo "RUSTFLAGS=${RUSTFLAGS:-}" >> evidence/environment.txt
+      - name: Build paired baseline and combined candidate
+        run: |
+          exe=benchmarks/competitive/target/release/gigachess-competitive-bench
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
+          # The old experiment default was NOT the published 0.1.11 crate.
+          # Build the identical harness against the immutable v0.1.11 tag.
+          git worktree add --detach ../giga-baseline v0.1.11
+          mkdir -p ../giga-baseline/benchmarks/competitive
+          cp -r benchmarks/competitive/{src,data,Cargo.toml,Cargo.lock} ../giga-baseline/benchmarks/competitive/
+          python -c "from pathlib import Path; p=Path('../giga-baseline/benchmarks/competitive/Cargo.lock'); s=p.read_text(); p.write_text(s.replace('name = \"gigachess\"\nversion = \"0.2.0\"', 'name = \"gigachess\"\nversion = \"0.1.11\"'))"
+          git -C ../giga-baseline rev-parse HEAD >> evidence/environment.txt
+          cargo build --locked --release --manifest-path ../giga-baseline/benchmarks/competitive/Cargo.toml --bin gigachess-competitive-bench --features "$BASE_FEATURES"
+          cp "../giga-baseline/$exe$ext" "evidence/baseline-bin$ext"
+          cargo build --locked --release --manifest-path benchmarks/competitive/Cargo.toml --bin gigachess-competitive-bench --features "$CANDIDATE_FEATURES"
+          cp "$exe$ext" "evidence/candidate-bin$ext"
+      - name: Full ABBA benchmark including first use and board sizes
+        run: |
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
+          for pair in baseline:1 candidate:1 candidate:2 baseline:2; do
+            side=${pair%:*}
+            rep=${pair#*:}
+            "evidence/$side-bin$ext" > "evidence/$side-$rep.tsv" 2> "evidence/$side-$rep-validation.txt"
+          done
+          for side in baseline candidate; do
+            for n in {1..7}; do "evidence/$side-bin$ext" --cold-giga; done > "evidence/$side-cold-ns.txt"
+            "evidence/$side-bin$ext" --sizes > "evidence/$side-sizes.txt"
+            for lib in shakmaty cozy ultra chess ferrum; do
+              for n in {1..7}; do "evidence/$side-bin$ext" "--cold-$lib"; done > "evidence/$side-$lib-cold-ns.txt"
+            done
+          done
+          for pair in baseline:1 candidate:1 candidate:2 baseline:2; do
+            side=${pair%:*}; rep=${pair#*:}
+            "evidence/$side-bin$ext" --snapshot-batch > "evidence/snapshot-$side-$rep.tsv"
+          done
+          rm evidence/*-bin"$ext"
+          python benchmarks/competitive/compare_ab.py evidence | tee evidence/ab-summary.md >> "$GITHUB_STEP_SUMMARY"
+          python benchmarks/competitive/compare_all_peers.py evidence | tee evidence/peer-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Portable benchmark evidence for recovery
+        run: |
+          python - <<'PYLOG'
+          import base64, gzip, json
+          from pathlib import Path
+          root=Path("evidence")
+          files={p.name:p.read_text(encoding="utf-8",errors="replace") for p in root.iterdir() if p.suffix==".tsv" or p.name.endswith("-cold-ns.txt") or p.name.endswith("-sizes.txt")}
+          encoded=base64.b64encode(gzip.compress(json.dumps(files).encode(),mtime=0)).decode()
+          print("GIGA_EVIDENCE_BEGIN")
+          for i in range(0,len(encoded),3000):print("GIGA_EVIDENCE_CHUNK "+encoded[i:i+3000])
+          print("GIGA_EVIDENCE_END")
+          PYLOG
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-${{ matrix.os }}-${{ matrix.mode }}
+          path: |
+            evidence/*.tsv
+            evidence/*.txt
+            evidence/*.md
+
+  production-features:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+          components: rustfmt, clippy
+      - name: Supported feature combinations on generic x86
+        run: |
+          cargo test --locked --release --no-default-features
+          cargo test --locked --release --features pext
+          cargo test --locked --release --features simd
+          cargo test --locked --release --all-features
+      - name: Lint, docs and package
+        run: |
+          cargo clippy --locked --all-targets --all-features
+          cargo doc --locked --no-deps --all-features
+          cargo publish --dry-run --locked
+      - name: Pinned library, codec and perft benchmark smoke
+        run: |
+          cargo bench --locked --bench vs_libraries -- --test
+          cargo bench --locked --bench codec_bench -- --test
+          cargo bench --locked --bench perft_bench -- --test

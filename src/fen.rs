@@ -69,10 +69,18 @@ pub fn parse_fen_allow_illegal(fen: &str) -> Result<Board, FenError> {
 
 fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, FenError> {
     let mut it = fen.split_ascii_whitespace();
-    let placement = it.next().ok_or_else(|| FenError("expected at least 4 fields".into()))?;
-    let side = it.next().ok_or_else(|| FenError("expected at least 4 fields".into()))?;
-    let castling_field = it.next().ok_or_else(|| FenError("expected at least 4 fields".into()))?;
-    let ep_field = it.next().ok_or_else(|| FenError("expected at least 4 fields".into()))?;
+    let placement = it
+        .next()
+        .ok_or_else(|| FenError("expected at least 4 fields".into()))?;
+    let side = it
+        .next()
+        .ok_or_else(|| FenError("expected at least 4 fields".into()))?;
+    let castling_field = it
+        .next()
+        .ok_or_else(|| FenError("expected at least 4 fields".into()))?;
+    let ep_field = it
+        .next()
+        .ok_or_else(|| FenError("expected at least 4 fields".into()))?;
     let halfmove_s = it.next();
     let fullmove_s = it.next();
     if it.next().is_some() {
@@ -105,23 +113,14 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
         if !(0..8).contains(&rank) || !(0..8).contains(&file) {
             return Err(FenError(format!("position {file},{rank} out of range")));
         }
-        #[cfg(feature="exp-fen-code-lut")]
-        let code={
-            const CODES:[u8;256]={
-                let mut t=[255u8;256];let chars=*b"pnbrqkPNBRQK";let mut i=0;
-                while i<12{t[chars[i] as usize]=i as u8;i+=1;}t
-            };
-            let code=CODES[b as usize];
-            if code==255{return Err(FenError(format!("bad piece char {}",b as char)));}
-            code
+
+        let code = {
+            let piece = piece_from_byte(b)
+                .ok_or_else(|| FenError(format!("bad piece char {}", b as char)))?;
+            Piece::new(piece.0, piece.1).code()
         };
-        #[cfg(not(feature="exp-fen-code-lut"))]
-        let code={
-            let piece=piece_from_byte(b).ok_or_else(||FenError(format!("bad piece char {}",b as char)))?;
-            Piece::new(piece.0,piece.1).code()
-        };
-        let sq=(rank as u8)*8+file as u8;
-        board.put_piece_no_hash(sq,code);
+        let sq = (rank as u8) * 8 + file as u8;
+        board.put_piece_no_hash(sq, code);
         file += 1;
     }
     if rank != 0 || file != 8 {
@@ -144,8 +143,11 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
     //    `rooks.leading_zeros` per `KQkq` letter on `M1` `ARM`).
     let mut castling = 0u8;
     let mut castle_rook_sq = [0u8; 4];
-    let is_standard_king = board.king_square(Color::White).0 == 4 && board.king_square(Color::Black).0 == 60;
-    let is_standard_castling_field = castling_field.bytes().all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
+    let is_standard_king =
+        board.king_square(Color::White).0 == 4 && board.king_square(Color::Black).0 == 60;
+    let is_standard_castling_field = castling_field
+        .bytes()
+        .all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
     let use_fast_standard = is_standard_king && is_standard_castling_field;
     if castling_field != "-" {
         for b in castling_field.bytes() {
@@ -187,7 +189,22 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
                                 "castling letter with no rook on that side of the king".into(),
                             ));
                         }
-                        (if kingside { if color == Color::White { 0 } else { 2 } } else { if color == Color::White { 1 } else { 3 } }, rook_sq)
+                        (
+                            if kingside {
+                                if color == Color::White {
+                                    0
+                                } else {
+                                    2
+                                }
+                            } else {
+                                if color == Color::White {
+                                    1
+                                } else {
+                                    3
+                                }
+                            },
+                            rook_sq,
+                        )
                     }
                 }
                 b'A'..=b'H' => {
@@ -240,11 +257,17 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
 
     // 5) Clocks (optional in relaxed mode).
     let halfmove: u16 = halfmove_s
-        .map(|s| s.parse::<u16>().map_err(|_| FenError("bad halfmove clock".into())))
+        .map(|s| {
+            s.parse::<u16>()
+                .map_err(|_| FenError("bad halfmove clock".into()))
+        })
         .transpose()?
         .unwrap_or(0);
     let fullmove: u16 = fullmove_s
-        .map(|s| s.parse::<u16>().map_err(|_| FenError("bad fullmove number".into())))
+        .map(|s| {
+            s.parse::<u16>()
+                .map_err(|_| FenError("bad fullmove number".into()))
+        })
         .transpose()?
         .unwrap_or(1);
     if fullmove == 0 {
@@ -255,10 +278,11 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
     // adjacent.
     for color in [Color::White, Color::Black] {
         if board.piece_bb(color, Role::King).count_ones() != 1 {
-            return Err(FenError("position must contain exactly one king per side".into()));
+            return Err(FenError(
+                "position must contain exactly one king per side".into(),
+            ));
         }
-        if board.piece_bb(color, Role::Pawn)
-            & (crate::types::RANK_BB[0] | crate::types::RANK_BB[7])
+        if board.piece_bb(color, Role::Pawn) & (crate::types::RANK_BB[0] | crate::types::RANK_BB[7])
             != 0
         {
             return Err(FenError("pawn on back rank".into()));
@@ -331,43 +355,33 @@ impl Board {
                 code += 1;
             }
         }
-        #[cfg(feature="exp-fen-rank")]
-        for rank in (0..8).rev(){
-            let mut rank_bits=((self.occupied()>>(rank*8))&255) as u8;
-            let mut next=0u8;
-            while rank_bits!=0{
-                let f=rank_bits.trailing_zeros() as u8;rank_bits&=rank_bits-1;
-                if f>next{out.push(b'0'+f-next);}
-                out.push(PIECE_CHAR[mailbox[rank*8+f as usize] as usize]);
-                next=f+1;
-            }
-            if next<8{out.push(b'0'+8-next);}
-            if rank>0{out.push(b'/');}
-        }
-        #[cfg(not(feature="exp-fen-rank"))]
+
         for rank in (0..8).rev() {
-            let mut empty = 0u8;
-            for file in 0..8 {
-                let code = mailbox[rank * 8 + file];
-                if code != u8::MAX {
-                    if empty > 0 {
-                        out.push(b'0' + empty);
-                        empty = 0;
-                    }
-                    out.push(PIECE_CHAR[code as usize]);
-                } else {
-                    empty += 1;
+            let mut rank_bits = ((self.occupied() >> (rank * 8)) & 255) as u8;
+            let mut next = 0u8;
+            while rank_bits != 0 {
+                let f = rank_bits.trailing_zeros() as u8;
+                rank_bits &= rank_bits - 1;
+                if f > next {
+                    out.push(b'0' + f - next);
                 }
+                out.push(PIECE_CHAR[mailbox[rank * 8 + f as usize] as usize]);
+                next = f + 1;
             }
-            if empty > 0 {
-                out.push(b'0' + empty);
+            if next < 8 {
+                out.push(b'0' + 8 - next);
             }
             if rank > 0 {
                 out.push(b'/');
             }
         }
+
         out.push(b' ');
-        out.push(if self.turn() == Color::White { b'w' } else { b'b' });
+        out.push(if self.turn() == Color::White {
+            b'w'
+        } else {
+            b'b'
+        });
         out.push(b' ');
         // Castling, X-FEN convention (matches python-chess castling_xfen):
         // Branchless file-letter vs side-letter via stack array (no Vec alloc).
@@ -390,7 +404,10 @@ impl Board {
                     n += 1;
                 }
                 // Sort descending by rook square (same as ultrachess).
-                if n == 2 && self.castling_rook_square(rights[0]).0 < self.castling_rook_square(rights[1]).0 {
+                if n == 2
+                    && self.castling_rook_square(rights[0]).0
+                        < self.castling_rook_square(rights[1]).0
+                {
                     rights.swap(0, 1);
                 }
                 for &rb in rights.iter().take(n) {
@@ -427,9 +444,7 @@ impl Board {
         out.push(b' ');
         push_u16(&mut out, self.fullmove_number());
         // SAFETY: we only pushed ASCII FEN bytes.
-        #[cfg(any(feature="exp-fen-rank",feature="exp-fen-byte-copy"))]
-        return unsafe{String::from_utf8_unchecked(out.as_slice().to_vec())};
-        #[cfg(not(any(feature="exp-fen-rank",feature="exp-fen-byte-copy")))]
-        unsafe { String::from_utf8_unchecked(out.into_iter().collect::<Vec<u8>>()) }
+
+        return unsafe { String::from_utf8_unchecked(out.as_slice().to_vec()) };
     }
 }
