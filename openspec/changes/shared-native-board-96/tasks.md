@@ -22,3 +22,5 @@
 - [ ] 4.3 Merge validated candidate and publish through normal release workflow only after acceptance; verify crates.io/GitHub and downstream resolved versions, archive paired work when complete.
 
 Local codec/field import and fixtures implemented. Native full release and downstream checks remain open; cross-ABI CI has passed (46287944560). Benchmark acceptance, full application migration and release remain open.
+
+Library release requested after disclosure of performance tradeoffs. Two five-runner Board96 matrices passed; final production source matches 6bb7576d. JS fixture digest matches. Native performance exceptions and full downstream app qualification remain explicitly recorded rather than marked complete.

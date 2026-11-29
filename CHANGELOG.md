@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-11-29
 
 ### Added
 - Explicit validated little-endian Board96 v1 encoding, decoding and direct logical field import; shared byte-exact TypeScript fixtures.
@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Validation
 - Five-platform correctness and codec benchmark CI passed; see
   [Board96 candidate report](docs/research/board96-initial-implementation.md).
-  Coordinated acceptance and performance exception review remain pending.
+  Library release proceeds with disclosed performance tradeoffs; downstream application qualification remains separate.
 
 ## [0.2.0] - 2026-11-29
 

@@ -1,3 +1,18 @@
+# Upgrading from 0.2.0 to 0.3.0
+
+The native Board remains 96 bytes and 32-byte aligned. Use
+`Board::to_board96()`, `Board::encode_board96_into(&mut bytes)` and
+`Board::from_board96(&bytes)` for the portable, checked 96-byte little-endian
+Board96 v1 format shared with JavaScript 0.7.0. The format is not a
+transmute of native memory. Use `Board::from_board96_fields` for direct
+logical field import. All codec methods reject invalid state.
+
+Clocks saturate at u16 limits; undo restores the exact pre-move clocks.
+Moves2 and valid stored game encodings remain unchanged. Existing
+database-specific compact encodings can be decoded into native fields.
+Chess960 castling and X-FEN interpretation use canonical rook origins.
+See the repository Board96 report for correctness and performance evidence.
+
 # Upgrading from 0.1.11 to 0.2.0
 
 The packed moves2 wire format and Polyglot/FIDE key algorithms remain unchanged.
