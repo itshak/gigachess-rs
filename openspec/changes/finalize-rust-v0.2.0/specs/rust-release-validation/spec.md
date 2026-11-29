@@ -38,3 +38,24 @@ The next Rust release SHALL be version 0.2.0, with validated manifest, lockfiles
 - **WHEN** strict native trusted replay remains slower or snapshot cases lose
 - **THEN** the release MAY proceed with documented trade-offs, reproducible measurements and no material unexplained regression versus 0.1.11.
 - **AND** documentation SHALL NOT imply universal superiority.
+
+### Requirement: Marketing-oriented and transparent public benchmark presentation
+The release SHALL update the GitHub repository README and About description with compelling, evidence-based positioning. Headlines MAY emphasize strengths without listing losses, but detailed public documentation SHALL disclose the complete comparative results and material caveats.
+
+#### Scenario: Public headline and repository description
+- **WHEN** the final production release benchmarks are available
+- **THEN** the README headline and GitHub About description SHALL foreground validated strengths and compelling speedups using scoped language such as "one of the fastest Rust chess libraries" or "benchmark-leading".
+- **AND** any win percentage SHALL use the actual final measured numerator and denominator and clearly defined competitor/scenario scope; historical peaks SHALL NOT be represented as reproducible release results.
+- **AND** the actual repository About description SHALL be updated and verified, not merely proposed in the README.
+
+#### Scenario: Complete comparative tables
+- **WHEN** a reader examines the README performance section
+- **THEN** it SHALL include every benchmark workload category, all eligible tested competitors, actual results and clear wins, ties and losses, including slower GigaChess workloads and competitor leaders.
+- **AND** unsupported, missing or non-equivalent comparisons SHALL be labeled, not scored as wins.
+- **AND** the README SHALL prominently link a versioned report containing every strict scenario and repeated raw evidence, including all non-wins, and SHALL include platform summaries and improvement versus 0.1.11.
+
+#### Scenario: Caveats and reproducibility
+- **WHEN** benchmark comparisons or graphics are published
+- **THEN** the README SHALL identify benchmark versions, hardware/platform, compiler/features, corpus, measurement method, variation and practical tie policy.
+- **AND** cold-start and matched-output/diagnostic results SHALL remain separate from native strict scores; prepared input, cache and conversion contracts and remaining material deficits SHALL be explained alongside relevant results.
+- **AND** all numeric claims SHALL be audited against final release artifacts; readable Markdown tables and text SHALL accompany graphics.
