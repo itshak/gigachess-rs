@@ -36,3 +36,14 @@ Main CI 46298251252 passed all three OS jobs including all-feature
 checks, clippy, tests and benchmark compilation. Global rustfmt check
 reports pre-existing differences in unchanged files. No downstream or
 performance exception task was falsely marked complete.
+
+Intended release 0.2.1 published and independently verified on 2026-11-29.
+Tag b7ebefe0; release workflow 46298662194 passed all 180 enabled tests
+(11 ignored), crate dry run, publication and index verification. Registry
+checksum dc87840298b2ca61fb42b9bf20d21b6ea444113f76a061baae7478a9f49e67f2.
+38 downloaded Rust source/test files match the release tag byte-for-byte.
+The accidental 0.3.0 remains immutable and unyanked: guarded correction
+run 46299054267 returned HTTP 403 because the publisher token lacks yank
+permission. Owner action is required to yank 0.3.0; do not claim that
+0.2.1 is the highest non-yanked version yet. Historical benchmarks and
+outstanding downstream qualifications remain documented.
