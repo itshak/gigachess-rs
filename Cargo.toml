@@ -12,6 +12,7 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-kingless-near-fused = ["exp-kingless-board","exp-compact-board","exp-compact-attacks"]
 exp-role-kernel-quiet = ["exp-role-kernel"]
 exp-role-kernel-castle-gate = ["exp-role-kernel"]
 exp-role-kernel-ep-mask = ["exp-role-kernel","exp-ep-key-mask"]
