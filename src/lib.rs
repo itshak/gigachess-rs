@@ -17,7 +17,9 @@ pub mod san;
 pub mod types;
 pub mod zobrist;
 
-pub use board::{Board, IllegalMove, Undo};
+pub use board::{
+    Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,
+};
 
 pub use moves::Move;
 pub use reach::ReachSignature;

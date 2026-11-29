@@ -1,0 +1,56 @@
+name: Shared Board96 Rust validation
+on:
+  push:
+    branches: [feat/shared-native-board-96]
+    paths: ['src/**', 'tests/**', 'examples/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/board96-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Complete native correctness tests
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          rustc -vV > evidence/environment.txt
+          cargo test --locked --release > evidence/tests.txt 2>&1
+      - name: Pinned v0.2.0 baseline
+        uses: actions/checkout@v4
+        with:
+          repository: itshak/gigachess-rs
+          ref: e95637db2fa7981a3e094c806b36b954278705a1
+          path: tmp/baseline
+          persist-credentials: false
+      - name: Native and codec measurements
+        run: |
+          cp examples/native_board_ab.rs tmp/baseline/examples/
+          cargo build --locked --release --example native_board_ab
+          cargo build --locked --release --example board96_codec_ab
+          (cd tmp/baseline && cargo build --locked --release --example native_board_ab)
+          ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
+          for pair in baseline:1 candidate:1 candidate:2 baseline:2; do
+            side=${pair%:*}; round=${pair#*:}
+            path="target/release/examples/native_board_ab$ext"
+            if [[ "$side" == baseline ]]; then path="tmp/baseline/$path"; fi
+            "$path" > "evidence/$side-$round.tsv"
+          done
+          "target/release/examples/board96_codec_ab$ext" > evidence/codec.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: board96-rust-${{ matrix.os }}
+          path: evidence/

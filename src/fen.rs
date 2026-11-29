@@ -148,7 +148,18 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
     let is_standard_castling_field = castling_field
         .bytes()
         .all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
-    let use_fast_standard = is_standard_king && is_standard_castling_field;
+    let use_fast_standard = is_standard_king
+        && is_standard_castling_field
+        && castling_field.bytes().all(|b| {
+            let (color, sq) = match b {
+                b'K' => (Color::White, 7),
+                b'Q' => (Color::White, 0),
+                b'k' => (Color::Black, 63),
+                b'q' => (Color::Black, 56),
+                _ => return true,
+            };
+            board.piece_bb(color, Role::Rook) & (1u64 << sq) != 0
+        });
     if castling_field != "-" {
         for b in castling_field.bytes() {
             let (right, rook_sq) = match b {
@@ -419,7 +430,16 @@ impl Board {
                         c & (1 << other) != 0
                             && (self.castling_rook_square(other).file() < king_file) == a_side
                     };
-                    let ch = if ambiguous {
+                    let rank = self.king_square(color).rank();
+                    let rank_rooks =
+                        self.piece_bb(color, Role::Rook) & crate::types::RANK_BB[rank as usize];
+                    let outer = if a_side {
+                        rank_rooks.trailing_zeros() as u8
+                    } else {
+                        63 - rank_rooks.leading_zeros() as u8
+                    };
+                    let explicit = ambiguous || outer != self.castling_rook_square(rb).0;
+                    let ch = if explicit {
                         b'a' + rook_file
                     } else if a_side {
                         b'q'
