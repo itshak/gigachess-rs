@@ -1684,6 +1684,16 @@ impl Board {
             };
             #[cfg(not(feature="exp-compact-attack-desc"))]
             let (pawn_att,knight_att,king_att,bishop_ray,rook_ray)=(PAWN_ATT[by.other().index()][k],KNIGHT_ATT[k],KING_ATT[k],crate::bitboard::EMPTY_BISHOP_RAYS[k],crate::bitboard::EMPTY_ROOK_RAYS[k]);
+            #[cfg(feature="exp-kingless-near-fused")]
+            let mut result={
+                // Pawn attack squares are a subset of king attack squares.
+                // With the king plane implicit, accept pawns on those squares
+                // and kings anywhere adjacent, excluding all other roles.
+                let reject=(p[0]&!pawn_att)|p[1]|p[2]|p[3]|p[4];
+                ((king_att&!reject)|(knight_att&p[1]))&allowed
+            };
+            #[cfg(not(feature="exp-kingless-near-fused"))]
+            let mut result={
             #[cfg(all(feature="exp-kingless-ray",feature="exp-kingless-board",not(feature="exp-slider-planes"),not(feature="exp-implicit-queen")))]
             let king_hits={
                 let candidates=king_att&allowed;
@@ -1697,6 +1707,8 @@ impl Board {
             };
             #[cfg(not(feature="exp-checker-near"))]
             let mut result=(pawn_att&pawns)|(knight_att&knights)|king_hits;
+                result
+            };
             #[cfg(all(feature="exp-ray-combined",not(feature="exp-slider-planes"),not(feature="exp-implicit-queen")))]
             let (bishops,rooks)=((p[2]|p[4])&bishop_ray&allowed,(p[3]|p[4])&rook_ray&allowed);
             #[cfg(not(all(feature="exp-ray-combined",not(feature="exp-slider-planes"),not(feature="exp-implicit-queen"))))]
@@ -5858,6 +5870,39 @@ fn masked_ep_hash_matches_all_pawn_placements(){
                 let mut b=Board::empty();b.put_piece_no_hash(sq,color as u8*6);
                 let expected=if b.ep_relevant(ep,color){zobrist::ep_key(Square(ep))}else{0};
                 assert_eq!(b.ep_hash_masked(ep,color),expected);
+            }
+        }
+    }
+}
+
+
+#[cfg(all(test,feature="exp-kingless-near-fused"))]
+mod kingless_near_fused_tests {
+    use super::*;
+    #[test]
+    fn fused_near_matches_explicit_planes() {
+        #[cfg(all(feature="exp-unalign",not(any(feature="exp-packed-meta",feature="exp-mailbox",feature="exp-role-planes",feature="exp-nibble-role",feature="exp-slider-planes"))))]
+        assert_eq!(BOARD_SIZE,88);
+        let mut seed=0x95db16544ac22721u64;
+        for _ in 0..512 {
+            let mut p=[0u64;6];
+            let mut colors=[0u64;2];
+            for sq in 0..64 {
+                seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
+                let role=(seed%8) as usize;
+                if role<6 {p[role]|=1u64<<sq;colors[((seed>>8)&1) as usize]|=1u64<<sq;}
+            }
+            for c in 0..2 {
+                for sq in 0..64 {
+                    let pawn=PAWN_ATT[c^1][sq];
+                    let knight=KNIGHT_ATT[sq];
+                    let king=KING_ATT[sq];
+                    assert_eq!(pawn&!king,0);
+                    let expected=(pawn&p[0]|knight&p[1]|king&p[5])&colors[c];
+                    let reject=(p[0]&!pawn)|p[1]|p[2]|p[3]|p[4];
+                    let got=(king&!reject|knight&p[1])&colors[c];
+                    assert_eq!(got,expected);
+                }
             }
         }
     }
