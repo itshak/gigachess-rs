@@ -958,3 +958,20 @@ bytes and bits per 64-bit lane on descending rays. Portable scalar
 hypothetical occupancy; all ten targeted regression tests passed.
 ARM SIMD still requires native CI confirmation. Four six-platform
 models including a local-row control; original 522 rows preserved.
+
+## Round 37: combine capture destination hash keys
+Round36 full release and deep perft passed with round35 decoder
+combination. Local paired roles trusted1.041x (min .913),
+checked1.127x (min1.047); geometry trusted .934x/checked .962x.
+Round34 original matrix 23/30 completed, second redundant matrix
+queued; round35 8/24 complete; round36 started. No CI failures
+reported as of this checkpoint. New strict scores pending.
+Fused capture hash lookup precombines arrival and removal keys
+in a 48KiB destination table and folds side-to-move into a
+12KiB source table. Capture-only and unified quiet/capture
+variants, plus joint decoder combination. Preserves exact
+Polyglot key and full undo contract. Tested 393216 combinations
+of color, roles, source, destination, capture/no-capture;
+both turn settings checked (786432 comparisons). Ten targeted
+regression tests passed with unified keys and paired decoding.
+Keep original strict suite and supplemental snapshot batches.
