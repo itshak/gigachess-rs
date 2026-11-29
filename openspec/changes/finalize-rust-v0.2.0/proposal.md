@@ -10,6 +10,7 @@ The current main manifest is 0.1.11. Extensive competitive research has produced
 - Recover rounds 42–43 and focused replay CI; evaluate the champion, quiet/displacement candidates, prepared, compact, batch and cache-isolation lanes under explicit contracts. Conduct at most one additional targeted experiment batch if a reproducible replay deficit justifies it.
 - Select one maintainable production configuration, retire experimental feature plumbing from the shipping API, and validate correctness, downstream compatibility and performance.
 - Preserve checked and trusted packed replay, shared JS/Rust rules and wire format. Consider a separate prepared or final-state API only if safe, useful and demonstrated; do not silently weaken a full-state API.
+- Rewrite the GitHub README and repository About description as a prominent, marketing-oriented presentation of the validated 0.2.0 performance leadership and gains over 0.1.11. Publish complete, transparent benchmark comparisons including losses, ties, unsupported cases, variability and contract caveats; emphasize strengths in the headline without implying universal superiority.
 - Prepare documentation, benchmark evidence, version 0.2.0, release packaging, and final GitHub/crates.io release after gates pass and maintainer approves release execution.
 
 ## Capabilities
