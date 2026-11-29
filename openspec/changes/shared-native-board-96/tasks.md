@@ -1,0 +1,22 @@
+## 1. Contract
+- [ ] 1.1 Pin v0.2.0 source/package and previous benchmark data; assert 96-byte size, 32-byte alignment and exact field offsets on supported ABIs.
+- [ ] 1.2 Resolve Board96 field/sentinel semantics, canonical absent rights, editor/empty setup, EP, clocks/overflow and cache integrity with JS; freeze identical spec and fixture version.
+- [ ] 1.3 Audit native API and compatibility facade, old docs and downstream dependency versions; document selected names and versioning.
+
+## 2. Safe direct codec
+- [ ] 2.1 Implement explicit little-endian Board96 encode into caller-owned buffer and owned snapshot; zero reserved bytes and canonicalize absent rights, reject stale caches.
+- [ ] 2.2 Implement checked decode with lengths/enums/flags/masks/kings/rights/EP/clocks/cache validation and atomic error; trusted fast decode only if safe and benchmarked.
+- [ ] 2.3 Add exact binary roundtrip, arbitrary byte offset, corruption, overflow, full per-ply shared golden fixture tests with JS; verify fixture digest and no FEN roundtrip.
+- [ ] 2.4 Preserve native Copy Board, direct move/undo/replay, private perft and hashes; test all 960, deep perft, moves2/SAN/UCI/null/repetition and shared reference fixtures.
+
+## 3. Consumers and evidence
+- [ ] 3.1 Benchmark codec versus FEN boundary and native movegen/mutation/copy/replay/notation/perft vs v0.2.0; no >5% critical repeatable regression absent owner exception.
+- [ ] 3.2 Run cargo fmt/check/clippy/test, release contracts and multi-OS/arch performance CI; record results and validate matching JS candidate.
+- [ ] 3.3 Upgrade actual CBVault consumers to pinned candidate gigachess dependency, verify Cargo.lock and native Board reuse, CBH/2CBH/CTG/position keys and old DB data.
+- [ ] 3.4 Upgrade actual BlindBase backend dependency and compact board_bytes direct decode/encode bridge; validate puzzles/drills, game search/replay and tandem GUI/MCP integration on aiserver; no private GitHub CI.
+- [ ] 3.5 Coordinate GigaBoard and BlindBase frontend candidate binary exchange and package migration with JS change; verify no stale dependency or duplicate authoritative engine.
+
+## 4. Release
+- [ ] 4.1 Update native/binary documentation, ADRs, mirrored spec, changelog, migration, repo metadata and crate version 0.3.0 if public API ships; preserve prior release evidence.
+- [ ] 4.2 Verify exact final CI, clean package install, shared fixture digest and downstream revisions; resolve outstanding acceptance jointly.
+- [ ] 4.3 Merge validated candidate and publish through normal release workflow only after acceptance; verify crates.io/GitHub and downstream resolved versions, archive paired work when complete.
