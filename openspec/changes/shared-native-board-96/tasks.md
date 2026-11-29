@@ -26,3 +26,13 @@ Local codec/field import and fixtures implemented. Native full release and downs
 Library release requested after disclosure of performance tradeoffs. Two five-runner Board96 matrices passed; final production source matches 6bb7576d. JS fixture digest matches. Native performance exceptions and full downstream app qualification remain explicitly recorded rather than marked complete.
 
 Owner explicitly selected 0.2.1 instead of 0.3.0 for the same native code. The release workflow cancellation raced registry publication of 0.3.0; retain an audit trail and correct the published version without claiming that 0.3.0 never existed.
+
+Publication verified 2026-11-29: v0.3.0 tag fcba638e. Release run
+46298050910 retry logs show release all-features tests, dry-run packaging,
+crates.io upload and GitHub Release creation succeeded. Run summary
+reported cancelled inconsistently with the retry logs; direct cargo info
+download and GitHub release API independently verified 0.3.0.
+Main CI 46298251252 passed all three OS jobs including all-feature
+checks, clippy, tests and benchmark compilation. Global rustfmt check
+reports pre-existing differences in unchanged files. No downstream or
+performance exception task was falsely marked complete.
