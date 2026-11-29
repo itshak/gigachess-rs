@@ -14,3 +14,16 @@ Shared fixtures: 19 rows, SHA256
 JS independently matches every before/after byte. Local oracle comparison
 checks 5362 roots, all generated moves and null when legal, exact resulting
 bytes. Further CI, benchmark selection, app migration and publication pending.
+
+## Corrected matrix 46287944560
+
+All five runners passed complete release tests and paired native benchmark.
+Windows fixture LF normalization and source-only baseline checkout fixed
+two CI-only failures. Checked binary decode vs FEN ranges 6.66–10.56x
+across five OS/arch configurations. Raw evidence is under
+benchmarks/board96-results/run-46287944560. Native lane performance is
+generally near baseline; macOS make/undo (0.939x) and movegen (0.945x)
+exceed the 5% regression budget in that sample, so repeat/confirm before
+final acceptance. No claim of universally unchanged native performance.
+CBVault candidate fce5ba4 all public workspace CI 5/5 passed; BlindBase
+staging bd264a3e all 12 isolated codec tests passed, full app pending.
