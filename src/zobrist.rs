@@ -191,6 +191,49 @@ pub(crate) fn piece_move_delta<const TURN:bool>(color:usize,role:usize,from:u8,t
     }
 }
 
+// The destination has two simultaneous key changes on a capture.
+// Precombine them and fold the turn key into the source lookup.
+// The padded eighth capture slot is quiet; all 64 squares and both
+// colors/roles, including unusual permissive positions, remain exact.
+#[cfg(feature="exp-capture-key-fused")]
+#[inline(always)]
+pub(crate) fn capture_move_delta<const TURN:bool>(color:usize,role:usize,cap:usize,from:u8,to:u8)->u64{
+    static DEST:[[[u64;64];8];12]={
+        let mut a=[[[0;64];8];12];let mut p=0;
+        while p<12{
+            let mut cap=0;
+            while cap<8{
+                let mut sq=0;
+                while sq<64{
+                    let remove=if cap<6{POLYGLOT_RANDOM_ARRAY[64*(2*cap+((p&1)^1))+sq]}else{0};
+                    a[p][cap][sq]=POLYGLOT_RANDOM_ARRAY[p*64+sq]^remove;
+                    sq+=1;
+                }cap+=1;
+            }p+=1;
+        }a
+    };
+    static SRC:[[u64;768];2]={
+        let mut a=[[0;768];2];let mut i=0;
+        while i<768{a[0][i]=POLYGLOT_RANDOM_ARRAY[i];a[1][i]=a[0][i]^POLYGLOT_RANDOM_ARRAY[TURN_KEY];i+=1;}a
+    };
+    debug_assert!(color<2&&role<6&&cap<8&&from<64&&to<64);
+    let p=role*2+color;
+    SRC[TURN as usize][p*64+from as usize]^DEST[p][cap][to as usize]
+}
+
+#[cfg(all(test,feature="exp-capture-key-fused"))]
+#[test]
+fn fused_capture_key_exact_all_endpoints(){
+    for color in 0..2{for role in 0..6{for cap in 0..8{
+        for from in 0..64u8{for to in 0..64u8{
+            let expected=piece_key_indices(color,role,from)^piece_key_indices(color,role,to)^
+                if cap<6{piece_key_indices(color^1,cap,to)}else{0};
+            assert_eq!(capture_move_delta::<false>(color,role,cap,from,to),expected);
+            assert_eq!(capture_move_delta::<true>(color,role,cap,from,to),expected^turn_key());
+        }}
+    }}}
+}
+
 // Per-rank pawn hash contributions, including zero and permissive
 // edge-rank pawns. Fixed shifts let the compiler schedule independent
 // loads instead of repeatedly finding and clearing the next pawn.

@@ -12,6 +12,8 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-capture-key-fused = []
+exp-capture-key-unified = ["exp-capture-key-fused"]
 exp-nearest-ray-checkers = []
 exp-nearest-ray-simd = ["exp-nearest-ray-checkers"]
 exp-role-pair-decode = []

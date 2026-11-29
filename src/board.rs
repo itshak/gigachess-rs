@@ -3408,7 +3408,10 @@ impl Board {
                     #[cfg(not(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox"))))]
                     if !vector{self.bb_remove(ti,cap,t);}
                     self.occ[ti]^=t;
-                    hash^=zobrist::piece_key_indices(ti,cap,to);
+                    #[cfg(not(feature="exp-capture-key-fused"))]
+                    {hash^=zobrist::piece_key_indices(ti,cap,to);}
+                    #[cfg(all(feature="exp-capture-key-fused",feature="exp-capture-outlined",not(feature="exp-equal-capture")))]
+                    {hash^=zobrist::piece_key_indices(ti,cap,to);}
                     }
                 }
                 #[cfg(all(feature="exp-equal-capture",feature="exp-compact-board",not(feature="exp-slider-planes"),not(feature="exp-kingless-board"),not(feature="exp-role-planes"),not(feature="exp-nibble-role"),not(feature="exp-mailbox")))]
@@ -3429,7 +3432,15 @@ impl Board {
                     self.bb_toggle(ui,role as usize,f^t);
                 }
                 self.occ[ui]^=f^t;
-                hash^=zobrist::piece_move_delta::<HASH>(ui,role as usize,from,to);
+                #[cfg(all(feature="exp-capture-key-fused",not(all(feature="exp-capture-outlined",not(feature="exp-equal-capture")))))]
+                {
+                    if cfg!(feature="exp-capture-key-unified")||captured!=EMPTY{
+                        let cap=if captured==EMPTY{7}else{(captured%6) as usize};
+                        hash^=zobrist::capture_move_delta::<HASH>(ui,role as usize,cap,from,to);
+                    }else{hash^=zobrist::piece_move_delta::<HASH>(ui,role as usize,from,to);}
+                }
+                #[cfg(not(all(feature="exp-capture-key-fused",not(all(feature="exp-capture-outlined",not(feature="exp-equal-capture"))))))]
+                {hash^=zobrist::piece_move_delta::<HASH>(ui,role as usize,from,to);}
                 if role==5{self.set_king_index(ui,to);}
                 #[cfg(feature="exp-active-castle-touch")]
                 let touch={
