@@ -1,6 +1,6 @@
 ## 1. Contract
-- [ ] 1.1 Pin v0.2.0 source/package and previous benchmark data; assert 96-byte size, 32-byte alignment and exact field offsets on supported ABIs.
-- [ ] 1.2 Resolve Board96 field/sentinel semantics, canonical absent rights, editor/empty setup, EP, clocks/overflow and cache integrity with JS; freeze identical spec and fixture version.
+- [x] 1.1 Pin v0.2.0 source/package and previous benchmark data; assert 96-byte size, 32-byte alignment and exact field offsets on supported ABIs.
+- [x] 1.2 Resolve Board96 field/sentinel semantics, canonical absent rights, editor/empty setup, EP, clocks/overflow and cache integrity with JS; freeze identical spec and fixture version.
 - [ ] 1.3 Audit native API and compatibility facade, old docs and downstream dependency versions; document selected names and versioning.
 
 ## 2. Safe direct codec
@@ -21,4 +21,4 @@
 - [ ] 4.2 Verify exact final CI, clean package install, shared fixture digest and downstream revisions; resolve outstanding acceptance jointly.
 - [ ] 4.3 Merge validated candidate and publish through normal release workflow only after acceptance; verify crates.io/GitHub and downstream resolved versions, archive paired work when complete.
 
-Local codec/field import and fixtures implemented. Native full release and downstream checks remain open; task 1.1 awaits cross-ABI CI.
+Local codec/field import and fixtures implemented. Native full release and downstream checks remain open; cross-ABI CI has passed (46287944560). Benchmark acceptance, full application migration and release remain open.
