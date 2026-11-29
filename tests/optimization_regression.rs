@@ -44,7 +44,7 @@ fn real_games_exact_san_legal_and_undo() {
     let mut positions = 0;
     let mut compared = 0;
     let mut rng = 0x90abcd12abcd3456u64;
-    for line in include_str!("../benchmarks/competitive/data/lichess-2013-01-first300.uci").lines()
+    for line in include_str!("data/lichess-2013-01-first300.uci").lines()
     {
         let mut g = Board::startpos();
         let mut s = Chess::default();
@@ -423,7 +423,7 @@ fn grouped_leaf_checkers_match_independent_transitions() {
         verify(&gigachess::fen::parse_fen_allow_illegal(fen).unwrap());
     }
     let mut n = 0;
-    for line in include_str!("../benchmarks/competitive/data/lichess-2013-01-first300.uci").lines()
+    for line in include_str!("data/lichess-2013-01-first300.uci").lines()
     {
         let mut b = Board::startpos();
         for token in line.split_ascii_whitespace() {
