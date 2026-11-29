@@ -9,13 +9,13 @@
 - [ ] Reconfirm all prior fixes are present in the selected production tree; reconcile main and optimization branches, not merely trust historical checkmarks.
 
 ## 2. Finish bounded performance research
-- [ ] Fetch final round 42/43 and corrected replay CI results/artifacts; record failures or missing data, verify exact SHA and feature lists, distinguish historical peak and repeat.
-- [ ] Evaluate champion, quiet, sparse displacement and paired move stores using paired runs and reproducible ratios.
-- [ ] Compare Shakmaty 0.30.0 native checked/trusted replay on seeded and Lichess300, plus separately labeled prepared (with/without preparation), compact, batch-final-exact, per-ply keys/checkers and cost isolation.
+- [x] Fetch final round 42/43 and corrected replay CI results/artifacts; record failures or missing data, verify exact SHA and feature lists, distinguish historical peak and repeat.
+- [x] Evaluate champion, quiet, sparse displacement and paired move stores using paired runs and reproducible ratios.
+- [x] Compare Shakmaty 0.30.0 native checked/trusted replay on seeded and Lichess300, plus separately labeled prepared (with/without preparation), compact, batch-final-exact, per-ply keys/checkers and cost isolation.
 - [ ] Verify exact FEN, clocks, rights, EP, hash and checker invariants at every promised boundary; reject stale state and keep input/output contracts explicit.
-- [ ] If needed, run at most one extra replay-only batch of up to three targeted variants; report targets, gains and residual deficits; stop micro-optimization if no repeatable gain.
+- [x] If needed, run at most one extra replay-only batch of up to three targeted variants; report targets, gains and residual deficits; stop micro-optimization if no repeatable gain.
 - [ ] Select production winner against shipped 0.1.11 and peers; justify any accepted losses and rejected variants. Do not require universal wins.
-- [ ] Consolidate winning code/features, remove rejected experimental shipping feature plumbing; preserve benchmark evidence and independent harness. Document any validated additive replay API and its cache/preparation rules.
+- [x] Consolidate winning code/features, remove rejected experimental shipping feature plumbing; preserve benchmark evidence and independent harness. Document any validated additive replay API and its cache/preparation rules.
 
 ## 3. Correctness and compatibility
 - [ ] Expand shared JS/Rust fixtures for clocks, SAN, FEN, replay and packed words, run parity; no JS implementation or version changes in this Rust release.
