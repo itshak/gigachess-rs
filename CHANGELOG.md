@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.3.0] - 2026-11-29
+## [0.2.1] - 2026-11-29
 
 ### Added
 - Explicit validated little-endian Board96 v1 encoding, decoding and direct logical field import; shared byte-exact TypeScript fixtures.
