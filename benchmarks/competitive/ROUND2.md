@@ -902,3 +902,21 @@ arithmetic variants passed exhaustive occupancy subsets on
 all rook/bishop rays, with source present/absent and irrelevant
 squares occupied. Full targeted regression gate also run.
 Prioritize ARM/Mac evidence, retain PEXT native control.
+
+## Round 34: role-specialized transition and realistic copy diagnostics
+Round32 all24 passed; vector all488/522, capture492, fused474,
+PGO492 (85 >=2x, cold4/6). Reject as defaults.
+Round33 all24 passed; HQ bishop485, all481, checkers490, RBIT434.
+HQ checkers won all36 bulk-perft and all12 corpus-count comparisons;
+trusted replay 5/12, snapshot18/36. Retain as experiment; reject RBIT.
+Archive raw recovered strict evidence for both rounds.
+New ordinary_role_kernel const R and SIDE retains full hash/checkers,
+rights, raw EP, clocks, special fallback and existing undo.
+Test all roles inline, outlined, and pawn+knight-only combined
+with HQ checkers. Full ten targeted regressions passed for inline+HQ.
+Cache-middle keeps full 96-byte Board and changes field order only:
+roles/occupancies, hash/checkers, remaining metadata.
+Supplemental --snapshot-batch compares actual native clones into
+preallocated arrays of 32 and 4096 mixed boards, with whole
+destination observed. This does not replace or enter the strict
+522 score. Run ABBA diagnostics across all five models and platforms.
