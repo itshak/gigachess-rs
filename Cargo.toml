@@ -12,6 +12,8 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-pair-move-store = []
+exp-pair-pawn-store = ["exp-pair-move-store"]
 exp-role-precheck = ["exp-hq-checkers", "exp-role-kernel"]
 exp-transition-precheck = ["exp-role-precheck"]
 exp-precheck-magic = ["exp-role-precheck"]
