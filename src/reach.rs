@@ -189,7 +189,7 @@ mod tests {
         // Target has 2 white queens and 7 pawns.
         // If candidate has 1 queen and 7 pawns (excess pawns = 0), candidate can never get 2 queens
         // without promoting a pawn, which would leave it with 6 pawns (fewer than target's 7).
-        let target = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKBNQ w KQkq - 0 1").unwrap();
+        let target = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKBNQ w Qkq - 0 1").unwrap();
         let sig = ReachSignature::from_board(&target);
         assert_eq!(sig.white_pieces[3], 2); // 2 queens
         assert_eq!(sig.white_pawns, 7);
