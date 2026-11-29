@@ -27,3 +27,15 @@ exceed the 5% regression budget in that sample, so repeat/confirm before
 final acceptance. No claim of universally unchanged native performance.
 CBVault candidate fce5ba4 all public workspace CI 5/5 passed; BlindBase
 staging bd264a3e all 12 isolated codec tests passed, full app pending.
+
+### Independent repeat matrix (46296001537)
+
+All five runner jobs passed correctness again. Median-of-two paired timings
+showed board96 decode 6.62–8.24x faster than FEN parsing on the five hosts.
+The native timing matrix remains noisy: macOS movegen 0.843x and checked
+replay 0.721x; Windows x64 trusted replay 0.687x; Ubuntu x64 FEN parse
+0.884x. These are observed candidate/baseline throughput ratios, not
+claims of regressions proven causal by the codec. They must not be
+described as an unconditional performance improvement. Raw paired samples,
+test logs and environment metadata are archived under
+`benchmarks/board96-results/run-46296001537`.
