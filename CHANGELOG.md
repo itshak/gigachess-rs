@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.2.0] - Unreleased release candidate
+## [0.2.0] - 2026-11-29
 
 ### Changed
 - Integrate the provisional selected move-generation, static slider, position-layout,
@@ -19,8 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reject invalid packed promotion bits and promotions on non-pawn moves in checked play.
 
 ### Validation
-- Final cross-platform performance, compatibility, and packaging gates are pending;
-  historical research results are not release measurements.
+- Seven successful release-candidate CI jobs, including six benchmark environments.
+- 488/522 strict wins, 1.664× geometric mean improvement over v0.1.11,
+  96-byte Board (previously 144 bytes), and 5–15 microsecond cold first use.
+- Full [release benchmark evidence](benchmarks/competitive/results/release-0.2.0/README.md), including all losses, ties, and regressions.
 
 ## [0.1.11] - 2026-11-24
 

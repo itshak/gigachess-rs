@@ -5,8 +5,8 @@
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>High-performance MIT chess library for Rust.</strong><br>
-  PEXT / Fancy Magic bitboards, fast perft, 16-bit <code>moves2</code> binary replay engine, zero heap allocations in hot loops, and Shakmaty drop-in compatibility facade.
+  <strong>One of the fastest Rust chess libraries — MIT licensed.</strong><br>
+  PEXT / Fancy Magic bitboards, fast perft, 16-bit <code>moves2</code> binary replay engine, compact 96-byte positions, and allocation-free core move generation.
 </p>
 
 <p align="center">
@@ -37,11 +37,10 @@
 - **Fully legal move generation** — check/pin-aware generation into a
   stack-allocated `ArrayVec<Move, 256>` (512 bytes, zero heap allocations).
 - **Incremental Zobrist** — Polyglot book-format-compatible hashing maintained
-  in `make_move` (<3 ns per ply), verified against the canonical startpos
+  in full-state move application, verified against the canonical startpos
   vector `0x463b96181691fc9c`.
 - **Batch replay** — `replay_moves2_batch` replays millions of stored games in
-  parallel on Rayon's work-stealing pool (~1.5M games/s on an Apple M1 Max;
-  see [ADR-002](openspec/adr/002-parallel-replay-with-rayon.md)).
+  parallel on Rayon's work-stealing pool (see [ADR-002](openspec/adr/002-parallel-replay-with-rayon.md)).
 - **Codecs** — branchless FEN parser/formatter and a zero-allocation SAN
   parser/disambiguator; byte-identical rendering to shakmaty `SanPlus`
   (differential-tested over thousands of random games).
@@ -58,87 +57,111 @@
 - **Reachability pruning & trusted replay** — `ReachSignature` provides O(1) early-stop
   pruning for database position search based on home-rank pawn invariance, material conservation,
   and promotion budgets; `replay_moves2_trusted` replays validated binary games with
-  `make_move_hashed` and per-ply `Flow` callbacks.
+  full cached position state and per-ply `Flow` callbacks.
 - **Engine API** — `Board` is plain data and `Copy`; `pseudo_legal_moves()`
   for engines with their own legality filters.
 
-## Performance (historical measurements; v0.2.0 validation pending)
+## Performance — v0.2.0
 
-The tables below predate the release candidate. They are retained temporarily for provenance, not a claim about v0.2.0. The final six-platform matrix will replace this section before release.
+**488 of 522 strict benchmark wins (93.5%), 1.66× faster overall than v0.1.11.**
+GigaChess leads the tested peers in legal move counting, SAN, FEN writing,
+full perft and Chess960 move generation on every tested environment.
+84 cases are at least 2× faster than the fastest eligible peer.
+The board is 96 bytes (previously 144 bytes). A thread-local counting allocator
+verified zero heap allocation/reallocation in warmed move generation, counting,
+full make/unmake and depth-2 perft on standard, promotion/EP and Chess960 positions.
 
-> **GigaChess is an optimized chess move generation and perft library in the Rust ecosystem**, engineered for zero-allocation hot paths, single-cycle register board queries, and high-throughput parallel database workloads.
+[Full versioned report, all 522 individual scenarios, raw repeated samples and runner metadata](https://github.com/itshak/gigachess-rs/tree/main/benchmarks/competitive/results/release-0.2.0).
+[Successful six-platform CI](https://github.com/itshak/gigachess-rs/actions/runs/46241520619).
+Tests compare the production candidate e18007e2 with v0.1.11 using the same
+pinned harness and paired ABBA repetitions, not historical experimental peaks.
 
-Measured with Criterion 0.5 on an **Apple M1 Max (10 cores, 32 GB, release profile `lto = "fat" codegen-units = 1`, `sample-size 10`, `measurement-time 1s`, `warm-up 1s`)**:
+### Six-platform results
 
-### Core Engine Throughput
+| Platform | W / T / L | >=3% wins | >=2x wins | Baseline geomean |
+|---|---:|---:|---:|---:|
+| macos-15-native | 80 / 0 / 7 | 79 | 14 | 1.623x |
+| ubuntu-24.04-arm-native | 78 / 0 / 9 | 78 | 12 | 1.651x |
+| ubuntu-24.04-native | 83 / 0 / 4 | 81 | 16 | 1.673x |
+| ubuntu-24.04-pext | 80 / 1 / 6 | 74 | 17 | 1.680x |
+| ubuntu-24.04-portable | 83 / 0 / 4 | 78 | 13 | 1.728x |
+| windows-2025-native | 84 / 0 / 3 | 78 | 12 | 1.632x |
+| ALL | 488 / 1 / 33 | 468 | 84 | 1.664x |
 
-| Benchmark | Result | Architecture & Notes |
-|---|---|---|
-| **Perft (startpos, depth 5 bulk)** | **540 Melem/s (9.04 ms, 4.87M nodes)** | `Board::perft(5)` with slim `make_move_perft` & `MoveCounter` |
-| **Perft Leaf Counting (depth 1)** | **700 Melem/s (28.5 ns, 20 nodes)** | Direct bitboard popcount without move allocation |
-| **Movegen One-Shot (startpos)** | **46.2 ns (433M moves/s)** | Hoisted bit packing into stack `ArrayVec<Move, 256>` (0 heap allocs) |
-| **Batch Replay (8,000 games)** | **1.41M games/s (5.6 ms)** / **213 Melem/s plies** | Multi-threaded work-stealing pipeline via Rayon |
-| **Incremental Zobrist** | **250 ns** make / **476 ps** cache load | Polyglot-compatible 64-bit incremental hash in single register |
-| **Zero-Allocation SAN Parser** | **698 ns** (startpos movelist) | Targeted reverse attacker lookup without global movegen |
+### Complete workload comparisons (ns per reported unit)
 
-### Head-to-Head Headcount vs Rust Chess Libraries (`benches/vs_libraries`)
+Peer-specific means use only cases with both measurements; coverage is shown as n. Case-level values are in scenarios.tsv. Comparisons within a workload use the same operation and case.
 
-Each axis evaluates identical FEN inputs on the same machine. Times represent median latency (`ns` or `µs` per call group). **Bold indicates the leading performance.**
+| Workload | GigaChess | v0.1.11 | Shakmaty | Cozy-Chess | Ultrachess | chess | Ferrum | Strict W/T/L | vs fastest |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| apply_children_full | **10.736** | 22.784 | 18.844 (n=36) | 14.529 (n=36) | 53.330 (n=36) | 14.064 (n=36) | 15.984 (n=36) | 35 / 0 / 1 | 1.265x |
+| chess960_materialize | **2.460** | 3.063 | 4.272 (n=12) | 3.911 (n=12) | N/A | N/A | N/A | 12 / 0 / 0 | 1.484x |
+| chess960_perft_d3 | **1.630** | 2.491 | 4.420 (n=12) | 2.437 (n=12) | N/A | N/A | N/A | 12 / 0 / 0 | 1.495x |
+| corpus_count | **33.001** | 38.489 | 190.149 (n=12) | 71.952 (n=12) | 44.803 (n=12) | 84.755 (n=12) | 89.464 (n=12) | 12 / 0 / 0 | 1.358x |
+| corpus_materialize | **132.595** | 138.328 | 201.916 (n=12) | 183.011 (n=12) | 154.988 (n=12) | 249.714 (n=12) | 172.687 (n=12) | 12 / 0 / 0 | 1.169x |
+| corpus_uci_sorted | **959.293** | 2330.181 | 1927.552 (n=12) | 2635.334 (n=12) | 1972.939 (n=12) | 2565.647 (n=12) | 1419.161 (n=12) | 12 / 0 / 0 | 1.479x |
+| count | **0.947** | 1.278 | 4.201 (n=36) | 1.720 (n=36) | 1.618 (n=36) | 2.264 (n=36) | 1.864 (n=36) | 36 / 0 / 0 | 1.551x |
+| fen_parse | **170.483** | 188.565 | 229.140 (n=36) | 241.760 (n=36) | 206.642 (n=36) | 285.301 (n=36) | 218.283 (n=36) | 36 / 0 / 0 | 1.177x |
+| fen_write_native_ep | **69.350** | 106.269 | 289.754 (n=36) | 661.759 (n=36) | 128.686 (n=36) | 2029.108 (n=36) | 156.224 (n=36) | 36 / 0 / 0 | 1.852x |
+| make_unmake_full | **14.846** | 22.873 | N/A | N/A | 18.712 (n=36) | N/A | N/A | 34 / 0 / 2 | 1.260x |
+| materialize | **2.242** | 2.607 | 4.813 (n=36) | 3.641 (n=36) | 3.425 (n=36) | 5.626 (n=36) | 3.898 (n=36) | 36 / 0 / 0 | 1.442x |
+| perft_bulk_d4 | **1.232** | 1.748 | 4.915 (n=36) | 2.043 (n=36) | 1.649 (n=36) | 2.810 (n=36) | 2.477 (n=36) | 32 / 0 / 4 | 1.330x |
+| perft_full_d3 | **9.011** | 22.979 | 14.707 (n=36) | 16.435 (n=36) | 14.508 (n=36) | 20.262 (n=36) | 18.383 (n=36) | 36 / 0 / 0 | 1.534x |
+| polyglot_key | **0.573** | 0.590 | 19.866 (n=12) | N/A | N/A | N/A | N/A | 12 / 0 / 0 | 34.646x |
+| polyglot_recompute | **12.963** | 19.214 | 19.783 (n=12) | N/A | N/A | N/A | N/A | 12 / 0 / 0 | 1.526x |
+| repetition_key | **0.983** | 1.326 | 20.266 (n=12) | N/A | N/A | N/A | N/A | 12 / 0 / 0 | 20.609x |
+| replay_checked_native | **22.863** | 37.617 | 49.614 (n=12) | 24.673 (n=12) | 187.237 (n=12) | 176.435 (n=12) | 212.560 (n=12) | 10 / 0 / 2 | 1.079x |
+| replay_trusted_native | 11.897 | 23.654 | **8.726 (n=12)** | 18.339 (n=12) | 19.539 (n=12) | 25.033 (n=12) | 25.945 (n=12) | 4 / 0 / 8 | 0.733x |
+| san_parse_all | **24.484** | 47.955 | 45.464 (n=36) | N/A | 106.628 (n=36) | N/A | N/A | 36 / 0 / 0 | 1.838x |
+| san_render_native | **16.227** | 33.814 | 169.586 (n=36) | N/A | 41.239 (n=36) | N/A | N/A | 36 / 0 / 0 | 2.541x |
+| snapshot | **1.297** | 2.162 | 2.232 (n=36) | 1.433 (n=36) | 4.010 (n=36) | 1.444 (n=36) | 1.414 (n=36) | 20 / 1 / 15 | 1.033x |
+| startpos | **1.621** | 205.553 | 1.990 (n=6) | 123.757 (n=6) | 227.826 (n=6) | 305.399 (n=6) | 235.868 (n=6) | 5 / 0 / 1 | 1.228x |
 
-| Axis | Position | GigaChess | Ultrachess (MIT) | Shakmaty 0.30 | Cozy-Chess 0.3 | Advantage |
-|---|---|---|---|---|---|---|
-| **Legal Movegen** | startpos (20) | **46.2 ns** | 93.0 ns | 63.9 ns | 174.0 ns | **1.38× vs Shakmaty, 2.01× vs Ultrachess, 3.76× vs Cozy** |
-| | Kiwipete (48) | **72.8 ns** | 154.0 ns | 162.6 ns | 271.0 ns | **2.11× vs Ultrachess, 2.23× vs Shakmaty** |
-| | Chess960 (20) | **62.7 ns** | N/A *(Standard only)* | 69.5 ns | 179.0 ns | **1.11× vs Shakmaty, 2.85× vs Cozy** |
-| **Perft d3 Bulk** | startpos | **39.6 µs (224M/s)** | 47.9 µs | 52.2 µs (170M/s) | 88.1 µs (101M/s) | **GigaChess leads all (1.32× vs Shakmaty)** |
-| | Kiwipete | **285 µs (342M/s)** | 310 µs | 468 µs (209M/s) | 652 µs (150M/s) | **1.64× vs Shakmaty, 2.29× vs Cozy** |
-| | Chess960 | **46.3 µs (193M/s)** | N/A | 54.0 µs (165M/s) | 91.6 µs (97M/s) | **1.16× vs Shakmaty** |
-| **Perft d2 Non-Bulk** | startpos | **6.88 µs** | 9.40 µs | 20.2 µs | 10.6 µs | **2.94× vs Shakmaty, 1.54× vs Cozy** |
-| | Kiwipete | **38.0 µs** | 49.0 µs | 99.0 µs | 51.0 µs | **2.60× vs Shakmaty, 1.34× vs Cozy** |
-| **Board Copy (144B)** | startpos | **198 ns** *(micro: 7 ns)* | 204 ns *(8 ns)* | 204 ns | 226 ns | **GigaChess is pure data `Copy` (144B layout)** |
-| **Make + Unmake** | startpos (20) | **242 ns** | 736 ns | 815 ns | 335 ns | **3.36× vs Shakmaty, 1.38× vs Cozy, 3.04× vs Ultrachess** |
-| **FEN Format / Write** | startpos | **141 ns** | 198 ns | 264 ns | N/A | **1.40× vs Ultrachess, 1.87× vs Shakmaty** |
-| **FEN Parse** | startpos | 363 ns | 452 ns | **188 ns** | 259 ns | 1.25× vs Ultrachess; Shakmaty parses sparse format |
-| **SAN Parse** | startpos (20) | **698 ns** | 6,687 ns | 710 ns | N/A | **GigaChess wins: 9.6× vs Ultrachess, 1.02× vs Shakmaty** |
-| | Chess960 (20) | **741 ns** | N/A | **710 ns** | N/A | Parity within 4% (down from 2,770 ns, 3.7× speedup) |
-| **SAN Render** | Chess960 (20) | **426 ns** | 3,548 ns | 1,753 ns | N/A | **GigaChess wins: 8.3× vs Ultrachess, 4.1× vs Shakmaty** |
-| **Incremental Zobrist** | Chess960 | **250 ns** | 310 ns | 1,308 ns | 301 ns | **5.23× vs Shakmaty, 1.24× vs Ultrachess, 1.20× vs Cozy** |
-| **Zobrist Scratch** | Chess960 | 16.2 ns | 16.5 ns | **16.0 ns** | N/A | Full bitboard table parity across engines |
+### Interpretation and limitations
 
-### High-Throughput Database Codecs (`benches/codec_bench`)
+Lower ns/unit is better; bold denotes the lowest aggregate latency among the eligible
+current libraries (not a claim of every individual case winning). The final column
+uses the fastest eligible peer separately for each case, not the minimum of
+aggregate columns. N/A indicates unsupported or unmeasured operations. Different
+coverage and native output contracts constrain cross-library comparisons.
 
-Benchmarked against real master game datasets (40 master games × ~100 plies = 3,988 plies total):
+- 468 decisive wins, 34 near-ties and 20 decisive losses with a multiplicative 3% band.
+- Shakmaty leads native trusted replay overall: it consumes enriched native moves
+  and does not maintain the same incremental position caches. GigaChess is 1.99×
+  faster than its own previous trusted replay. In matched-output lanes both
+  libraries produce per-ply Polyglot keys/checkers: GigaChess is 3.82× faster
+  (keys only) and 3.12× faster (keys and checkers), geometric means over 12
+  cases each. Native trusted input may be preprocessed; see the separate
+  [focused replay research](https://github.com/itshak/gigachess-rs/blob/main/docs/research/release-0.2.0-candidate.md).
+- Snapshot copying is competitive but not universally fastest; 15 losses and one
+  exact tie. See the complete report for all 33 strict losses and 10 >3% baseline
+  regressions. Generic portable promotion materialization is 0.831× vs v0.1.11
+  (still 1.072× vs the fastest peer); accepted as a localized trade-off, not hidden.
+- Cached key reads and recomputation are distinct operations. Native FEN output
+  and preprocessed replay input contracts are labeled separately.
+- Cold first use (fresh process, seven samples) is 5–15 microseconds across the
+  six runners; board footprint is 96 bytes. Neither is a hardware cache-miss metric.
+  Cold timing excludes process launch and includes the measured first-use operation.
+- Competitors: Shakmaty 0.30.0, Cozy-Chess 0.3.4, chess 3.2.0, Ultrachess
+  ddc2e95, Ferrum cd46b93. Exact revisions and methodology are in the harness.
+- Compiler: Rust 1.97.1 / LLVM 22.1.6, release LTO fat; generic x86 vs native
+  and BMI2 PEXT explicitly separated. Runners: Xeon 6975P-C (Linux x86),
+  Neoverse-N2 (Linux ARM), Apple M1 virtual (macOS), EPYC 7763 (Windows).
+  Corpus: fixed position cases, seeded games and 300 CC0 Lichess games.
+  Individual repeat spread and exact runner configuration are archived.
 
-| Operation | GigaChess | Shakmaty Baseline | Speedup | Architectural Advantage |
-|---|---|---|---|---|
-| **Import PGN (`movetext → moves2`)** | **1.31 ms (3.03M plies/s)** | 3.33 ms (1.19M plies/s) | **2.54× faster** | Byte-level zero-alloc lexer, direct 16-bit encoding |
-| **Export SAN (`moves2 → SAN`)** | **1.41 ms (2.82M plies/s)** | 1.81 ms (2.20M plies/s) | **1.27× faster** | O(1) word decode without full board movegen re-runs |
-| **Incremental Hash Replay** | **118 µs (33.6M plies/s)** | 1,260 µs (3.15M plies/s) | **10.68× faster** | Pure incremental XOR hashing vs full from-scratch recompute |
-
-### Perft Throughput vs Global Chess Engines
-
-| Engine | Language & License | Perft Throughput (startpos d5) | Key Architecture |
-|---|---|---|---|
-| **GigaChess** | **Rust (100% MIT)** | **540 Mnps (9.04 ms)** | Monomorphized `WHITE` bitboards, 144B `Copy` state, zero heap allocations |
-| **Ultrachess** | Rust (MIT) | ~400 Mnps (M1) / 836 Mnps (M4) | Specialized bulk movecounter, standard-chess only |
-| **Stockfish 16** | C++ (GPL-3) | ~25 Mnps d5 / 170 Mnps d6 | Evaluation & search-optimized NNUE engine; unoptimized perft traversal |
-| **Shakmaty** | Rust (GPL-3) | 170 Mnps | Versatile multi-variant engine with polymorphic allocations |
-| **Cozy-Chess** | Rust (Apache-2.0 / MIT) | 101 Mnps | Compact Board representation with iterative movegen |
-
-### Reproducing Benchmarks
-
-Run the built-in Criterion benchmark suites on your machine:
+### Reproducing benchmarks
 
 ```bash
-cargo bench --bench vs_libraries     # Head-to-head library comparison
-cargo bench --bench perft_bench      # Perft depth 1-5 throughput
-cargo bench --bench codec_bench      # PGN and binary moves2 batch codecs
-cargo bench --bench micro            # Micro-benchmarks across core operations
+cargo bench --locked --bench vs_libraries
+cargo bench --locked --bench perft_bench
+cargo bench --locked --bench codec_bench
+cargo run --release --locked --manifest-path benchmarks/competitive/Cargo.toml --features candidate-api
 ```
 
-Rayon is the batch-replay backend (non-optional): its work-stealing pool
-gains ~60% over static chunking on asymmetric CPUs and adds only ~133 KB to
-a linked binary ([ADR-002](openspec/adr/002-parallel-replay-with-rayon.md)).
+See [the competitive harness](https://github.com/itshak/gigachess-rs/tree/main/benchmarks/competitive) for paired
+baseline/candidate reproduction. The 93.5% claim applies only to
+this measured matrix, not every library, architecture or workload.
 
 ## Installation
 
@@ -146,14 +169,14 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-gigachess = "0.1"
+gigachess = "0.2"
 ```
 
 To enable hardware BMI2 PEXT acceleration on supported x86_64 CPUs:
 
 ```toml
 [dependencies]
-gigachess = { version = "0.1", features = ["pext"] }
+gigachess = { version = "0.2", features = ["pext"] }
 ```
 
 ## Usage

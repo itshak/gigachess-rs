@@ -1,4 +1,4 @@
-# Upgrading from 0.1.11 to 0.2.0 (release candidate)
+# Upgrading from 0.1.11 to 0.2.0
 
 The packed moves2 wire format and Polyglot/FIDE key algorithms remain unchanged.
 No re-encoding is required for valid 0.1.11 data. Checked playback now rejects
