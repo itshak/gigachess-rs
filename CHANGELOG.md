@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] - Unreleased
+
+### Added
+- Explicit validated little-endian Board96 v1 encoding, decoding and direct logical field import; shared byte-exact TypeScript fixtures.
+- Caller-owned 96-byte buffers and owned snapshots; stable 32-byte alignment and existing native move/replay APIs.
+
+### Changed
+- Saturating u16 clocks with exact undo at saturation.
+- Canonical absent castling rights and X-FEN rook selection/rendering.
+- CBVault and BlindBase candidate dependencies share this native Board.
+
+### Validation
+- Five-platform correctness and codec benchmark CI passed; see
+  [Board96 candidate report](docs/research/board96-initial-implementation.md).
+  Coordinated acceptance and performance exception review remain pending.
+
 ## [0.2.0] - 2026-11-29
 
 ### Changed
