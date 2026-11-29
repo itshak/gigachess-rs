@@ -14,6 +14,8 @@ ultra = { package = "ultrachess-core", git = "https://github.com/yahorbarkouski/
 ferrum = { package = "ferrum-movegen", git = "https://github.com/TheChii/ferrum-movegen", rev = "cd46b935e606ad559e88d89642db2d425d4a5872" }
 
 [features]
+exp-nearest-ray-checkers = ["gigachess/exp-nearest-ray-checkers"]
+exp-nearest-ray-simd = ["gigachess/exp-nearest-ray-simd","exp-nearest-ray-checkers"]
 exp-role-pair-decode = ["gigachess/exp-role-pair-decode"]
 exp-role-geometry = ["gigachess/exp-role-geometry"]
 exp-ep-key-mask = ["gigachess/exp-ep-key-mask"]

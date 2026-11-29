@@ -12,6 +12,8 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-nearest-ray-checkers = []
+exp-nearest-ray-simd = ["exp-nearest-ray-checkers"]
 exp-role-pair-decode = []
 exp-role-geometry = ["exp-known-role"]
 exp-ep-key-mask = []
