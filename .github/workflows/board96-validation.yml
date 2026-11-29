@@ -34,6 +34,13 @@ jobs:
           repository: itshak/gigachess-rs
           ref: e95637db2fa7981a3e094c806b36b954278705a1
           path: tmp/baseline
+          sparse-checkout: |
+            src
+            tests
+            examples
+            scripts
+            benches
+            assets
           persist-credentials: false
       - name: Native and codec measurements
         run: |
