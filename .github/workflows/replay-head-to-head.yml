@@ -49,7 +49,7 @@ jobs:
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
           export BENCH_FILTER=replay_checked_native,replay_trusted_native,replay_polyglot_each_ply,replay_polyglot_and_checkers_each_ply
-          export BENCH_LIB=giga,shakmaty
+          export BENCH_LIB=giga,shakmaty,giga_hashed,shakmaty_hash,giga_full,shakmaty_full
           for pair in champion:1 quiet:1 sparse:1 sparse:2 quiet:2 champion:2; do
             model=${pair%:*}
             rep=${pair#*:}
