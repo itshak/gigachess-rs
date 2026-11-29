@@ -1611,6 +1611,42 @@ impl Board {
         #[cfg(not(all(feature="exp-compact-board",not(feature="exp-kingless-board"),not(feature="exp-slider-planes"))))]
         {let _=own;self.attackers_to(king,us,occ)}
     }
+    // Exact post-move checkers from the pre-mutation role planes.
+    // A capture cannot remove an attacking piece of the moving color.
+    // Clear the source from that color and insert the destination only
+    // in the actual moving role. This lets the compiler overlap checker
+    // geometry with the independent hash, rights and role stores.
+    #[cfg(feature="exp-role-precheck")]
+    #[inline(always)]
+    fn ordinary_precheck<const R:usize>(&self,us:Color,role:usize,f:u64,t:u64)->u64{
+        let ui=us.index();let ti=ui^1;let k=self.king_index(ti);
+        let ki=k as usize;
+        let role=if R<6{R}else{role};
+        let own=self.occ[ui]&!f;
+        let occ=(self.occupied()&!f)|t;
+        let pawn=PAWN_ATT[ti][ki];let knight=KNIGHT_ATT[ki];let king=KING_ATT[ki];
+        let diag=crate::bitboard::EMPTY_BISHOP_RAYS[ki];
+        let ortho=crate::bitboard::EMPTY_ROOK_RAYS[ki];
+        let mut hits=(pawn&self.bb(ui,0)|knight&self.bb(ui,1)|king&self.bb(ui,5))&own;
+        let mut b=self.diagonal_sliders(ui)&diag&own;
+        let mut r=self.orthogonal_sliders(ui)&ortho&own;
+        match role{
+            0=>hits|=pawn&t,1=>hits|=knight&t,5=>hits|=king&t,
+            2=>b|=diag&t,3=>r|=ortho&t,_=>{b|=diag&t;r|=ortho&t;}
+        }
+        #[cfg(feature="exp-precheck-magic")]
+        {
+            if b!=0{hits|=attacks::bishop_attacks(k,occ)&b;}
+            if r!=0{hits|=attacks::rook_attacks(k,occ)&r;}
+        }
+        #[cfg(not(feature="exp-precheck-magic"))]
+        {
+            if b!=0{hits|=attacks::hq_bishop(k,occ)&b;}
+            if r!=0{hits|=attacks::hq_rook(k,occ)&r;}
+        }
+        hits
+    }
+
     // Compute the exact post-move attack mask from the old role planes.
     // Ordinary captures keep destination occupied, so only source
     // removal and destination insertion can change slider visibility.
@@ -3213,6 +3249,8 @@ impl Board {
         &mut self,from:u8,to:u8,f:u64,t:u64,enemy:u64,us:Color
     )->TransitionUndo{
         let ui=if SIDE<2{SIDE as usize}else{us.index()};let ti=ui^1;
+        #[cfg(feature="exp-role-precheck")]
+        let predicted=if CHECKERS{self.ordinary_precheck::<R>(us,R,f,t)}else{0};
         let mut hash=self.hash;
         #[cfg(feature="exp-role-kernel-ep-mask")]
         if HASH{hash^=self.ep_hash_masked(self.ep,us);}
@@ -3248,6 +3286,9 @@ impl Board {
         self.halfmove=if R==0||(!QUIET&&enemy!=0){0}else{self.halfmove+1};
         self.fullmove+=(us==Color::Black) as u16;
         self.hash=hash;self.set_turn(us.other());
+        #[cfg(feature="exp-role-precheck")]
+        if CHECKERS{self.checkers=predicted;}
+        #[cfg(not(feature="exp-role-precheck"))]
         if CHECKERS{self.checkers=self.attackers_to(self.king_index(ti),us,self.occupied());}
         TransitionUndo{captured,castled:false,#[cfg(feature="exp-undo-role")] moved:R as u8+us as u8*6}
     }
@@ -3402,6 +3443,8 @@ impl Board {
                 let next_own=self.occ[ui]^(f^t);
                 #[cfg(feature="exp-transition-known-occ")]
                 let next_occ=next_own|(self.occ[ti]^enemy);
+                #[cfg(feature="exp-transition-precheck")]
+                let prechecked=if CHECKERS{self.ordinary_precheck::<6>(us,role as usize,f,t)}else{0};
                 #[cfg(feature="exp-checker-predict")]
                 let predicted=if CHECKERS{self.ordinary_checkers_before(us,role,from,to)}else{0};
                 let mut hash=self.hash;
@@ -3574,7 +3617,9 @@ impl Board {
                     {self.checkers=self.refresh_color::<SIDE>(self.king_index(ti),us);}
                     #[cfg(all(feature="exp-checker-local-row",not(any(feature="exp-checker-color",feature="exp-checker-predict",feature="exp-transition-known-occ"))))]
                     {self.checkers=self.refresh_local_row(self.king_index(ti),us,self.occupied());}
-                    #[cfg(not(any(feature="exp-checker-color",feature="exp-checker-predict",feature="exp-transition-known-occ",feature="exp-checker-local-row")))]
+                    #[cfg(feature="exp-transition-precheck")]
+                    {self.checkers=prechecked;}
+                    #[cfg(not(any(feature="exp-transition-precheck",feature="exp-checker-color",feature="exp-checker-predict",feature="exp-transition-known-occ",feature="exp-checker-local-row")))]
                     {self.checkers=self.attackers_to(self.king_index(ti),us,self.occupied());}
                 }
                 return TransitionUndo{captured,castled:false,#[cfg(feature="exp-undo-role")] moved:role+us as u8*6};
@@ -5905,5 +5950,41 @@ mod kingless_near_fused_tests {
                 }
             }
         }
+    }
+}
+
+
+#[cfg(all(test,feature="exp-role-precheck"))]
+mod ordinary_precheck_tests{
+    use super::*;
+    #[test]
+    fn prediction_matches_actual_ordinary_moves(){
+        let mut seed=0x57d4e8f187a12c3du64;
+        let mut checked=0usize;
+        for _ in 0..32{
+            let mut b=Board::startpos();
+            for _ in 0..120{
+                let moves=b.legal_moves();
+                if moves.is_empty(){break;}
+                let us=b.turn();
+                for &m in &moves{
+                    let from=m.from().0;let to=m.to().0;
+                    let f=bit(from);let t=bit(to);
+                    let role=b.role_at_occupied(from,us) as usize;
+                    if m.promotion().is_some()||b.occ[us.index()]&t!=0||
+                        (role==0&&from&7!=to&7&&b.occupied()&t==0){continue;}
+                    let predicted=b.ordinary_precheck::<6>(us,role,f,t);
+                    let mut after=b;
+                    after.make_move_unchecked(m);
+                    let expected=after.attackers_to(after.king_index(after.turn().index()),us,after.occupied());
+                    assert_eq!(predicted,expected);
+                    assert_eq!(after.checkers_bb(),expected);
+                    checked+=1;
+                }
+                seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
+                b.make_move_unchecked(moves[(seed as usize)%moves.len()]);
+            }
+        }
+        assert!(checked>50000,"only {checked} moves");
     }
 }
