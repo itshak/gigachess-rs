@@ -1,3 +1,9 @@
+# GigaChess benchmark evidence
+
+Current release: [v0.2.0 full benchmark report](benchmarks/competitive/results/release-0.2.0/REPORT.md).
+The following historical measurements are retained for research provenance only;
+they are not current claims, and projected numbers are not measured release results.
+
 # BENCH — GigaChess (Rust) vs ultrachess / shakmaty / cozy-chess / Stockfish
 
 _Generated: 2026-09-03T23:00:00Z — Xeon E5-1620 v2 (x86 LTO=fat) + M1 Max (criterion sample 10, 1s, LTO=fat codegen-units=1) — `cargo bench --bench micro -- --sample-size 10` + `cargo bench --bench perft_bench` + `cargo bench --bench vs_libraries` + `compare` harness vs `vendor/ultrachess-core` 0.1.0 MIT + `just bench-stockfish` real Stockfish._

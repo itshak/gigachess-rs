@@ -32,8 +32,140 @@ const TURN_KEY: usize = 780;
 /// Zobrist key for a piece of `color`/`role` standing on `sq`.
 #[inline(always)]
 pub fn piece_key(color: Color, role: Role, sq: Square) -> u64 {
+    #[allow(unreachable_code)]
     unsafe {
-        *POLYGLOT_RANDOM_ARRAY.get_unchecked(PIECE_BASE + 64 * (2 * role.index() + color.index()) + sq.index())
+        *POLYGLOT_RANDOM_ARRAY
+            .get_unchecked(PIECE_BASE + 64 * (2 * role.index() + color.index()) + sq.index())
+    }
+}
+
+/// Direct equivalent of piece_key for validated internal color/role indices.
+#[inline(always)]
+pub(crate) fn piece_key_indices(color: usize, role: usize, sq: u8) -> u64 {
+    POLYGLOT_RANDOM_ARRAY[64 * (2 * role + color) + sq as usize]
+}
+
+#[inline(always)]
+pub(crate) fn piece_key_optional(color: usize, role: usize, sq: usize) -> u64 {
+    static ROWS: [[u64; 65]; 12] = {
+        let mut t = [[0; 65]; 12];
+        let mut i = 0;
+        while i < 768 {
+            t[i >> 6][i & 63] = POLYGLOT_RANDOM_ARRAY[i];
+            i += 1;
+        }
+        t
+    };
+    ROWS[2 * role + color][sq]
+}
+
+/// Ordinary move hash delta. The optional table trades two random keys
+/// for one larger lookup, keeping the exact Polyglot contract.
+#[inline(always)]
+pub(crate) fn piece_move_delta<const TURN: bool>(
+    color: usize,
+    role: usize,
+    from: u8,
+    to: u8,
+) -> u64 {
+    {
+        let value = piece_key_indices(color, role, from) ^ piece_key_indices(color, role, to);
+        if TURN {
+            value ^ turn_key()
+        } else {
+            value
+        }
+    }
+}
+
+// Piece-key XOR is symmetric in endpoints. The smaller square and
+// unsigned displacement identify a pair regardless of move direction.
+// Sparse pawn/knight displacements map to distinct 3-bit slots, keeping
+// the two color tables at 8 KiB per role, not a dense 64x64 per role.
+// Unusual displacements fall through to the original exact lookup.
+
+// The destination has two simultaneous key changes on a capture.
+// Precombine them and fold the turn key into the source lookup.
+// The padded eighth capture slot is quiet; all 64 squares and both
+// colors/roles, including unusual permissive positions, remain exact.
+
+// Per-rank pawn hash contributions, including zero and permissive
+// edge-rank pawns. Fixed shifts let the compiler schedule independent
+// loads instead of repeatedly finding and clearing the next pawn.
+
+#[inline(always)]
+pub(crate) fn pawn_fixed_hash<const C: usize>(p: u64) -> u64 {
+    static KEYS: [[[u64; 256]; 8]; 2] = {
+        let mut a = [[[0; 256]; 8]; 2];
+        let mut c = 0;
+        while c < 2 {
+            let mut r = 0;
+            while r < 8 {
+                let mut v = 1usize;
+                while v < 256 {
+                    let f = v.trailing_zeros() as usize;
+                    a[c][r][v] = a[c][r][v & (v - 1)] ^ POLYGLOT_RANDOM_ARRAY[c * 64 + r * 8 + f];
+                    v += 1;
+                }
+                r += 1;
+            }
+            c += 1;
+        }
+        a
+    };
+    let t = &KEYS[C];
+    let bytes = p.to_le_bytes();
+
+    {
+        // Most ordinary middlegames retain pawns on their three home
+        // ranks. A single gate skips the other rank loads; all other
+        // bit patterns fall through to the full exact rank formula.
+        if C == 1 && p & !0x00000000ffffff00 == 0 {
+            return t[1][bytes[1] as usize] ^ t[2][bytes[2] as usize] ^ t[3][bytes[3] as usize];
+        }
+        if C == 0 && p & !0x00ffffff00000000 == 0 {
+            return t[4][bytes[4] as usize] ^ t[5][bytes[5] as usize] ^ t[6][bytes[6] as usize];
+        }
+    }
+    let mut h = t[1][bytes[1] as usize]
+        ^ t[2][bytes[2] as usize]
+        ^ t[3][bytes[3] as usize]
+        ^ t[4][bytes[4] as usize]
+        ^ t[5][bytes[5] as usize]
+        ^ t[6][bytes[6] as usize];
+    if p & 0xff000000000000ff != 0 {
+        h ^= t[0][bytes[0] as usize] ^ t[7][bytes[7] as usize];
+    }
+    h
+}
+
+#[cfg(test)]
+#[test]
+fn fixed_pawn_hash_matches_reference() {
+    fn check<const C: usize>(mut p: u64) {
+        let actual = pawn_fixed_hash::<C>(p);
+        let mut expected = 0;
+        while p != 0 {
+            let s = p.trailing_zeros() as u8;
+            p &= p - 1;
+            expected ^= piece_key_indices(C, 0, s);
+        }
+        assert_eq!(actual, expected);
+    }
+    for rank in 0..8 {
+        for byte in 0..256u64 {
+            let p = byte << (rank * 8);
+            check::<0>(p);
+            check::<1>(p);
+        }
+    }
+    let mut rng = 0x123456789abcdefu64;
+    for _ in 0..20000 {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        check::<0>(rng);
+        check::<1>(rng);
     }
 }
 
@@ -228,15 +360,23 @@ mod tests {
     #[test]
     fn ep_contribution_rules() {
         let e3: u8 = 20; // en-passant target after e2e4
-        // White to move: white pawns that attack e3 stand on d2/f2 (squares 11, 13).
+                         // White to move: white pawns that attack e3 stand on d2/f2 (squares 11, 13).
         let white_pawns = (1u64 << 11) | (1u64 << 13);
         assert_ne!(
-            ep_contribution(e3, white_pawns, crate::bitboard::PAWN_ATT[Color::Black as usize][e3 as usize]),
+            ep_contribution(
+                e3,
+                white_pawns,
+                crate::bitboard::PAWN_ATT[Color::Black as usize][e3 as usize]
+            ),
             0
         );
         // No adjacent white pawn -> no contribution.
         assert_eq!(
-            ep_contribution(e3, 1u64 << 8, crate::bitboard::PAWN_ATT[Color::Black as usize][e3 as usize]),
+            ep_contribution(
+                e3,
+                1u64 << 8,
+                crate::bitboard::PAWN_ATT[Color::Black as usize][e3 as usize]
+            ),
             0
         );
         let _ = Piece::new(Color::White, Role::Pawn);

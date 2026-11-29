@@ -1,3 +1,44 @@
+# Releasing GigaChess 0.2.0 and subsequent Rust versions
+
+The public crate is `gigachess` on crates.io. The tag-triggered
+GitHub Release workflow publishes only after its own tests and dry-run.
+The current 0.2.0 gate is the consolidated OpenSpec change
+`finalize-rust-v0.2.0`.
+
+## Release checklist
+
+1. Verify the production candidate with the six-platform paired
+   `release-candidate-validation.yml` workflow. The baseline is immutable
+   tag v0.1.11, not the historical experiment defaults.
+2. Recover the raw repeated samples and environment metadata; validate
+   all 522 strict cases, and separately report cold, snapshots,
+   allocation and equivalent-output replay lanes. Audit the README
+   comparisons and actual repository About description against this data.
+3. Validate public contracts and downstream consumers, run OpenSpec
+   strict validation, complete the checklist, sync specs and archive.
+4. Confirm all supported feature CI checks and packaging
+   (`cargo publish --dry-run --locked`) passed; the root manifest and
+   both lockfiles match the next minor version.
+5. With explicit maintainer authorization, merge to main. Verify
+   `git ls-remote --tags origin refs/tags/v0.2.0` is empty and the
+   version is not already listed on crates.io. Never rewrite an existing
+   tag or immutable package version.
+6. Tag validated main, not a CI-skipping parent commit:
+
+   ```sh
+   git fetch origin main --tags
+   git checkout main
+   git pull --ff-only origin main
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+7. Verify the Release workflow, GitHub Release and published crates.io
+   version. The repository's Actions secret CARGO_REGISTRY_TOKEN must be
+   available; never print or commit it.
+
+## Historical release procedure
+
 # Releasing GigaChess-RS
 
 The crate is published on [crates.io](https://crates.io/crates/gigachess) by

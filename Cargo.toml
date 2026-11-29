@@ -1,15 +1,17 @@
 [package]
 name = "gigachess"
-version = "0.1.11"
+version = "0.2.0"
 edition = "2021"
 authors = ["GigaChess Contributors"]
 license = "MIT"
-description = "High-performance MIT Rust chess move generator: Chess960, PEXT/magic bitboards, Polyglot hashes, and 16-bit packed game replay."
+description = "Benchmark-leading MIT Rust chess library: Chess960, PEXT/magic bitboards, Polyglot hashes and compact 16-bit replay."
 repository = "https://github.com/itshak/gigachess-rs"
 homepage = "https://github.com/itshak/gigachess-rs"
 keywords = ["chess", "movegen", "bitboard", "pext", "zobrist"]
 categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
+# Publish code and tests, including the small CC0 regression corpus, not the historical CI archive.
+include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs", "/examples/*.rs", "/scripts/own_magics.rs", "/build.rs", "/README.md", "/CHANGELOG.md", "/MIGRATION.md", "/LICENSE", "/assets/logo.png", "/Cargo.toml", "/Cargo.lock"]
 
 [features]
 default = ["std"]

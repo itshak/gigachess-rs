@@ -48,12 +48,11 @@ fn is_result_token(tok: &[u8]) -> bool {
 /// line comments `;`, NAGs `$n`, nested variations `(...)` and result tokens
 /// are skipped; every remaining SAN token is resolved against the current
 /// position. Invalid SAN is an error.
-pub fn parse_movetext_to_moves2(
-    start_fen: &str,
-    movetext: &str,
-) -> Result<Vec<u8>, CodecError> {
-    let mut board = crate::fen::parse_fen(start_fen)
-        .map_err(|e| CodecError { ply: 0, token: format!("bad start FEN: {}", e) })?;
+pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u8>, CodecError> {
+    let mut board = crate::fen::parse_fen(start_fen).map_err(|e| CodecError {
+        ply: 0,
+        token: format!("bad start FEN: {}", e),
+    })?;
     let mut out = Vec::with_capacity(movetext.len());
     let b = movetext.as_bytes();
     let mut i = 0usize;
@@ -140,7 +139,10 @@ pub fn parse_movetext_to_moves2(
                     token: san_str.to_string(),
                 })?;
                 out.extend_from_slice(&mv.word().to_le_bytes());
-                board.play(mv).map_err(|_| CodecError { ply, token: String::new() })?;
+                board.play(mv).map_err(|_| CodecError {
+                    ply,
+                    token: String::new(),
+                })?;
                 ply += 1;
             }
         }
@@ -158,8 +160,10 @@ pub fn moves2_to_san_movetext(
     moves2: &[u8],
     result: &str,
 ) -> Result<String, CodecError> {
-    let mut board = crate::fen::parse_fen(start_fen)
-        .map_err(|e| CodecError { ply: 0, token: format!("bad start FEN: {}", e) })?;
+    let mut board = crate::fen::parse_fen(start_fen).map_err(|e| CodecError {
+        ply: 0,
+        token: format!("bad start FEN: {}", e),
+    })?;
     let mut out = String::with_capacity(moves2.len() * 3 + 8);
     for (i, pair) in moves2.chunks_exact(2).enumerate() {
         let word = u16::from_le_bytes([pair[0], pair[1]]);
@@ -177,7 +181,10 @@ pub fn moves2_to_san_movetext(
         }
         out.push_str(rendered.as_str());
         out.push(' ');
-        board.play(mv).map_err(|_| CodecError { ply: i, token: String::new() })?;
+        board.play(mv).map_err(|_| CodecError {
+            ply: i,
+            token: String::new(),
+        })?;
     }
     if out.ends_with(' ') {
         out.pop();
@@ -196,18 +203,18 @@ pub fn moves2_to_san_movetext(
 /// (ply = number of moves played). Hashes are the incrementally-maintained
 /// Polyglot values (O(1) per ply, Pseudo en-passant condition) — never
 /// recomputed. Returns the ply of the first illegal move on error.
-pub fn replay_moves2_hashes(
-    start_fen: &str,
-    words: &[u16],
-) -> Result<Vec<(u64, u32)>, CodecError> {
-    let mut board = crate::fen::parse_fen(start_fen)
-        .map_err(|e| CodecError { ply: 0, token: format!("bad start FEN: {}", e) })?;
+pub fn replay_moves2_hashes(start_fen: &str, words: &[u16]) -> Result<Vec<(u64, u32)>, CodecError> {
+    let mut board = crate::fen::parse_fen(start_fen).map_err(|e| CodecError {
+        ply: 0,
+        token: format!("bad start FEN: {}", e),
+    })?;
     let mut out = Vec::with_capacity(words.len() + 1);
     out.push((board.zobrist(), 0));
     for (ply, &word) in words.iter().enumerate() {
-        board
-            .play(Move::from_word(word))
-            .map_err(|_| CodecError { ply, token: String::new() })?;
+        board.play(Move::from_word(word)).map_err(|_| CodecError {
+            ply,
+            token: String::new(),
+        })?;
         out.push((board.zobrist(), (ply + 1) as u32));
     }
     Ok(out)
@@ -261,22 +268,25 @@ pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveSta
     games
         .par_iter()
         .enumerate()
-        .fold(HashMap::new, |mut local: HashMap<u64, MoveStats>, (gi, game)| {
-            let gi = gi as u32;
-            if let Ok(mut board) = crate::fen::parse_fen(start_fen) {
-                local.entry(board.zobrist()).or_default().record(gi, 0);
-                for (ply, &word) in game.iter().enumerate() {
-                    if board.play(Move::from_word(word)).is_err() {
-                        break;
+        .fold(
+            HashMap::new,
+            |mut local: HashMap<u64, MoveStats>, (gi, game)| {
+                let gi = gi as u32;
+                if let Ok(mut board) = crate::fen::parse_fen(start_fen) {
+                    local.entry(board.zobrist()).or_default().record(gi, 0);
+                    for (ply, &word) in game.iter().enumerate() {
+                        if board.play(Move::from_word(word)).is_err() {
+                            break;
+                        }
+                        local
+                            .entry(board.zobrist())
+                            .or_default()
+                            .record(gi, (ply + 1) as u32);
                     }
-                    local
-                        .entry(board.zobrist())
-                        .or_default()
-                        .record(gi, (ply + 1) as u32);
                 }
-            }
-            local
-        })
+                local
+            },
+        )
         .reduce(HashMap::new, |mut a, b| {
             for (h, stats) in b {
                 let entry = a.entry(h).or_default();
@@ -373,12 +383,7 @@ mod tests {
 
     #[test]
     fn hash_replay_rejects_illegal_moves() {
-        let words = [Move::new(
-            crate::types::Square(0),
-            crate::types::Square(0),
-            None,
-        )
-        .word()];
+        let words = [Move::new(crate::types::Square(0), crate::types::Square(0), None).word()];
         assert!(replay_moves2_hashes(&start_fen(), &words).is_err());
     }
 
@@ -415,7 +420,9 @@ mod tests {
             seq.entry(board.zobrist()).or_default().record(gi as u32, 0);
             for (ply, &w) in game.iter().enumerate() {
                 board.play(Move::from_word(w)).unwrap();
-                seq.entry(board.zobrist()).or_default().record(gi as u32, (ply + 1) as u32);
+                seq.entry(board.zobrist())
+                    .or_default()
+                    .record(gi as u32, (ply + 1) as u32);
             }
         }
         assert_eq!(par, seq);

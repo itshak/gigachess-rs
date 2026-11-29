@@ -47,7 +47,7 @@ cargo test --features pext         # test with hardware PEXT enabled
 ## Shared GigaChess JS / Rust Contract (MANDATORY)
 
 Before changing FEN parsing, Chess960, castling, hashes, repetition, packed
-moves2, null moves, or SAN: read `openspec/changes/dual-engine-hardening-20261123/`
+moves2, null moves, or SAN: read `openspec/changes/finalize-rust-v0.2.0/`
 including the common `specs/mirrored-core-contract/spec.md`; its identical
 counterpart is in `itshak/gigachess` JS. Test golden fixtures in both repos:
 

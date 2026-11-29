@@ -1,0 +1,1 @@
+All six round28 CI runs succeeded. Artifact download failed with HTTP 401 and unauthenticated rate limit. gh auth status confirms invalid token. Preserve run IDs and do not claim strict scores until complete artifacts are recovered. SSH push remains authenticated.

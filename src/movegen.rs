@@ -31,6 +31,44 @@ pub trait MoveSink {
     fn push_pawn_promotions_offset(&mut self, targets: u64, offset: i8);
     /// Push a single fully-formed move (king, castling, en-passant, pinned pawn).
     fn push_one(&mut self, mv: Move);
+    /// Four masks produced by ordinary pawn generation: single and double
+    /// push targets are disjoint and empty; capture targets are occupied.
+    /// The two capture masks may overlap and count separately.
+
+    #[inline(always)]
+    fn push_pawn_batch(
+        &mut self,
+        single: u64,
+        double: u64,
+        left: u64,
+        right: u64,
+        promo: u64,
+        step: i8,
+        left_off: i8,
+        right_off: i8,
+    ) {
+        let normal = single & !promo;
+        let promoted = single & promo;
+        if normal != 0 {
+            self.push_pawn_targets_offset(normal, step);
+        }
+        if promoted != 0 {
+            self.push_pawn_promotions_offset(promoted, step);
+        }
+        if double != 0 {
+            self.push_pawn_targets_offset(double, step * 2);
+        }
+        for (targets, offset) in [(left, left_off), (right, right_off)] {
+            let normal = targets & !promo;
+            let promoted = targets & promo;
+            if normal != 0 {
+                self.push_pawn_targets_offset(normal, offset);
+            }
+            if promoted != 0 {
+                self.push_pawn_promotions_offset(promoted, offset);
+            }
+        }
+    }
 }
 
 /// Stack buffer for materialised movegen: `MaybeUninit<Move,256>` avoids the
@@ -136,9 +174,56 @@ impl MoveSink for MoveList {
     }
 }
 
+// Two moves per loop iteration; a single length publication and capacity
+// check per target bitboard. The typed pair copy avoids assumptions about
+// Move layout, alignment or native byte order.
+
+#[inline(always)]
+fn emit_pairs<F: Fn(u8) -> Move>(
+    out: &mut arrayvec::ArrayVec<Move, MAX_MOVES>,
+    mut targets: u64,
+    encode: F,
+) {
+    let len = out.len();
+    let count = targets.count_ones() as usize;
+    assert!(count <= MAX_MOVES - len);
+    let mut pos = len;
+    let dst = out.as_mut_ptr();
+    while targets != 0 {
+        let first = pop_lsb(&mut targets);
+        if targets == 0 {
+            // SAFETY: capacity checked for every set bit, including the tail.
+            unsafe {
+                dst.add(pos).write(encode(first));
+            }
+            pos += 1;
+            break;
+        }
+        let second = pop_lsb(&mut targets);
+        let pair = [encode(first), encode(second)];
+        // SAFETY: exactly two available slots, typed initialized source,
+        // disjoint local pair and ArrayVec storage.
+        unsafe {
+            core::ptr::copy_nonoverlapping(pair.as_ptr(), dst.add(pos), 2);
+        }
+        pos += 2;
+    }
+    debug_assert_eq!(pos, len + count);
+    // SAFETY: all newly published entries initialized in ascending order.
+    unsafe {
+        out.set_len(pos);
+    }
+}
+
 impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
     #[inline(always)]
     fn push_targets(&mut self, from: u8, mut targets: u64) {
+        {
+            emit_pairs(self, targets, |to| Move(from as u16 | ((to as u16) << 6)));
+            return;
+        }
+
+        #[allow(unreachable_code)]
         let from_bits = from as u16;
         while targets != 0 {
             let to = pop_lsb(&mut targets);
@@ -148,6 +233,14 @@ impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
 
     #[inline(always)]
     fn push_pawn_targets_offset(&mut self, mut targets: u64, offset: i8) {
+        {
+            emit_pairs(self, targets, |to| {
+                Move(((to as i16 - offset as i16) as u16) | ((to as u16) << 6))
+            });
+            return;
+        }
+
+        #[allow(unreachable_code)]
         let off = offset as i16;
         while targets != 0 {
             let to = pop_lsb(&mut targets);
@@ -158,6 +251,7 @@ impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
 
     #[inline(always)]
     fn push_pawn_promotions_offset(&mut self, mut targets: u64, offset: i8) {
+        #[allow(unreachable_code)]
         let off = offset as i16;
         while targets != 0 {
             let to = pop_lsb(&mut targets);
@@ -191,6 +285,33 @@ impl MoveCounter {
 }
 
 impl MoveSink for MoveCounter {
+    #[inline(always)]
+    fn push_pawn_batch(
+        &mut self,
+        single: u64,
+        double: u64,
+        left: u64,
+        right: u64,
+        promo: u64,
+        _step: i8,
+        _left_off: i8,
+        _right_off: i8,
+    ) {
+        {
+            debug_assert_eq!(single & double, 0);
+            debug_assert_eq!((single | double) & (left | right), 0);
+            let targets = single | double | left;
+            self.count += popcount(targets) + popcount(right);
+            let p = targets & promo;
+            let q = right & promo;
+
+            if p | q == 0 {
+                return;
+            }
+            self.count += 3 * (popcount(p) + popcount(q));
+        }
+    }
+
     #[inline]
     fn push_targets(&mut self, _from: u8, targets: u64) {
         self.count += popcount(targets);
@@ -403,9 +524,10 @@ pub fn compute_pinned_split(
     own_occ: u64,
     their_occ: u64,
 ) -> (u64, u64) {
-    use crate::bitboard::BETWEEN;
     use crate::attacks;
+    use crate::bitboard::BETWEEN;
 
+    #[allow(unreachable_code)]
     let mut pinned_diag = 0u64;
     let mut pinned_hv = 0u64;
 
@@ -468,5 +590,100 @@ mod tests {
         let (hv, diag) = compute_pinned_split(ksq, occ, their_bq, their_rq, own, their_occ);
         assert_eq!(hv, 0);
         assert_eq!(diag, 0);
+    }
+}
+
+/// Independently implemented empty-ray scan: a slider checks with zero
+/// intervening blockers, and pins with exactly one intervening own piece.
+
+#[inline(always)]
+pub(crate) fn geometry(ksq: u8, occ: u64, bq: u64, rq: u64, own: u64) -> (u64, u64, u64) {
+    #[allow(unreachable_code)]
+    let mut check = 0;
+    let mut hv = 0;
+    let mut diag = 0;
+    let mut a = crate::bitboard::EMPTY_BISHOP_RAYS[ksq as usize] & bq;
+    while a != 0 {
+        let sniper = pop_lsb(&mut a);
+        let between = crate::bitboard::between_for_geometry(ksq as usize, sniper as usize) & occ;
+        if between == 0 {
+            check |= bit(sniper);
+        } else if between & own != 0 && between & (between - 1) == 0 {
+            diag |= between;
+        }
+    }
+    let mut a = crate::bitboard::EMPTY_ROOK_RAYS[ksq as usize] & rq;
+    while a != 0 {
+        let sniper = pop_lsb(&mut a);
+        let between = crate::bitboard::between_for_geometry(ksq as usize, sniper as usize) & occ;
+        if between == 0 {
+            check |= bit(sniper);
+        } else if between & own != 0 && between & (between - 1) == 0 {
+            hv |= between;
+        }
+    }
+    (check, hv, diag)
+}
+
+#[cfg(test)]
+mod pair_store_tests {
+    use super::*;
+    #[test]
+    fn pair_emission_preserves_order_and_existing_prefix() {
+        let mut seed = 0xafd524d183b34217u64;
+        for n in 0..8192 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            let targets = match n % 5 {
+                0 => 0,
+                1 => 1u64 << (n % 64),
+                2 => u64::MAX,
+                _ => seed,
+            };
+            let from = (n % 64) as u8;
+            let mut expected = MoveList::new();
+            let mut actual = arrayvec::ArrayVec::<Move, MAX_MOVES>::new();
+            for _ in 0..n % 7 {
+                expected.push_one(Move::NULL);
+                actual.push_one(Move::NULL);
+            }
+            expected.push_targets(from, targets);
+            actual.push_targets(from, targets);
+            assert_eq!(actual.as_slice(), expected.as_slice());
+            for offset in [-16i8, -9, -8, -7, 7, 8, 9, 16] {
+                let valid = if offset < 0 {
+                    targets >> (offset.unsigned_abs())
+                } else {
+                    targets << (offset as u32)
+                };
+                let mut e = MoveList::new();
+                let mut a = arrayvec::ArrayVec::<Move, MAX_MOVES>::new();
+                e.push_pawn_targets_offset(valid, offset);
+                a.push_pawn_targets_offset(valid, offset);
+                assert_eq!(a.as_slice(), e.as_slice());
+            }
+        }
+    }
+    #[test]
+    fn pair_emission_exact_capacity() {
+        let mut out = arrayvec::ArrayVec::<Move, MAX_MOVES>::new();
+        for _ in 0..MAX_MOVES - 64 {
+            out.push(Move::NULL);
+        }
+        out.push_targets(7, u64::MAX);
+        assert_eq!(out.len(), MAX_MOVES);
+        for (i, m) in out[MAX_MOVES - 64..].iter().enumerate() {
+            assert_eq!(*m, Move(7 | ((i as u16) << 6)));
+        }
+    }
+    #[test]
+    #[should_panic]
+    fn pair_emission_over_capacity_rejected() {
+        let mut out = arrayvec::ArrayVec::<Move, MAX_MOVES>::new();
+        for _ in 0..MAX_MOVES - 1 {
+            out.push(Move::NULL);
+        }
+        out.push_targets(7, 3);
     }
 }

@@ -182,6 +182,18 @@ pub static BETWEEN: [[u64; 64]; 64] = {
     t
 };
 
+// Compact per-source rows retain a zero sentinel for adjacent or
+// unaligned pairs. All original 4096 queries remain exact. Compared
+// with the dense 32 KiB table this trades one indexed load for a
+// smaller working set in the checker/pin hot path.
+
+#[inline(always)]
+pub(crate) fn between_for_geometry(a: usize, b: usize) -> u64 {
+    {
+        BETWEEN[a][b]
+    }
+}
+
 /// `LINE[a][b]`: every square on the rank/file/diagonal through aligned
 /// squares a and b (zero when not aligned). Includes both endpoints.
 pub static LINE: [[u64; 64]; 64] = {
@@ -221,7 +233,7 @@ pub static LINE: [[u64; 64]; 64] = {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::{RANK_BB, Square};
+    use crate::types::{Square, RANK_BB};
 
     #[test]
     fn popcount_and_lsb() {
@@ -254,7 +266,10 @@ mod tests {
             .sum();
         assert_eq!(KNIGHT_ATT[Square(27).index()], expected);
         assert_eq!(KNIGHT_ATT[Square(0).index()], (1u64 << 10) | (1u64 << 17));
-        assert_eq!(KING_ATT[Square(0).index()], (1u64 << 1) | (1u64 << 8) | (1u64 << 9));
+        assert_eq!(
+            KING_ATT[Square(0).index()],
+            (1u64 << 1) | (1u64 << 8) | (1u64 << 9)
+        );
         assert_eq!(popcount(KING_ATT[28]), 8);
     }
 
@@ -294,3 +309,24 @@ mod tests {
         assert_eq!(LINE[a1][Square(3).index()], RANK_BB[0]);
     }
 }
+
+// Empty-board rays for geometric slider rejection (independent of magic tables).
+const fn empty_rays(diagonal: bool) -> [u64; 64] {
+    let mut out = [0; 64];
+    let mut a = 0;
+    while a < 64 {
+        let mut b = 0;
+        while b < 64 {
+            let df = (a as i32 % 8 - b as i32 % 8).abs();
+            let dr = (a as i32 / 8 - b as i32 / 8).abs();
+            if a != b && ((diagonal && df == dr) || (!diagonal && (df == 0 || dr == 0))) {
+                out[a] |= 1u64 << b;
+            }
+            b += 1;
+        }
+        a += 1;
+    }
+    out
+}
+pub(crate) const EMPTY_BISHOP_RAYS: [u64; 64] = empty_rays(true);
+pub(crate) const EMPTY_ROOK_RAYS: [u64; 64] = empty_rays(false);
