@@ -2,7 +2,6 @@ name: Rust round 34 specialized replay and snapshot diagnostics
 on:
   push:
     branches: [perf/rust-round34-20261129]
-    paths: ['.github/workflows/round34-bakeoff.yml', 'src/**', 'Cargo.toml', 'benchmarks/competitive/src/**', 'benchmarks/competitive/Cargo.toml']
   workflow_dispatch:
 permissions:
   contents: read
