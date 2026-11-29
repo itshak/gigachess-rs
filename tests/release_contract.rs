@@ -75,3 +75,29 @@ fn trusted_replay_full_state_matches_checked_at_every_ply() {
     assert_eq!(result, checked);
     assert_eq!(start, Board::startpos());
 }
+
+#[test]
+fn js_v060_shared_replay_state_vectors() {
+    for row in include_str!("data/replay-state-v1.tsv").lines() {
+        if row.starts_with('#') || row.is_empty() {
+            continue;
+        }
+        let c: Vec<_> = row.split('\t').collect();
+        let mut b = parse_fen(c[1]).unwrap();
+        let m = Move::from_word(u16::from_str_radix(c[3], 16).unwrap());
+        assert_eq!(gigachess::san::san_to_move(&b, c[2]), Some(m), "{row}");
+        assert_eq!(
+            gigachess::san::move_to_san(&b, m).unwrap().as_str(),
+            c[2],
+            "{row}"
+        );
+        let start = b;
+        let u = b.play(m).unwrap();
+        assert_eq!(b.to_fen(), c[4], "{row}");
+        assert_eq!(b.zobrist(), u64::from_str_radix(c[5], 16).unwrap(), "{row}");
+        let trusted = replay_moves2_trusted(&start, &[m.word()], |_, _| Flow::Continue);
+        assert_eq!(trusted, b);
+        b.unmake_move(m, u);
+        assert_eq!(b, start);
+    }
+}
