@@ -63,16 +63,16 @@ still loses to Shakmaty on eight cases (different native input and cache
 contracts); matched per-ply keys/checkers are 3.12x faster in the measured
 12-case lane, and native trusted replay is 1.99x faster than v0.1.11.
 
-## Outstanding administrative item
+## Repository metadata — verified
 
-The GitHub About description could not be edited: the installed GitHub
-connector has no repository metadata mutation and the server's GitHub CLI
-authentication returns 401. Current About still says "The fastest chess engine
-and move generator in Rust"; replacement recommended:
+The GitHub About description was updated using authenticated GitHub CLI
+access on aiserver and verified through the GitHub repository API:
+
 "Benchmark-leading MIT Rust chess library — 93.5% wins across 522 tested
 scenarios, Chess960, PEXT/magic bitboards, Polyglot and compact 16-bit replay."
-README and crate description are updated. This is a documented administrative
-exception, not a completed OpenSpec requirement or a correctness blocker.
+
+README and crate metadata already reflect the release benchmark evidence.
+The outstanding administrative exception is resolved.
 
 ## Published release
 
