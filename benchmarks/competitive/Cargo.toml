@@ -14,6 +14,9 @@ ultra = { package = "ultrachess-core", git = "https://github.com/yahorbarkouski/
 ferrum = { package = "ferrum-movegen", git = "https://github.com/TheChii/ferrum-movegen", rev = "cd46b935e606ad559e88d89642db2d425d4a5872" }
 
 [features]
+exp-role-kernel-quiet = ["gigachess/exp-role-kernel-quiet","exp-role-kernel"]
+exp-role-kernel-castle-gate = ["gigachess/exp-role-kernel-castle-gate","exp-role-kernel"]
+exp-role-kernel-ep-mask = ["gigachess/exp-role-kernel-ep-mask","exp-role-kernel"]
 exp-capture-key-fused = ["gigachess/exp-capture-key-fused"]
 exp-capture-key-unified = ["gigachess/exp-capture-key-unified","exp-capture-key-fused"]
 exp-nearest-ray-checkers = ["gigachess/exp-nearest-ray-checkers"]

@@ -3197,14 +3197,17 @@ impl Board {
     #[cfg(all(feature="exp-role-kernel",feature="exp-special-cold",feature="exp-undo-outside",feature="exp-known-role",feature="exp-mutation"))]
     #[cfg_attr(feature="exp-role-kernel-outlined",inline(never))]
     #[cfg_attr(not(feature="exp-role-kernel-outlined"),inline(always))]
-    fn ordinary_role_kernel<const R:usize,const HASH:bool,const CHECKERS:bool,const SIDE:u8>(
+    fn ordinary_role_kernel<const R:usize,const HASH:bool,const CHECKERS:bool,const SIDE:u8,const QUIET:bool>(
         &mut self,from:u8,to:u8,f:u64,t:u64,enemy:u64,us:Color
     )->TransitionUndo{
         let ui=if SIDE<2{SIDE as usize}else{us.index()};let ti=ui^1;
         let mut hash=self.hash;
+        #[cfg(feature="exp-role-kernel-ep-mask")]
+        if HASH{hash^=self.ep_hash_masked(self.ep,us);}
+        #[cfg(not(feature="exp-role-kernel-ep-mask"))]
         if HASH&&self.ep_relevant(self.ep,us){hash^=zobrist::ep_key(Square(self.ep));}
         let mut captured=EMPTY;
-        if enemy!=0{
+        if !QUIET&&enemy!=0{
             let cap=self.role_at_occupied(to,us.other()) as usize;
             captured=(ti*6+cap) as u8;
             self.bb_remove(ti,cap,t);self.occ[ti]^=t;
@@ -3213,7 +3216,11 @@ impl Board {
         self.bb_toggle(ui,R,f^t);self.occ[ui]^=f^t;
         hash^=zobrist::piece_move_delta::<HASH>(ui,R,from,to);
         if R==5{self.set_king_index(ui,to);}
-        if self.rights_raw()!=0{
+        // For non-king moves neither standard nor Chess960 rights can
+        // change away from the home ranks; retain the full fallback.
+        let touch=!cfg!(feature="exp-role-kernel-castle-gate")||R==5||
+            (f|t)&0xff000000000000ff!=0;
+        if touch&&self.rights_raw()!=0{
             let old=self.rights_raw();
             let cleared=old&!self.castle_rights_after(R as u8,us,from,to);
             if cleared!=0{self.set_castling(old^cleared);if HASH{hash^=self.castle_rights_hash(cleared);}}
@@ -3221,9 +3228,12 @@ impl Board {
         self.ep=NO_EP;
         if R==0&&from.abs_diff(to)==16{
             let ep=(from+to)/2;self.ep=ep;
+            #[cfg(feature="exp-role-kernel-ep-mask")]
+            if HASH{hash^=self.ep_hash_masked(ep,us.other());}
+            #[cfg(not(feature="exp-role-kernel-ep-mask"))]
             if HASH&&self.ep_relevant(ep,us.other()){hash^=zobrist::ep_key(Square(ep));}
         }
-        self.halfmove=if R==0||enemy!=0{0}else{self.halfmove+1};
+        self.halfmove=if R==0||(!QUIET&&enemy!=0){0}else{self.halfmove+1};
         self.fullmove+=(us==Color::Black) as u16;
         self.hash=hash;self.set_turn(us.other());
         if CHECKERS{self.checkers=self.attackers_to(self.king_index(ti),us,self.occupied());}
@@ -3308,7 +3318,13 @@ impl Board {
             if !PREPARED&&ordinary&&self.occ[ui]&t==0&&!(role==0&&from&7!=to&7&&enemy==0){
                 #[cfg(feature="exp-role-kernel")]
                 {
-                    macro_rules! kernel{($r:literal)=>{self.ordinary_role_kernel::<$r,HASH,CHECKERS,SIDE>(from,to,f,t,enemy,us)}}
+                    macro_rules! kernel{($r:literal)=>{{
+                        #[cfg(feature="exp-role-kernel-quiet")]
+                        if enemy==0{
+                            return self.ordinary_role_kernel::<$r,HASH,CHECKERS,SIDE,true>(from,to,f,t,enemy,us);
+                        }
+                        self.ordinary_role_kernel::<$r,HASH,CHECKERS,SIDE,false>(from,to,f,t,enemy,us)
+                    }}}
                     match role{
                         0=>return kernel!(0),
                         1=>return kernel!(1),
