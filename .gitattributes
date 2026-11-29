@@ -1,0 +1,3 @@
+
+# Canonical byte-pinned cross-language fixtures.
+tests/data/*.tsv text eol=lf
