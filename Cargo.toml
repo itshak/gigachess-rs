@@ -12,6 +12,9 @@ categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 
 [features]
+exp-role-kernel-quiet = ["exp-role-kernel"]
+exp-role-kernel-castle-gate = ["exp-role-kernel"]
+exp-role-kernel-ep-mask = ["exp-role-kernel","exp-ep-key-mask"]
 exp-capture-key-fused = []
 exp-capture-key-unified = ["exp-capture-key-fused"]
 exp-nearest-ray-checkers = []
