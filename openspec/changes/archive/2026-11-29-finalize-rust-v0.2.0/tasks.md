@@ -39,6 +39,6 @@
 - [x] Run openspec validate finalize-rust-v0.2.0 --strict and final release CI; cargo publish --dry-run --locked with appropriate supported features.
 - [x] Present release readiness and unresolved non-blocking research; obtain maintainer approval for actual publish if not already granted.
 - [x] Sync normative specs and archive the completed consolidated change; ensure no superseded active change remains; review and merge validated release to main. (PR #45 merged at e95637db.)
-- [ ] After authorization, verify version/tag unused, tag v0.2.0 on validated main, trigger release workflow, verify GitHub Release and crates.io 0.2.0; never rewrite a published version. (Tag and publish workflow 46253784499 triggered; registry verification pending.)
+- [x] After authorization, verify version/tag unused, tag v0.2.0 on validated main, trigger release workflow, verify GitHub Release and crates.io 0.2.0; never rewrite a published version. (Run 46253784499 succeeded; registry index confirms v0.2.0, not yanked; public GitHub Release verified.)
 
-See [release acceptance evidence](../../../docs/research/release-0.2.0-acceptance.md). README and crate metadata are updated; About edit is blocked by GitHub API authorization. The publication task is verified only after the registry and GitHub release exist.
+See [release acceptance evidence](../../../docs/research/release-0.2.0-acceptance.md). README and crate metadata are updated; About edit is blocked by GitHub API authorization. The publication task is verified: both the registry version and public GitHub Release exist.

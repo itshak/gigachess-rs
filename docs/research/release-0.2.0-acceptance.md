@@ -73,3 +73,10 @@ and move generator in Rust"; replacement recommended:
 scenarios, Chess960, PEXT/magic bitboards, Polyglot and compact 16-bit replay."
 README and crate description are updated. This is a documented administrative
 exception, not a completed OpenSpec requirement or a correctness blocker.
+
+## Published release
+
+Tag v0.2.0 points to e95637db2fa7981a3e094c806b36b954278705a1.
+[Release workflow 46253784499](https://github.com/itshak/gigachess-rs/actions/runs/46253784499) passed all tests, dry run, publish and release creation.
+[crates.io 0.2.0](https://crates.io/crates/gigachess/0.2.0) verified in registry index, not yanked; SHA-256 527627e142a0a7168c32da5f7d62073269f4918e09a0bd39a1e82af1051b2f97.
+[GitHub Release](https://github.com/itshak/gigachess-rs/releases/tag/v0.2.0) verified public, non-prerelease.
