@@ -14,6 +14,9 @@ ultra = { package = "ultrachess-core", git = "https://github.com/yahorbarkouski/
 ferrum = { package = "ferrum-movegen", git = "https://github.com/TheChii/ferrum-movegen", rev = "cd46b935e606ad559e88d89642db2d425d4a5872" }
 
 [features]
+exp-small-displacement-key = ["gigachess/exp-small-displacement-key", "exp-role-kernel"]
+exp-small-displacement-pawn = ["gigachess/exp-small-displacement-pawn", "exp-small-displacement-key"]
+exp-small-displacement-knight = ["gigachess/exp-small-displacement-knight", "exp-small-displacement-key"]
 exp-pair-move-store = ["gigachess/exp-pair-move-store"]
 exp-pair-pawn-store = ["gigachess/exp-pair-pawn-store"]
 exp-role-precheck = ["gigachess/exp-role-precheck", "exp-hq-checkers", "exp-role-kernel"]
