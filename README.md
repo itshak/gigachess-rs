@@ -5,7 +5,7 @@
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>High-Performance Chess Move Generation in Rust (100% MIT).</strong><br>
+  <strong>High-performance MIT chess library for Rust.</strong><br>
   PEXT / Fancy Magic bitboards, fast perft, 16-bit <code>moves2</code> binary replay engine, zero heap allocations in hot loops, and Shakmaty drop-in compatibility facade.
 </p>
 
@@ -62,7 +62,9 @@
 - **Engine API** — `Board` is plain data and `Copy`; `pseudo_legal_moves()`
   for engines with their own legality filters.
 
-## Performance
+## Performance (historical measurements; v0.2.0 validation pending)
+
+The tables below predate the release candidate. They are retained temporarily for provenance, not a claim about v0.2.0. The final six-platform matrix will replace this section before release.
 
 > **GigaChess is an optimized chess move generation and perft library in the Rust ecosystem**, engineered for zero-allocation hot paths, single-cycle register board queries, and high-throughput parallel database workloads.
 

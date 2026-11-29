@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.0] - Unreleased release candidate
+
+### Changed
+- Integrate the provisional selected move-generation, static slider, position-layout,
+  legal-move, SAN, FEN, incremental-hash and perft kernels as normal production code.
+- Preserve the public production feature set (`std`, `pext`, `simd`) rather than
+  shipping research feature flags.
+- Trusted packed replay now maintains both Polyglot and checker caches at callbacks
+  and on return. The function signature and wire encoding are unchanged.
+- Reject invalid packed promotion bits and promotions on non-pawn moves in checked play.
+
+### Validation
+- Final cross-platform performance, compatibility, and packaging gates are pending;
+  historical research results are not release measurements.
+
 ## [0.1.11] - 2026-11-24
 
 ### Fixed

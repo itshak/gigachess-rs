@@ -7,21 +7,18 @@ pub mod attacks;
 pub mod bitboard;
 pub mod board;
 pub mod database;
-pub mod movegen;
 pub mod fen;
+pub mod movegen;
 pub mod moves;
+mod polyglot_keys;
 pub mod reach;
 pub mod replay;
 pub mod san;
-mod polyglot_keys;
 pub mod types;
 pub mod zobrist;
 
 pub use board::{Board, IllegalMove, Undo};
-#[cfg(feature="exp-replay-position")]
-pub use board::{ReplayPosition,ReplayMove};
-#[cfg(feature="exp-prepared-move")]
-pub use board::PreparedMove;
+
 pub use moves::Move;
 pub use reach::ReachSignature;
 pub use replay::{replay_moves2_trusted, Flow};

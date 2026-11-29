@@ -42,16 +42,23 @@ pub struct Tables {
 }
 
 static TABLES: OnceLock<Tables> = OnceLock::new();
-#[cfg(feature = "exp-static-sliders")]
-mod static_sliders { include!(concat!(env!("OUT_DIR"), "/static_sliders.rs")); }
-#[cfg(feature = "exp-static-sliders")]
+
+mod static_sliders {
+    include!(concat!(env!("OUT_DIR"), "/static_sliders.rs"));
+}
+
 #[inline(always)]
-fn static_index(sq:u8,occ:u64,desc:&[(u64,u64,u32,usize);64])->usize {
-    let (mask,magic,shift,base)=desc[sq as usize];
-    #[cfg(all(target_arch="x86_64",target_feature="bmi2",feature="pext"))]
-    { let _=(magic,shift); base+unsafe{pext(occ,mask)} as usize }
-    #[cfg(not(all(target_arch="x86_64",target_feature="bmi2",feature="pext")))]
-    { base+((occ&mask).wrapping_mul(magic)>>shift) as usize }
+fn static_index(sq: u8, occ: u64, desc: &[(u64, u64, u32, usize); 64]) -> usize {
+    let (mask, magic, shift, base) = desc[sq as usize];
+    #[cfg(all(target_arch = "x86_64", target_feature = "bmi2", feature = "pext"))]
+    {
+        let _ = (magic, shift);
+        base + unsafe { pext(occ, mask) } as usize
+    }
+    #[cfg(not(all(target_arch = "x86_64", target_feature = "bmi2", feature = "pext")))]
+    {
+        base + ((occ & mask).wrapping_mul(magic) >> shift) as usize
+    }
 }
 
 /// Returns the process-wide attack tables, initializing them on first use.
@@ -83,73 +90,98 @@ fn pext_available() -> bool {
 // order, XOR the results, and mask to the line. Source is excluded from
 // occupancy before subtraction. Byte reversal reverses file/diagonal
 // ordering because there is at most one square per rank on those lines.
-#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers"))]
-const HQ_LINES:[[u64;4];64]={
-    let mut out=[[0;4];64];let mut sq=0;
-    while sq<64{
-        let mut other=0;
-        while other<64{
-            if sq!=other{
-                let df=(other%8) as i32-(sq%8) as i32;
-                let dr=(other/8) as i32-(sq/8) as i32;
-                if df==0{out[sq][0]|=1u64<<other;}
-                if dr==0{out[sq][1]|=1u64<<other;}
-                if df==dr{out[sq][2]|=1u64<<other;}
-                if df==-dr{out[sq][3]|=1u64<<other;}
+
+const HQ_LINES: [[u64; 4]; 64] = {
+    let mut out = [[0; 4]; 64];
+    let mut sq = 0;
+    while sq < 64 {
+        let mut other = 0;
+        while other < 64 {
+            if sq != other {
+                let df = (other % 8) as i32 - (sq % 8) as i32;
+                let dr = (other / 8) as i32 - (sq / 8) as i32;
+                if df == 0 {
+                    out[sq][0] |= 1u64 << other;
+                }
+                if dr == 0 {
+                    out[sq][1] |= 1u64 << other;
+                }
+                if df == dr {
+                    out[sq][2] |= 1u64 << other;
+                }
+                if df == -dr {
+                    out[sq][3] |= 1u64 << other;
+                }
             }
-            other+=1;
-        }sq+=1;
-    }out
+            other += 1;
+        }
+        sq += 1;
+    }
+    out
 };
 
-#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers"))]
 #[inline(always)]
-fn hq_reverse(x:u64)->u64{
-    #[cfg(feature="exp-hq-rbit")]
-    {x.reverse_bits()}
-    #[cfg(not(feature="exp-hq-rbit"))]
-    {x.swap_bytes()}
-}
-#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers"))]
-#[inline(always)]
-fn hq_line(occ:u64,mask:u64,origin:u64,reverse_origin:u64)->u64{
-    let b=occ&mask;
-    (b.wrapping_sub(origin)^hq_reverse(hq_reverse(b).wrapping_sub(reverse_origin)))&mask
-}
-#[cfg(any(feature="exp-hq-rook",feature="exp-hq-checkers"))]
-const HQ_RANK:[[u8;256];8]={
-    let mut out=[[0;256];8];let mut f=0;
-    while f<8{
-        let mut occ=0;
-        while occ<256{
-            let mut a=0u8;
-            let mut q=f+1;
-            while q<8{a|=1u8<<q;if occ&(1<<q)!=0{break;}q+=1;}
-            let mut q=f;
-            while q>0{q-=1;a|=1u8<<q;if occ&(1<<q)!=0{break;}}
-            out[f][occ]=a;occ+=1;
-        }f+=1;
-    }out
-};
-#[cfg(any(feature="exp-hq-bishop",feature="exp-hq-checkers"))]
-#[inline(always)]
-pub(crate) fn hq_bishop(sq:u8,occ:u64)->u64{
-    let origin=1u64<<sq;let rev=hq_reverse(origin);
-    let row=&HQ_LINES[sq as usize];
-    hq_line(occ,row[2],origin,rev)|hq_line(occ,row[3],origin,rev)
-}
-#[cfg(any(feature="exp-hq-rook",feature="exp-hq-checkers"))]
-#[inline(always)]
-pub(crate) fn hq_rook(sq:u8,occ:u64)->u64{
-    let origin=1u64<<sq;let rev=hq_reverse(origin);
-    let row=&HQ_LINES[sq as usize];
-    let file=hq_line(occ,row[0],origin,rev);
-    #[cfg(feature="exp-hq-rbit")]
-    {file|hq_line(occ,row[1],origin,rev)}
-    #[cfg(not(feature="exp-hq-rbit"))]
+fn hq_reverse(x: u64) -> u64 {
     {
-        let shift=sq&56;
-        file|((HQ_RANK[(sq&7) as usize][((occ>>shift)&255) as usize] as u64)<<shift)
+        x.swap_bytes()
+    }
+}
+
+#[inline(always)]
+fn hq_line(occ: u64, mask: u64, origin: u64, reverse_origin: u64) -> u64 {
+    let b = occ & mask;
+    (b.wrapping_sub(origin) ^ hq_reverse(hq_reverse(b).wrapping_sub(reverse_origin))) & mask
+}
+
+const HQ_RANK: [[u8; 256]; 8] = {
+    let mut out = [[0; 256]; 8];
+    let mut f = 0;
+    while f < 8 {
+        let mut occ = 0;
+        while occ < 256 {
+            let mut a = 0u8;
+            let mut q = f + 1;
+            while q < 8 {
+                a |= 1u8 << q;
+                if occ & (1 << q) != 0 {
+                    break;
+                }
+                q += 1;
+            }
+            let mut q = f;
+            while q > 0 {
+                q -= 1;
+                a |= 1u8 << q;
+                if occ & (1 << q) != 0 {
+                    break;
+                }
+            }
+            out[f][occ] = a;
+            occ += 1;
+        }
+        f += 1;
+    }
+    out
+};
+
+#[inline(always)]
+pub(crate) fn hq_bishop(sq: u8, occ: u64) -> u64 {
+    let origin = 1u64 << sq;
+    let rev = hq_reverse(origin);
+    let row = &HQ_LINES[sq as usize];
+    hq_line(occ, row[2], origin, rev) | hq_line(occ, row[3], origin, rev)
+}
+
+#[inline(always)]
+pub(crate) fn hq_rook(sq: u8, occ: u64) -> u64 {
+    let origin = 1u64 << sq;
+    let rev = hq_reverse(origin);
+    let row = &HQ_LINES[sq as usize];
+    let file = hq_line(occ, row[0], origin, rev);
+
+    {
+        let shift = sq & 56;
+        file | ((HQ_RANK[(sq & 7) as usize][((occ >> shift) & 255) as usize] as u64) << shift)
     }
 }
 
@@ -157,117 +189,37 @@ pub(crate) fn hq_rook(sq:u8,occ:u64)->u64{
 // directions use lowbit; the four descending directions use highbit.
 // A candidate slider attacks iff it is the first occupied square on
 // its ray. No dependent candidate-index -> BETWEEN lookup.
-#[cfg(feature="exp-nearest-ray-checkers")]
-const CHECK_RAYS:[[u64;8];64]={
-    let mut rows=[[0;8];64];let mut k=0;
-    let dirs=[(1i32,0i32),(-1,1),(0,1),(1,1),(-1,0),(1,-1),(0,-1),(-1,-1)];
-    while k<64{
-        let mut d=0;while d<8{
-            let (df,dr)=dirs[d];let mut f=(k%8) as i32+df;let mut r=(k/8) as i32+dr;
-            while f>=0&&f<8&&r>=0&&r<8{
-                rows[k][d]|=1u64<<(r*8+f);f+=df;r+=dr;
-            }d+=1;
-        }k+=1;
-    }rows
-};
-#[cfg(feature="exp-nearest-ray-checkers")]
-#[inline(always)]
-pub(crate) fn nearest_ray_checkers(sq:u8,occ:u64,candidates:u64)->u64{
-    if candidates==0{return 0;}
-    // Include the candidate squares even if a caller supplies a
-    // hypothetical occupancy that omits them. Such callers are handled
-    // by the generic BETWEEN path if any candidate is absent.
-    if candidates&!occ!=0{
-        let mut c=candidates;let mut hits=0;
-        while c!=0{
-            let a=c.trailing_zeros() as usize;let low=c&c.wrapping_neg();c^=low;
-            if crate::bitboard::BETWEEN[sq as usize][a]&occ==0{hits|=low;}
-        }return hits;
-    }
-    let rays=&CHECK_RAYS[sq as usize];
-    #[cfg(all(feature="exp-nearest-ray-simd",target_arch="aarch64"))]
-    unsafe{
-        use core::arch::aarch64::*;
-        let o=vdupq_n_u64(occ);let c=vdupq_n_u64(candidates);
-        let zero=vdupq_n_u64(0);
-        let reverse=|x:uint64x2_t|vreinterpretq_u64_u8(vrev64q_u8(vrbitq_u8(vreinterpretq_u8_u64(x))));
-        let mut hit=zero;
-        for i in [0,2,4,6]{
-            let ray=vld1q_u64(rays.as_ptr().add(i));
-            let x=vandq_u64(ray,o);
-            let n=if i<4{vandq_u64(x,vsubq_u64(zero,x))}else{
-                let y=reverse(x);reverse(vandq_u64(y,vsubq_u64(zero,y)))
-            };
-            hit=vorrq_u64(hit,vandq_u64(n,c));
-        }
-        return vgetq_lane_u64::<0>(hit)|vgetq_lane_u64::<1>(hit);
-    }
-    #[cfg(not(all(feature="exp-nearest-ray-simd",target_arch="aarch64")))]
-    {
-        let mut hit=0;
-        for i in 0..4{
-            let x=occ&rays[i];
-            hit|=x&x.wrapping_neg();
-        }
-        for i in 4..8{
-            let x=occ&rays[i];
-            // Shift masked to avoid shifting by 64 when x is zero.
-            let b=1u64<<((63u32.wrapping_sub(x.leading_zeros()))&63);
-            hit|=x&b;
-        }
-        hit&candidates
-    }
-}
-#[cfg(all(test,feature="exp-nearest-ray-checkers"))]
-#[test]
-fn nearest_ray_exact_for_arbitrary_occupancy(){
-    let mut seed=0x783fab28b5e1a931u64;
-    for k in 0..64u8{
-        let ray=crate::bitboard::EMPTY_ROOK_RAYS[k as usize]|crate::bitboard::EMPTY_BISHOP_RAYS[k as usize];
-        for i in 0..8192{
-            seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
-            let occ=seed;
-            seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;
-            let cand=if i&1==0{seed&ray&occ}else{seed&ray};
-            let mut c=cand;let mut expected=0;
-            while c!=0{
-                let a=c.trailing_zeros() as usize;let low=c&c.wrapping_neg();c^=low;
-                if crate::bitboard::BETWEEN[k as usize][a]&occ==0{expected|=low;}
-            }
-            assert_eq!(nearest_ray_checkers(k,occ,cand),expected);
-        }
-    }
-}
 
 #[inline(always)]
 pub fn rook_attacks(sq: u8, occ: u64) -> u64 {
-    #[cfg(feature="exp-hq-rook")]
-    {return hq_rook(sq,occ);}
-    #[cfg(feature="exp-blocked-sliders")]
     {
-        const ADJ:[u64;64]={
-            let mut t=[0;64];let mut i=0;
-            while i<64{t[i]=crate::bitboard::KING_ATT[i]&crate::bitboard::EMPTY_ROOK_RAYS[i];i+=1;}
+        const ADJ: [u64; 64] = {
+            let mut t = [0; 64];
+            let mut i = 0;
+            while i < 64 {
+                t[i] = crate::bitboard::KING_ATT[i] & crate::bitboard::EMPTY_ROOK_RAYS[i];
+                i += 1;
+            }
             t
         };
-        let adj=ADJ[sq as usize];
-        if adj&occ==adj{return adj;}
+        let adj = ADJ[sq as usize];
+        if adj & occ == adj {
+            return adj;
+        }
     }
-    #[cfg(feature = "exp-static-sliders")]
+
     {
-        #[cfg(all(target_arch="x86_64",not(target_feature="bmi2"),feature="pext"))]
-        if pext_available(){
-            let (mask,_,_,base)=static_sliders::ROOK_PEXT_DESC[sq as usize];
-            let idx=base+unsafe{pext(occ,mask)} as usize;
+        #[cfg(all(target_arch = "x86_64", not(target_feature = "bmi2"), feature = "pext"))]
+        if pext_available() {
+            let (mask, _, _, base) = static_sliders::ROOK_PEXT_DESC[sq as usize];
+            let idx = base + unsafe { pext(occ, mask) } as usize;
             return static_sliders::ROOK_PEXT_DATA[idx];
         }
-        let idx = static_index(sq,occ,&static_sliders::ROOK_DESC);
-        #[cfg(feature="exp-static-unchecked")]
+        let idx = static_index(sq, occ, &static_sliders::ROOK_DESC);
+
         // SAFETY: generated descriptor offsets are validated by exhaustive
         // blocker enumeration; the mask/magic shift bounds the index.
-        return unsafe{*static_sliders::ROOK_DATA.get_unchecked(idx)};
-        #[cfg(not(feature="exp-static-unchecked"))]
-        return static_sliders::ROOK_DATA[idx];
+        return unsafe { *static_sliders::ROOK_DATA.get_unchecked(idx) };
     }
     #[allow(unreachable_code)]
     let t = tables();
@@ -286,33 +238,34 @@ pub fn rook_attacks(sq: u8, occ: u64) -> u64 {
 
 #[inline(always)]
 pub fn bishop_attacks(sq: u8, occ: u64) -> u64 {
-    #[cfg(feature="exp-hq-bishop")]
-    {return hq_bishop(sq,occ);}
-    #[cfg(feature="exp-blocked-sliders")]
     {
-        const ADJ:[u64;64]={
-            let mut t=[0;64];let mut i=0;
-            while i<64{t[i]=crate::bitboard::KING_ATT[i]&crate::bitboard::EMPTY_BISHOP_RAYS[i];i+=1;}
+        const ADJ: [u64; 64] = {
+            let mut t = [0; 64];
+            let mut i = 0;
+            while i < 64 {
+                t[i] = crate::bitboard::KING_ATT[i] & crate::bitboard::EMPTY_BISHOP_RAYS[i];
+                i += 1;
+            }
             t
         };
-        let adj=ADJ[sq as usize];
-        if adj&occ==adj{return adj;}
+        let adj = ADJ[sq as usize];
+        if adj & occ == adj {
+            return adj;
+        }
     }
-    #[cfg(feature = "exp-static-sliders")]
+
     {
-        #[cfg(all(target_arch="x86_64",not(target_feature="bmi2"),feature="pext"))]
-        if pext_available(){
-            let (mask,_,_,base)=static_sliders::BISHOP_PEXT_DESC[sq as usize];
-            let idx=base+unsafe{pext(occ,mask)} as usize;
+        #[cfg(all(target_arch = "x86_64", not(target_feature = "bmi2"), feature = "pext"))]
+        if pext_available() {
+            let (mask, _, _, base) = static_sliders::BISHOP_PEXT_DESC[sq as usize];
+            let idx = base + unsafe { pext(occ, mask) } as usize;
             return static_sliders::BISHOP_PEXT_DATA[idx];
         }
-        let idx = static_index(sq,occ,&static_sliders::BISHOP_DESC);
-        #[cfg(feature="exp-static-unchecked")]
+        let idx = static_index(sq, occ, &static_sliders::BISHOP_DESC);
+
         // SAFETY: generated descriptor offsets are validated by exhaustive
         // blocker enumeration; the mask/magic shift bounds the index.
-        return unsafe{*static_sliders::BISHOP_DATA.get_unchecked(idx)};
-        #[cfg(not(feature="exp-static-unchecked"))]
-        return static_sliders::BISHOP_DATA[idx];
+        return unsafe { *static_sliders::BISHOP_DATA.get_unchecked(idx) };
     }
     #[allow(unreachable_code)]
     let t = tables();
@@ -321,11 +274,20 @@ pub fn bishop_attacks(sq: u8, occ: u64) -> u64 {
     {
         if t.use_pext {
             let idx = unsafe { pext(occ, t.bishop.mask[s]) as usize };
-            return unsafe { *t.bishop.attacks.get_unchecked(t.bishop.base[s] as usize + idx) };
+            return unsafe {
+                *t.bishop
+                    .attacks
+                    .get_unchecked(t.bishop.base[s] as usize + idx)
+            };
         }
     }
-    let idx = ((occ & t.bishop.mask[s]).wrapping_mul(t.bishop.magic[s]) >> t.bishop.shift[s]) as usize;
-    unsafe { *t.bishop.attacks.get_unchecked(t.bishop.base[s] as usize + idx) }
+    let idx =
+        ((occ & t.bishop.mask[s]).wrapping_mul(t.bishop.magic[s]) >> t.bishop.shift[s]) as usize;
+    unsafe {
+        *t.bishop
+            .attacks
+            .get_unchecked(t.bishop.base[s] as usize + idx)
+    }
 }
 
 /// Queen attack set (rook | bishop) for `occ` occupancy from `sq`.
@@ -476,7 +438,8 @@ fn find_magic(sq: u8, mask: u64, bits: u32, dirs: &[(i32, i32); 4]) -> u64 {
         }
     }
 
-    let mut rng = SplitMix64(0x0DDB_1A5E_5BAD_5EED ^ (sq as u64).wrapping_mul(0x1234_5678_9ABC_DEF1));
+    let mut rng =
+        SplitMix64(0x0DDB_1A5E_5BAD_5EED ^ (sq as u64).wrapping_mul(0x1234_5678_9ABC_DEF1));
     let mut slot_att = vec![0u64; size];
     let mut slot_used = vec![false; size];
     loop {
@@ -510,7 +473,11 @@ fn init_tables() -> Tables {
     let use_pext = pext_available();
     let rook = build_slider_table(&ROOK_DIRS, use_pext);
     let bishop = build_slider_table(&BISHOP_DIRS, use_pext);
-    Tables { rook, bishop, use_pext }
+    Tables {
+        rook,
+        bishop,
+        use_pext,
+    }
 }
 
 #[cfg(test)]
@@ -560,7 +527,10 @@ mod tests {
             bit(18) | bit(20) | bit(34) | bit(36)
         );
         // Queen = rook | bishop.
-        assert_eq!(queen_attacks(d4, 0), rook_attacks(d4, 0) | bishop_attacks(d4, 0));
+        assert_eq!(
+            queen_attacks(d4, 0),
+            rook_attacks(d4, 0) | bishop_attacks(d4, 0)
+        );
     }
 
     #[test]
@@ -587,27 +557,29 @@ mod tests {
     }
 }
 
-
-#[cfg(all(test,any(feature="exp-hq-bishop",feature="exp-hq-rook",feature="exp-hq-checkers")))]
+#[cfg(test)]
 #[test]
-fn hyperbola_matches_all_line_blockers_and_source_occupancy(){
-    for sq in 0..64u8{
-        for (diag,dirs) in [(true,&BISHOP_DIRS),(false,&ROOK_DIRS)]{
-            #[cfg(not(any(feature="exp-hq-bishop",feature="exp-hq-checkers")))]
-            if diag{continue;}
-            #[cfg(not(any(feature="exp-hq-rook",feature="exp-hq-checkers")))]
-            if !diag{continue;}
-            let mask=slow_attacks(sq,0,dirs);
-            let mut occ=0;
-            loop{
-                for o in [occ,occ|(1u64<<sq),occ|!mask]{
-                    let expected=slow_attacks(sq,o,dirs);
-                    #[cfg(any(feature="exp-hq-bishop",feature="exp-hq-checkers"))]
-                    if diag{assert_eq!(hq_bishop(sq,o),expected,"bishop {sq} {o:x}");}
-                    #[cfg(any(feature="exp-hq-rook",feature="exp-hq-checkers"))]
-                    if !diag{assert_eq!(hq_rook(sq,o),expected,"rook {sq} {o:x}");}
+fn hyperbola_matches_all_line_blockers_and_source_occupancy() {
+    for sq in 0..64u8 {
+        for (diag, dirs) in [(true, &BISHOP_DIRS), (false, &ROOK_DIRS)] {
+            let mask = slow_attacks(sq, 0, dirs);
+            let mut occ = 0;
+            loop {
+                for o in [occ, occ | (1u64 << sq), occ | !mask] {
+                    let expected = slow_attacks(sq, o, dirs);
+
+                    if diag {
+                        assert_eq!(hq_bishop(sq, o), expected, "bishop {sq} {o:x}");
+                    }
+
+                    if !diag {
+                        assert_eq!(hq_rook(sq, o), expected, "rook {sq} {o:x}");
+                    }
                 }
-                occ=occ.wrapping_sub(mask)&mask;if occ==0{break;}
+                occ = occ.wrapping_sub(mask) & mask;
+                if occ == 0 {
+                    break;
+                }
             }
         }
     }

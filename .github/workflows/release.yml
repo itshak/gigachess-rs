@@ -45,10 +45,10 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Verify Tests Pass
-        run: cargo test --all-features
+        run: cargo test --locked --release --all-features
 
       - name: Dry-Run Publish
-        run: cargo publish --dry-run
+        run: cargo publish --dry-run --locked
 
       - name: Publish to crates.io
         env:
@@ -69,7 +69,7 @@ jobs:
             echo "::notice::gigachess $VERSION is already on crates.io; nothing to publish."
             exit 0
           fi
-          cargo publish
+          cargo publish --locked
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

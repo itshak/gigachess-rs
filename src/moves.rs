@@ -8,7 +8,7 @@ use crate::types::{Role, Square};
 
 /// A chess move packed into 16 bits (the `moves2` binary database format).
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default)]
-#[cfg_attr(feature="exp-promotion-word-store",repr(transparent))]
+
 pub struct Move(pub u16);
 
 impl Move {
@@ -73,22 +73,24 @@ impl Move {
     }
 
     /// Direct standard ASCII UCI rendering, with canonical king-to-rook castling.
-    #[cfg(feature="exp-uci-direct")]
+
     #[inline]
-    pub fn to_uci_string(self)->String {
-        if self.is_null(){return String::from("0000");}
-        let [ff,fr]=self.from().to_alg();let [tf,tr]=self.to().to_alg();
-        #[cfg(feature="exp-uci-bytes")]
-        {
-            let mut bytes=[ff,fr,tf,tr,0];
-            let n=if let Some(p)=self.promotion(){bytes[4]=p.char_upper().to_ascii_lowercase() as u8;5}else{4};
-            // SAFETY: square coordinates and promotion letters are ASCII.
-            return unsafe{String::from_utf8_unchecked(bytes[..n].to_vec())};
+    pub fn to_uci_string(self) -> String {
+        if self.is_null() {
+            return String::from("0000");
         }
+        let [ff, fr] = self.from().to_alg();
+        let [tf, tr] = self.to().to_alg();
+
         #[allow(unreachable_code)]
-        let mut s=String::with_capacity(if self.promotion().is_some(){5}else{4});
-        s.push(ff as char);s.push(fr as char);s.push(tf as char);s.push(tr as char);
-        if let Some(p)=self.promotion(){s.push(p.char_upper().to_ascii_lowercase());}
+        let mut s = String::with_capacity(if self.promotion().is_some() { 5 } else { 4 });
+        s.push(ff as char);
+        s.push(fr as char);
+        s.push(tf as char);
+        s.push(tr as char);
+        if let Some(p) = self.promotion() {
+            s.push(p.char_upper().to_ascii_lowercase());
+        }
         s
     }
 
@@ -115,14 +117,23 @@ impl core::fmt::Display for Move {
         }
         let [ff, fr] = self.from().to_alg();
         let [tf, tr] = self.to().to_alg();
-        #[cfg(feature = "exp-uci")]
+
         {
             let mut bytes = [ff, fr, tf, tr, 0];
-            let len = if let Some(p) = self.promotion() { bytes[4] = p.char_upper().to_ascii_lowercase() as u8; 5 } else { 4 };
+            let len = if let Some(p) = self.promotion() {
+                bytes[4] = p.char_upper().to_ascii_lowercase() as u8;
+                5
+            } else {
+                4
+            };
             return f.write_str(core::str::from_utf8(&bytes[..len]).expect("UCI is ASCII"));
         }
         #[allow(unreachable_code)]
-        write!(f, "{}{}{}{}", ff as char, fr as char, tf as char, tr as char)?;
+        write!(
+            f,
+            "{}{}{}{}",
+            ff as char, fr as char, tf as char, tr as char
+        )?;
         if let Some(p) = self.promotion() {
             write!(f, "{}", p.char_upper().to_ascii_lowercase())?;
         }
@@ -165,8 +176,12 @@ mod tests {
     #[test]
     fn display_uci() {
         assert_eq!(
-            Move::new(Square::from_alg("e2").unwrap(), Square::from_alg("e4").unwrap(), None)
-                .to_string(),
+            Move::new(
+                Square::from_alg("e2").unwrap(),
+                Square::from_alg("e4").unwrap(),
+                None
+            )
+            .to_string(),
             "e2e4"
         );
         assert_eq!(
