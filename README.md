@@ -61,7 +61,9 @@
 - **Engine API** — `Board` is plain data and `Copy`; `pseudo_legal_moves()`
   for engines with their own legality filters.
 
-## Board96 v1 — 0.2.1
+## Board96 v1 — checked binary interchange
+
+The Board96 codec is documented in the published [v0.3.0 source](https://github.com/itshak/gigachess-rs/tree/v0.3.0) and on this branch. The benchmarks below are versioned evidence; the default branch currently declares 0.2.1, while the 0.3.0 crate and Git tag also exist.
 
 The native `Board` retains its 96-byte size and 32-byte alignment. The
 new checked little-endian codec exchanges the same 96-byte payload with
