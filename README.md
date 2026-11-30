@@ -242,14 +242,20 @@ differential-tested against python-chess (23,907 positions,
 `scripts/diff_python_chess.py`); SAN rendering against shakmaty
 (`tests/san_parity.rs`).
 
-## Ecosystem: Rust & JavaScript / TypeScript
+## Related chess libraries
 
-GigaChess is engineered as a unified dual-ecosystem family for maximum performance across the entire chess stack:
+Building a native backend or a full-stack chess application? Keep the chess rules in Rust and use the matching pure JavaScript/TypeScript implementation in the frontend. CBVault already uses the Rust core for native ChessBase game replay.
 
-| Language & Package | Primary Environment | Benchmark Highlights | Repository |
-|---|---|---|---|
-| **`gigachess` (Rust)** *(this crate)* | Native backends, search engines, database indexing | **540 Mnps** perft, 144B `Copy` board, 1.41M games/s replay, zero heap allocations | [GitHub](https://github.com/itshak/gigachess-rs) / [crates.io](https://crates.io/crates/gigachess) |
-| **`gigachess` (JS / TS)** | Web frontends, Node.js, Electron, React UI | **3.5× faster than chess.js**, 120,000 games/s PGN parser, built-in variation trees | [GitHub](https://github.com/itshak/gigachess) / [npm](https://www.npmjs.com/package/gigachess) |
+| Project | Use it for |
+|---|---|
+| [GigaChess JS/TS](https://github.com/itshak/gigachess) | Pure JavaScript/TypeScript chess rules, move generation and game replay in browsers or Node.js |
+| **GigaChess Rust (this library)** | Native chess rules, legal move generation and high-throughput game replay |
+| [GigaBoard](https://github.com/itshak/gigaboard) | Accessible, high-performance React chessboard UI |
+| [CBVault](https://github.com/itshak/cbvault) | Read ChessBase databases and opening books, search games and export PGN |
+
+Board96 v1 is a canonical 96-byte little-endian position format shared by GigaChess JS/TS and Rust, alongside the 16-bit `moves2` encoding. A web or desktop frontend and a Rust backend can exchange compatible positions using the checked binary codecs instead of repeatedly formatting and parsing FEN. This is a wire-format contract, not a guarantee about JavaScript object size, native memory layout, network latency or compatibility with older releases.
+
+All four projects are MIT-licensed and can be used independently; choose only the components your application needs.
 
 ## Architecture
 
