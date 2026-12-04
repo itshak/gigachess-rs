@@ -66,8 +66,8 @@ const QUIET: &str = START;
 const IN_CHECK: &str = "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3";
 
 /// The FEN a pass from the start position produces: same pieces, Black to move,
-/// halfmove 1, and **fullmove 2** — a pass is a full move, whoever passed.
-const AFTER_WHITE_PASSES: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 2";
+/// halfmove 1, and **fullmove 1** — White's pass consumes one ply.
+const AFTER_WHITE_PASSES: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1";
 
 // ---------------------------------------------------------------------------
 // The word itself
@@ -118,7 +118,7 @@ fn a_pass_flips_the_turn_and_advances_the_clocks() {
     let mut b = board(QUIET);
     b.play(Move::NULL).expect("legal when not in check");
     assert_eq!(b.turn(), Color::Black);
-    assert_eq!(b.fullmove_number(), 2, "a pass is a full move");
+    assert_eq!(b.fullmove_number(), 1, "White does not complete a fullmove");
     assert_eq!(b.halfmove_clock(), 1);
     assert_eq!(b.to_fen(), AFTER_WHITE_PASSES);
 }
@@ -187,11 +187,23 @@ fn all_eight_entry_points_dispatch_a_null() {
         let mut b = board(QUIET);
         play(&mut b, Move::NULL).expect("legal pass");
         assert_eq!(b.to_fen(), AFTER_WHITE_PASSES, "{name} did not pass");
+        play(&mut b, Move::NULL).expect("legal Black pass");
+        assert_eq!(
+            b.to_fen(),
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 2 2",
+            "{name} Black pass"
+        );
     }
     for (name, make) in RAW {
         let mut b = board(QUIET);
         make(&mut b, Move::NULL);
         assert_eq!(b.to_fen(), AFTER_WHITE_PASSES, "{name} did not pass");
+        make(&mut b, Move::NULL);
+        assert_eq!(
+            b.to_fen(),
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 2 2",
+            "{name} Black pass"
+        );
     }
 }
 
@@ -247,8 +259,9 @@ fn a_pass_refreshes_checkers_for_the_new_side_to_move() {
     // This deliberately unreachable FEN has White already in check even
     // though Black is to move; only the explicitly permissive parser admits it.
     let mut b = gigachess::fen::parse_fen_allow_illegal(
-        "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR b KQkq - 1 3"
-    ).unwrap();
+        "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR b KQkq - 1 3",
+    )
+    .unwrap();
     assert!(!b.in_check(), "premise: Black is not in check");
     b.make_move_checkered(Move::NULL);
     assert_eq!(b.turn(), Color::White);
@@ -285,7 +298,10 @@ fn a_pass_after_a_cache_free_make_is_refused_while_in_check() {
 
     // Premise, in the exact terms of the bug: the cache says "not in check" while
     // a fresh computation says "in check". The two genuinely disagree here.
-    assert!(!b.in_check(), "premise: the stale cache reads as 'not in check'");
+    assert!(
+        !b.in_check(),
+        "premise: the stale cache reads as 'not in check'"
+    );
     assert!(
         b.attackers_to(b.king_square(Color::White).0, Color::Black, b.occupied()) != 0,
         "premise: a fresh computation says White IS in check"
@@ -316,7 +332,10 @@ fn a_fresh_cache_does_not_change_the_verdict() {
     b.play(mv("e7e5")).expect("... e5");
     b.play(mv("g2g4")).expect("2. g4");
     b.play(mv("d8h4")).expect("... Qh4+");
-    assert!(b.in_check(), "premise: the cache is fresh and reads in-check");
+    assert!(
+        b.in_check(),
+        "premise: the cache is fresh and reads in-check"
+    );
     for (name, play) in VALIDATING {
         let mut probe = b;
         assert!(play(&mut probe, Move::NULL).is_err(), "{name}");
@@ -397,7 +416,11 @@ fn passes_nest_and_restore_exactly() {
     for _ in 0..5 {
         undos.push(b.make_null_move().expect("legal"));
     }
-    assert_eq!(b.fullmove_number(), 6, "five passes advanced five full moves");
+    assert_eq!(
+        b.fullmove_number(),
+        3,
+        "five passes include two Black passes"
+    );
     for undo in undos.into_iter().rev() {
         b.unmake_null_move(undo);
     }
@@ -411,7 +434,7 @@ fn a_pass_undo_restores_the_fullmove_number() {
     // the fullmove number the pass advanced.
     let mut b = board(QUIET);
     let undo = b.make_null_move().expect("legal");
-    assert_eq!(b.fullmove_number(), 2);
+    assert_eq!(b.fullmove_number(), 1);
     b.unmake_null_move(undo);
     assert_eq!(b.fullmove_number(), 1);
     assert_eq!(b.turn(), Color::White);
@@ -425,11 +448,15 @@ fn a_pass_undo_restores_the_fullmove_number() {
 fn a_null_renders_as_two_dashes() {
     let b = board(QUIET);
     assert_eq!(
-        san::move_to_san(&b, Move::NULL).expect("always renders").as_str(),
+        san::move_to_san(&b, Move::NULL)
+            .expect("always renders")
+            .as_str(),
         "--"
     );
     assert_eq!(
-        san::move_to_san_body(&b, Move::NULL).expect("body").as_str(),
+        san::move_to_san_body(&b, Move::NULL)
+            .expect("body")
+            .as_str(),
         "--"
     );
 }
@@ -518,18 +545,25 @@ fn a_null_word_round_trips_through_movetext() {
     let bytes = database::parse_movetext_to_moves2(START, movetext).expect("parse");
     let words = words(&bytes);
     assert_eq!(words.len(), 3, "expected e4, pass, Nf3");
-    assert!(words.contains(&0xffff), "the pass was not encoded as 0xffff");
+    assert!(
+        words.contains(&0xffff),
+        "the pass was not encoded as 0xffff"
+    );
     assert_eq!(words[1], 0xffff, "the pass is the second ply");
 
     let rendered = database::moves2_to_san_movetext(START, &bytes, "1-0").expect("render");
-    assert_eq!(rendered, movetext, "a pass did not survive a PGN round trip");
+    assert_eq!(
+        rendered, movetext,
+        "a pass did not survive a PGN round trip"
+    );
     let reparsed = database::parse_movetext_to_moves2(START, &rendered).expect("reparse");
     assert_eq!(bytes, reparsed, "the re-encoded bytes differ");
 }
 
 #[test]
 fn a_pass_renders_as_dashes_and_is_not_dropped() {
-    let rendered = database::moves2_to_san_movetext(START, &0xffffu16.to_le_bytes(), "").expect("render");
+    let rendered =
+        database::moves2_to_san_movetext(START, &0xffffu16.to_le_bytes(), "").expect("render");
     assert_eq!(rendered, "1. --", "a pass must render as `--`");
 }
 
@@ -552,7 +586,7 @@ fn a_pass_bearing_game_keeps_hash_parity_at_every_ply() {
         mv("h5e5").word(), // Qxe5+, checking up the now-empty e-file
         mv("f8e7").word(), // Be7, the block
         mv("d2d4").word(),
-        0xffff,           // Black passes
+        0xffff, // Black passes
         mv("g1f3").word(),
     ];
     let mut b = board(START);
@@ -561,7 +595,11 @@ fn a_pass_bearing_game_keeps_hash_parity_at_every_ply() {
         b.play(m).unwrap_or_else(|_| panic!("ply {i} was refused"));
         assert_eq!(b.zobrist(), b.zobrist_full(), "hash drift at ply {i}");
     }
-    assert_eq!(b.turn(), Color::Black, "White played last, so Black is to move");
+    assert_eq!(
+        b.turn(),
+        Color::Black,
+        "White played last, so Black is to move"
+    );
 }
 
 #[test]
@@ -595,7 +633,10 @@ fn a_pass_produces_its_own_indexed_position() {
     let before_pass = b.zobrist();
     b.make_null_move().expect("legal");
     let after_pass = b.zobrist();
-    assert_ne!(before_pass, after_pass, "a pass must change the position hash");
+    assert_ne!(
+        before_pass, after_pass,
+        "a pass must change the position hash"
+    );
 
     // start, after e4, after the pass, after e5.
     assert_eq!(stats.len(), 4);
@@ -616,4 +657,39 @@ fn a_pass_encoded_from_a_compact_word_round_trips() {
     let back = database::parse_movetext_to_moves2(START, &rendered).expect("reparse");
     let back_words = words(&back);
     assert_eq!(back_words, stream, "the compact word did not round trip");
+}
+
+#[test]
+fn white_pass_keeps_pgn_fullmove_number() {
+    let text = "1. -- e5 2. Nf3 *";
+    let bytes = database::parse_movetext_to_moves2(START, text).unwrap();
+    assert_eq!(
+        database::moves2_to_san_movetext(START, &bytes, "*").unwrap(),
+        text
+    );
+}
+
+#[test]
+fn direct_null_entry_points_preserve_clocks_and_undo() {
+    for make in [
+        Board::make_null_move,
+        Board::make_null_move_hashed,
+        Board::make_null_move_checkered,
+        Board::make_null_move_fast,
+    ] {
+        for turn in ["w", "b"] {
+            for full in [42u16, 65534, 65535] {
+                let mut b = board(&format!("4k3/8/8/8/8/8/8/4K3 {turn} - - 65534 {full}"));
+                let original = b;
+                let undo = make(&mut b).unwrap();
+                assert_eq!(
+                    b.fullmove_number(),
+                    full.saturating_add(u16::from(turn == "b"))
+                );
+                assert_eq!(b.halfmove_clock(), 65535);
+                b.unmake_null_move(undo);
+                assert_eq!(b, original);
+            }
+        }
+    }
 }

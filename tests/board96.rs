@@ -104,14 +104,7 @@ fn saturating_clocks_restore_exactly() {
                     let mut c = b;
                     let undo = c.play(mv).unwrap();
                     assert_eq!(c.halfmove_clock(), 65535);
-                    assert_eq!(
-                        c.fullmove_number(),
-                        if turn == "b" || mv.is_null() {
-                            65535
-                        } else {
-                            full
-                        }
-                    );
+                    assert_eq!(c.fullmove_number(), if turn == "b" { 65535 } else { full });
                     assert!(c.to_board96().is_ok());
                     if mv.is_null() {
                         c.unmake_null_move(undo)
