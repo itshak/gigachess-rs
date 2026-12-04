@@ -97,7 +97,11 @@ fn js_v060_shared_replay_state_vectors() {
         assert_eq!(b.zobrist(), u64::from_str_radix(c[5], 16).unwrap(), "{row}");
         let trusted = replay_moves2_trusted(&start, &[m.word()], |_, _| Flow::Continue);
         assert_eq!(trusted, b);
-        b.unmake_move(m, u);
+        if m.is_null() {
+            b.unmake_null_move(u);
+        } else {
+            b.unmake_move(m, u);
+        }
         assert_eq!(b, start);
     }
 }

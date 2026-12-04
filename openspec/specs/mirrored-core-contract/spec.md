@@ -90,3 +90,7 @@ Both engines SHALL run reproducible shared golden fixtures and independent diffe
   UI-facing operations and bulk perft/PGN throughput. Rust-only shortcuts and
   JS-only wrappers are allowed, but never wire/rules disagreements.
 - **AND** the JavaScript library SHALL NOT require WebAssembly for its core API.
+
+#### Scenario: Null-move clocks
+- **WHEN** either side plays the null word
+- **THEN** turn flips, en passant clears, halfmove increments, and fullmove increments only after Black, with u16 saturation. Undo restores the previous state.
