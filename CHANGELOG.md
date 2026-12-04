@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.2.1] - 2026-11-29
+## [0.3.1] - 2026-12-04
+
+### Fixed
+- Null moves consume one ply: increment the halfmove clock, flip turn and increment the fullmove number only after Black passes. FEN, PGN and Board96 agree across Rust and TypeScript. Existing moves2 words, binary layout and Polyglot keys are unchanged. Replay affected histories to correct previously serialized fullmove counters.
+- Add independent expected-state vectors for White and Black passes, undo and clock saturation.
+
+## [0.3.0] - 2026-11-29
 
 ### Added
 - Explicit validated little-endian Board96 v1 encoding, decoding and direct logical field import; shared byte-exact TypeScript fixtures.

@@ -2552,8 +2552,7 @@ impl Board {
     ///
     /// Semantics mirror an ordinary move's state transition: castling rights are untouched, the
     /// en-passant square clears (any pending double push lapses), the halfmove clock advances and
-    /// the move always completes a full move (a pass is a move, not a half-move: after the pass
-    /// White is to move with the number advanced, whoever passed). The incremental Polyglot hash
+    /// the fullmove number advances only after Black passes. The incremental Polyglot hash
     /// and the cached `checkers` are maintained, so [`Board::zobrist`] still equals
     /// [`Board::zobrist_full`] and [`Board::in_check`] stays branch-free.
     ///
@@ -2618,10 +2617,8 @@ impl Board {
         }
         self.ep = NO_EP;
         self.halfmove = self.halfmove.saturating_add(1);
-        // A pass is a move, not a half-move: after the pass White is to move with the number
-        // advanced, whoever passed (this is what keeps FEN's "White to move" and number increments
-        // consistent).
-        self.fullmove = self.fullmove.saturating_add(1);
+        // A pass consumes one ply; as with ordinary moves only Black completes a fullmove.
+        self.fullmove = self.fullmove.saturating_add((us == Color::Black) as u16);
         self.set_turn(us.other());
         if HASH {
             self.hash ^= zobrist::turn_key();
