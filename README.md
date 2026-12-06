@@ -58,8 +58,41 @@
   pruning for database position search based on home-rank pawn invariance, material conservation,
   and promotion budgets; `replay_moves2_trusted` replays validated binary games with
   full cached position state and per-ply `Flow` callbacks.
+- **Attack geometry and SEE** — allocation-free warmed geometric attack counts, legal capture origins, pins, x-rays, discovered attacks and target-local exchange evaluation with configurable material units and explicit legal/geometric modes. See [native geometry and SEE](docs/native-geometry-see.md).
 - **Engine API** — `Board` is plain data and `Copy`; `pseudo_legal_moves()`
   for engines with their own legality filters.
+
+## Native attack geometry and static exchange evaluation
+
+Use these additive Rust APIs when implementing search predicates or analyzing a capture. They do not add state to Board96.
+
+```rust
+use gigachess::{fen::parse_fen, geometry, see, Color, Move, Square};
+
+let b = parse_fen("4k3/8/4p3/3p4/2P1P3/8/8/4K3 w - - 0 1").unwrap();
+let d5 = Square::from_alg("d5").unwrap();
+let c4 = Square::from_alg("c4").unwrap();
+let attackers = geometry::geometric_attackers(&b, d5, Color::White);
+assert_eq!(attackers.count_ones(), 2);
+assert_eq!(see::evaluate_at_least(&b, Move::capture(c4, d5),
+    see::MaterialValues::default(), see::ExchangeMode::Legal, 0), Some(true));
+```
+
+Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.4.0.
+
+## Explicit variant and native move facts
+
+Use `fen::parse_fen_with_variant(fen, Variant::Chess960)` for a
+castling-free Chess960 position or when authoritative ruleset metadata
+is available. `Board::variant()` and `Board::with_variant` use the
+existing Board96 v1 byte 78. Plain FEN is not a lossless serialization
+of variant identity; keep it alongside FEN or store Board96.
+
+`move_event::MoveEvent::from_validated` extracts native move facts
+from a pre-move board and trusted moves2 word without replaying or
+generating moves. Its legal/pseudo-legal alternatives validate untrusted
+input. Actual castling endpoints, capture square and resulting role are
+explicit. See [examples and semantics](docs/native-geometry-see.md).
 
 ## Board96 v1 — checked binary interchange
 
@@ -200,14 +233,14 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-gigachess = "0.2"
+gigachess = "0.4"
 ```
 
 To enable hardware BMI2 PEXT acceleration on supported x86_64 CPUs:
 
 ```toml
 [dependencies]
-gigachess = { version = "0.2", features = ["pext"] }
+gigachess = { version = "0.4", features = ["pext"] }
 ```
 
 ## Usage

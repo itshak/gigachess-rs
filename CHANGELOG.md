@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - release pending owner approval
+
 ### Added
-- Opt-in native geometric attack and defence queries, pin and x-ray relations, and target-local static exchange evaluation. Board96 and moves2 are unchanged.
+- Opt-in attack geometry, role counts, legal capture origins, absolute pin directions, lines, x-rays and discovered attacks.
+- Local material exchange evaluation with legal/geometric modes, configurable values, en passant, all promotions and exact threshold comparisons.
+- Shared portable conformance fixtures and independent reference oracles.
+- Existing Board96 and moves2 contracts are unchanged.
 
 - Explicit validated Standard/Chess960 construction with the existing variant byte, and native move-event facts for trusted replay or checked actions.
 

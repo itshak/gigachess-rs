@@ -1,0 +1,70 @@
+name: Native geometry release preflight (no publish)
+on:
+  push:
+    branches: [release/final-native-geometry-variant-0.4.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+            docs
+            assets
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - name: Verify package without publication
+        run: |
+          cargo package --locked
+          cargo package --list --locked
+          test -f target/package/gigachess-0.4.0/src/geometry.rs
+          test -f target/package/gigachess-0.4.0/src/see.rs
+          test -f target/package/gigachess-0.4.0/src/move_event.rs
+          test -f target/package/gigachess-0.4.0/docs/native-geometry-see.md
+      - name: Test packaged API and binary contracts
+        run: |
+          cd target/package/gigachess-0.4.0
+          cargo test --locked --test native_geometry_see --test native_variant_events --test board96 --test null_move
+      - name: External consumer against the packaged source
+        run: |
+          mkdir -p external-consumer/src
+          cat > external-consumer/Cargo.toml <<'MANIFEST'
+          [package]
+          name = "geometry-consumer"
+          version = "0.0.0"
+          edition = "2021"
+          [dependencies]
+          gigachess = { path = "../target/package/gigachess-0.4.0", version = "=0.4.0" }
+          MANIFEST
+          cat > external-consumer/src/main.rs <<'RUST'
+          use gigachess::{Board, Color, Move, Square, Variant, fen::parse_fen_with_variant, geometry, see, move_event::{MoveEvent, MoveAction}};
+          fn main() {
+              let b = parse_fen_with_variant("4k3/8/4p3/3p4/2P1P3/8/8/4K3 w - - 0 1", Variant::Chess960).unwrap();
+              let target = Square::from_alg("d5").unwrap();
+              let source = Square::from_alg("c4").unwrap();
+              assert_eq!(std::mem::size_of::<Board>(), 96);
+              assert_eq!(Board::from_board96(&b.to_board96().unwrap()).unwrap().to_fen(), b.to_fen());
+              assert_eq!(geometry::geometric_attackers(&b,target,Color::White).count_ones(),2);
+              let m=Move::capture(source,target);
+              assert_eq!(Move::from_word(m.word()),m);
+              assert_eq!(Board::from_board96(&b.to_board96().unwrap()).unwrap().variant(),Variant::Chess960);
+              let event=MoveEvent::legal(&b,m).unwrap();
+              assert!(matches!(event.action,MoveAction::Piece{captured:Some(c),..} if c.square==target));
+              assert_eq!(see::evaluate_at_least(&b,m,see::MaterialValues::default(),see::ExchangeMode::Legal,0),Some(true));
+          }
+          RUST
+          cargo run --manifest-path external-consumer/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-crate-no-publish
+          path: target/package/gigachess-0.4.0.crate

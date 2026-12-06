@@ -1,3 +1,13 @@
+# Upgrading from 0.3.1 to 0.4.0
+
+This release adds the opt-in geometry and see modules. Existing public APIs, the 96-byte Board96 v1 payload, moves2 encoding, Zobrist keys, null-move clocks and database formats are unchanged. No migration or re-index is required for valid 0.3.1 data.
+
+Use geometric attackers for attack/defence geometry independent of turn; use legal_capture_origins only for actual captures of the current side. SEE's Option distinguishes inadmissible captures from a zero score. Use evaluate_at_least for threshold-only decisions. See docs/native-geometry-see.md for detailed semantics and limitations.
+
+Explicit variant construction is additive. Existing FEN-only imports may have inferred the wrong identity, especially in castling-free Chess960. Recover it only from authoritative record metadata; never guess from piece placement. Board96 v1 already stores the bit and no migration is required for correctly identified positions. Exact variant-sensitive queries must include this bit separately from the unchanged position hashes. Replace downstream move-event reconstruction with move_event::MoveEvent::from_validated where the input has already been validated.
+
+The prior 0.3.1 correction to null-move clocks still applies if migrating from an earlier version.
+
 # Upgrading from 0.2.0 to 0.2.1
 
 The native Board remains 96 bytes and 32-byte aligned. Use
