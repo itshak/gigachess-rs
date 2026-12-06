@@ -241,6 +241,22 @@ fn independent_replay_geometry_and_exchange() {
                             "{} {m}",
                             b.to_fen()
                         );
+                        let score = see::evaluate(&b, m, v, Mode::Legal).unwrap();
+                        for threshold in [
+                            i32::MIN,
+                            -500,
+                            0,
+                            100,
+                            score.saturating_sub(1),
+                            score,
+                            score.saturating_add(1),
+                            i32::MAX,
+                        ] {
+                            assert_eq!(
+                                see::evaluate_at_least(&b, m, v, Mode::Legal, threshold),
+                                Some(score >= threshold)
+                            );
+                        }
                         checked += 1;
                     }
                 }
@@ -255,4 +271,206 @@ fn independent_replay_geometry_and_exchange() {
     eprintln!(
         "Compared {checked} legal initial captures with independent full-movegen exchange tree"
     );
+}
+
+#[test]
+fn shared_moves2_vectors_and_custom_values() {
+    let v = MaterialValues::default();
+    for row in include_str!("data/native-geometry-see-v1.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        let b = board(fields[0]);
+        let m = Move::from_word(fields[1].parse().unwrap());
+        let expected = |i: usize| fields[i].parse::<i32>().ok();
+        assert_eq!(see::evaluate(&b, m, v, Mode::Legal), expected(2), "{row}");
+        assert_eq!(
+            see::evaluate(&b, m, v, Mode::Geometric),
+            expected(3),
+            "{row}"
+        );
+    }
+    let b = board("1r5k/P7/8/8/8/8/8/7K w - - 0 1");
+    let custom = MaterialValues {
+        pawn: 40,
+        knight: 700,
+        bishop: 20,
+        rook: 60,
+        queen: 50,
+    };
+    assert_eq!(
+        see::evaluate_square(&b, s("b8"), custom, Mode::Legal),
+        Some(720)
+    );
+    assert_eq!(
+        see::evaluate(&b, mv("a7", "b8", Some(Role::Bishop)), custom, Mode::Legal),
+        Some(40)
+    );
+}
+
+#[test]
+fn null_and_chess960_transitions() {
+    let before = board("7k/8/8/8/8/8/8/2RKR3 w Q - 0 1");
+    let mut after = before;
+    let castle = mv("d1", "c1", None);
+    assert!(before.is_legal(castle));
+    assert_eq!(g::legal_capture_origins(&before, s("c1")), 0);
+    after.play(castle).unwrap();
+    assert_eq!(after.king_square(Color::White), s("c1"));
+    assert_eq!(
+        after.piece_at(s("d1")),
+        Some(Piece::new(Color::White, Role::Rook))
+    );
+    for target in (0..64).map(Square) {
+        for color in [Color::White, Color::Black] {
+            assert_eq!(
+                g::geometric_attackers(&after, target, color),
+                oracle_mask(&after, target, color)
+            );
+        }
+    }
+    let mut passed = after;
+    passed.make_null_move().unwrap();
+    for target in (0..64).map(Square) {
+        for color in [Color::White, Color::Black] {
+            assert_eq!(
+                g::geometric_attackers(&after, target, color),
+                g::geometric_attackers(&passed, target, color)
+            );
+            assert_eq!(
+                g::newly_uncovered_attackers(&after, &passed, target, color),
+                0
+            );
+        }
+    }
+}
+
+// Independent mailbox exchange tree: coordinate-stepped attacks, copied
+// piece arrays, no alpha-beta and no GigaChess movegen for recaptures.
+fn mailbox_attacked(pieces: &[Option<Piece>; 64], target: Square, color: Color) -> bool {
+    let occ = pieces
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.is_some())
+        .fold(0, |a, (i, _)| a | 1u64 << i);
+    pieces.iter().enumerate().any(|(i, p)| {
+        p.is_some_and(|p| p.color == color && oracle_attacks(Square(i as u8), target, p, occ))
+    })
+}
+fn mailbox_safe(pieces: &[Option<Piece>; 64], color: Color) -> bool {
+    let king = pieces
+        .iter()
+        .position(|&p| p == Some(Piece::new(color, Role::King)))
+        .unwrap();
+    !mailbox_attacked(pieces, Square(king as u8), color.other())
+}
+fn mailbox_reply(
+    pieces: [Option<Piece>; 64],
+    target: Square,
+    side: Color,
+    v: MaterialValues,
+    mode: Mode,
+) -> i32 {
+    let victim = pieces[target.index()].unwrap();
+    if victim.role == Role::King {
+        return 0;
+    }
+    let occ = pieces
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.is_some())
+        .fold(0, |a, (i, _)| a | 1u64 << i);
+    let mut best = 0;
+    for (i, p) in pieces.iter().enumerate() {
+        let Some(p) = *p else {
+            continue;
+        };
+        if p.color != side || !oracle_attacks(Square(i as u8), target, p, occ) {
+            continue;
+        }
+        let promotions = [Role::Queen, Role::Rook, Role::Bishop, Role::Knight];
+        let roles = if p.role == Role::Pawn && [0, 7].contains(&target.rank()) {
+            &promotions[..]
+        } else {
+            core::slice::from_ref(&p.role)
+        };
+        for &role in roles {
+            let mut next = pieces;
+            next[i] = None;
+            next[target.index()] = Some(Piece::new(side, role));
+            if (mode == Mode::Legal || p.role == Role::King) && !mailbox_safe(&next, side) {
+                continue;
+            }
+            let gain = v.value(victim.role) + v.value(role) - v.value(p.role);
+            best = best.max(gain - mailbox_reply(next, target, side.other(), v, mode));
+        }
+    }
+    best
+}
+#[test]
+fn independent_mailbox_exchange_modes() {
+    let v = MaterialValues::default();
+    for fen in [
+        "4r1k1/8/8/8/5p2/8/4N3/4K3 w - - 0 1",
+        "3rk3/3r4/8/3p4/2P1P3/3R4/3R4/4K3 w - - 0 1",
+        "4k3/8/4p3/3p4/2P1P3/8/8/4K3 w - - 0 1",
+        "1r5k/P7/8/8/8/8/8/7K w - - 0 1",
+        "7k/8/8/8/8/8/p7/1R5K b - - 0 1",
+        "4k3/8/8/8/8/4r3/4p3/4K3 w - - 0 1",
+    ] {
+        let b = board(fen);
+        let pieces: [Option<Piece>; 64] = std::array::from_fn(|i| b.piece_at(Square(i as u8)));
+        for m in b.pseudo_legal_moves() {
+            let Some(p) = pieces[m.from().index()] else {
+                continue;
+            };
+            let Some(victim) = pieces[m.to().index()] else {
+                continue;
+            };
+            if p.color == victim.color || victim.role == Role::King {
+                continue;
+            }
+            for mode in [Mode::Legal, Mode::Geometric] {
+                let result = m.promotion().unwrap_or(p.role);
+                let mut next = pieces;
+                next[m.from().index()] = None;
+                next[m.to().index()] = Some(Piece::new(p.color, result));
+                let expected = if (mode == Mode::Legal || p.role == Role::King)
+                    && !mailbox_safe(&next, p.color)
+                {
+                    None
+                } else {
+                    Some(
+                        v.value(victim.role) + v.value(result)
+                            - v.value(p.role)
+                            - mailbox_reply(next, m.to(), p.color.other(), v, mode),
+                    )
+                };
+                assert_eq!(
+                    see::evaluate(&b, m, v, mode),
+                    expected,
+                    "{fen} {m} {mode:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn shared_geometry_vectors() {
+    for row in include_str!("data/native-geometry-v1.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let f: Vec<_> = row.split('\t').collect();
+        let b = board(f[0]);
+        let target = s(f[1]);
+        let c = Color::from_char(f[2].chars().next().unwrap()).unwrap();
+        let bits = |i: usize| u64::from_str_radix(f[i], 16).unwrap();
+        assert_eq!(g::geometric_attackers(&b, target, c), bits(4), "{row}");
+        assert_eq!(g::legal_capture_origins(&b, target), bits(5), "{row}");
+        assert_eq!(g::xray_attackers(&b, target, c, bits(3)), bits(6), "{row}");
+        assert_eq!(g::absolute_pins(&b, c), (bits(7), bits(8)), "{row}");
+    }
 }

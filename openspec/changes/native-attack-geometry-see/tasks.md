@@ -4,5 +4,7 @@
 - [x] Prepare CI paired benchmark and documentation.
 - [ ] Complete cross-platform qualification and analyze latency.
 - [ ] Coordinate interfaces and obtain downstream acceptance.
-- [ ] Prepare cross-language conformance fixtures and follow-up API work.
+- [x] Prepare cross-language conformance fixtures and follow-up API work.
+- [x] Demonstrate threshold-query benefit and validate agreement with exact scores.
+- [ ] Obtain downstream API acceptance; JS and Swift wrapper implementation deferred to separate changes.
 - [ ] Obtain owner authorization for merge and package publication.

@@ -17,8 +17,36 @@ Example: `geometry::single_blocker_lines(board, target, attacker_color)`; filter
 ## SEE
 `see::evaluate(board, mv, MaterialValues::default(), ExchangeMode::Legal)` returns Option<i32> in caller-defined material units. Default P=100 N=320 B=330 R=500 Q=900. All values are nonnegative u16, king is never a material victim. `evaluate_square` chooses the best admissible initial capture to the square; None means no such capture, not zero. A negative result is a material deficit in this target-only model.
 Both sides may decline further recaptures; a first move is forced. All available recapture origins and promotions are considered, with alpha-beta pruning. Pins and check evasion constrain legal mode. Geometric mode ignores king safety for non-king moves but king captures always require a geometrically safe destination. Kings cannot be captured. Occupancy and attacker identities are updated at each capture; en passant removes its off-target victim. Quiet moves (including quiet promotions), castling and null moves are not SEE inputs. After the first capture, all captures land on the same occupied target, so further en passant cannot occur.
-The option to stop is modeled even in check: mate, forced evasions elsewhere, positional compensation and tactics away from the target are outside the model. No engine-evaluation or sacrifice-soundness claims. The exact target-local tree can have variable runtime; measure pathological branching before choosing it in latency-sensitive search paths. No dedicated threshold API until evidence justifies it.
+The option to stop is modeled even in check: mate, forced evasions elsewhere, positional compensation and tactics away from the target are outside the model. No engine-evaluation or sacrifice-soundness claims. The exact target-local tree can have variable runtime; measure pathological branching before choosing it in latency-sensitive search paths. `evaluate_at_least(board, mv, values, mode, threshold)` returns Option<bool>, using a null-window exchange tree without computing the full exact value. It agrees with exact-score comparison, including thresholds outside the score range. On the local 1,010-capture replay fixture, exact comparison against zero took 132.54 µs per batch and null-window comparison 100.27 µs, with identical result checksums (24.4% lower latency, 1.32× faster). Cross-platform measurements are required before final performance acceptance.
 ## Cross-language
-Rust is first. JS has existing attacks.ts/nativeMovegen96.ts and Board96; Swift has Board.swift and Moves2Codec.swift. Neither needs a wire-format change. Port API semantics and add common FEN/moves2/output vectors before exposing equivalents. Avoid exposing a subtly different SEE approximation under the same name.
+Rust is first. JS already has attackersTo, rookAttacks, bishopAttacks, queenAttacks, knightAttacks, kingAttacks, pawnAttacks, between, lineRay and a native Board96 representation. Port wrappers using those primitives and implement the same local exchange semantics using native JS bitboards. Swift is already a Rust C-ABI wrapper (gigachess-ffi currently pins 0.3.1); expose thin FFI wrappers with caller-owned buffers for line triples and explicit validity/status for optional SEE results, then map into Swift value types. No independent Swift exchange engine is required. Neither needs a wire-format change.
+
+Shared conformance fixtures: tests/data/native-geometry-v1.tsv and tests/data/native-geometry-see-v1.tsv. These use FEN, canonical a1=0 bitboards and moves2 words, explicit color names and expected outcomes for both exchange modes. Port these unchanged; account for any JS color enum representation differences at the boundary. No JS/Swift production API changes are included in this Rust candidate. Avoid exposing a subtly different SEE approximation under the same name.
 ## Qualification and release
-Candidate is experimental until six-platform independent tests, existing regression suites and pinned paired ABBA measurements are accepted. New primitive timings are absolute (the baseline lacks the API). Existing workloads are identical baseline/candidate. No performance claim until results are available. After downstream API review and owner approval, merge then publish an additive 0.3.x Rust release, update pinned downstream dependencies, then qualify and release JS/Swift counterparts separately if needed.
+Candidate is experimental until six-platform independent tests, existing regression suites and pinned paired ABBA measurements are accepted. New primitive timings are absolute (the baseline lacks the API). Existing workloads are identical baseline/candidate. No performance claim until results are available. After downstream API review and owner approval, merge then publish a new additive feature release (recommended 0.4.0, owner decides), update pinned downstream dependencies, then qualify and release JS/Swift counterparts separately if needed.
+
+## Downstream integration examples
+
+```rust
+use gigachess::{Board, Color, Move, Role, Square, geometry, see};
+
+fn attack_filter(board: &Board, target: Square, color: Color) -> bool {
+    geometry::attacker_counts(board, target, color)[Role::Knight.index()] >= 2
+}
+
+fn materially_nonnegative_capture(board: &Board, mv: Move) -> bool {
+    see::evaluate_at_least(
+        board, mv, see::MaterialValues::default(), see::ExchangeMode::Legal, 0
+    ) == Some(true)
+}
+
+fn line_motif_candidates(board: &Board, target: Square, color: Color) {
+    for relation in geometry::single_blocker_lines(board, target, color) {
+        let _near = board.piece_at(relation.blocker);
+        let _far = board.piece_at(relation.target);
+        // Downstream matcher chooses ownership, value and motif conditions.
+    }
+}
+```
+
+A database planner can run cheap occupancy/metadata/geometry filters before invoking SEE on surviving candidates. Do not call SEE at every ply when the query does not require exchange analysis. A legal-capture result only refers to the current side to move; a geometric count can refer to either side at any position.

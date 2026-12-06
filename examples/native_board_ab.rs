@@ -5,11 +5,11 @@ use std::{hint::black_box, time::Instant};
 fn bench(mut work: impl FnMut() -> u64, name: &str, reps: usize) {
     black_box(work());
     let mut samples = [0u128; 7];
-    let mut checksum = 0;
+    let mut checksum = 0u64;
     for t in &mut samples {
         let now = Instant::now();
         for _ in 0..reps {
-            checksum ^= black_box(work());
+            checksum = checksum.wrapping_add(black_box(work()));
         }
         *t = now.elapsed().as_nanos();
     }

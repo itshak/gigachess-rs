@@ -55,11 +55,22 @@ fn main() {
         });
     }
     let mut boards = Vec::new();
+    let mut captures = Vec::new();
     let mut b = Board::startpos();
     let mut seed = 0x13ab12deu64;
     for _ in 0..256 {
         boards.push(b);
         let m = b.legal_moves();
+        for &mv in &m {
+            if b.piece_at(mv.to()).is_some_and(|p| p.color != b.turn())
+                || (b
+                    .piece_at(mv.from())
+                    .is_some_and(|p| p.role == gigachess::Role::Pawn)
+                    && mv.from().file() != mv.to().file())
+            {
+                captures.push((b, mv));
+            }
+        }
         if m.is_empty() {
             b = Board::startpos();
             continue;
@@ -100,5 +111,34 @@ fn main() {
                     .unwrap_or(0) as u64
             })
             .fold(0, u64::wrapping_add)
+    });
+
+    println!("# replay capture candidates: {}", captures.len());
+    measure("see-replay-captures", 100, || {
+        captures
+            .iter()
+            .map(|(b, m)| {
+                see::evaluate(black_box(b), black_box(*m), values, ExchangeMode::Legal).unwrap_or(0)
+                    as u64
+            })
+            .fold(0, u64::wrapping_add)
+    });
+    measure("see-replay-exact-ge-zero", 100, || {
+        captures
+            .iter()
+            .map(|(b, m)| {
+                see::evaluate(black_box(b), black_box(*m), values, ExchangeMode::Legal)
+                    .is_some_and(|s| s >= 0) as u64
+            })
+            .sum()
+    });
+    measure("see-replay-threshold-ge-zero", 100, || {
+        captures
+            .iter()
+            .map(|(b, m)| {
+                see::evaluate_at_least(black_box(b), black_box(*m), values, ExchangeMode::Legal, 0)
+                    .unwrap_or(false) as u64
+            })
+            .sum()
     });
 }

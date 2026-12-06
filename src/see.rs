@@ -166,18 +166,20 @@ fn reply(
     best
 }
 
-/// Forced first capture by side to move, followed by optimal optional
-/// recaptures on its destination. Returns net material gain for the mover.
-/// None means the first move is not an admissible capture (null, quiet,
-/// castling, malformed or disallowed by the chosen mode).
-/// Both sides may stop the exchange even in check. No other moves, positional
-/// evaluation, mate or tactical consequences outside this square are modeled.
-pub fn evaluate(
+struct InitialCapture {
+    position: Position,
+    side: Color,
+    result: Role,
+    target: Square,
+    gain: i32,
+}
+
+fn prepare_capture(
     board: &Board,
     mv: Move,
     values: MaterialValues,
     mode: ExchangeMode,
-) -> Option<i32> {
+) -> Option<InitialCapture> {
     if mv.is_null() || !board.is_pseudo_legal(mv) {
         return None;
     }
@@ -206,7 +208,73 @@ pub fn evaluate(
         return None;
     }
     let gain = values.value(victim) + values.value(result) - values.value(piece.role);
-    Some(gain - reply(pos, to, side.other(), result, values, mode, -LIMIT, LIMIT))
+    Some(InitialCapture {
+        position: pos,
+        side,
+        result,
+        target: to,
+        gain,
+    })
+}
+
+/// Forced first capture by side to move, followed by optimal optional
+/// recaptures on its destination. Returns net material gain for the mover.
+/// None means the first move is not an admissible capture (null, quiet,
+/// castling, malformed or disallowed by the chosen mode).
+/// Both sides may stop the exchange even in check. No other moves, positional
+/// evaluation, mate or tactical consequences outside this square are modeled.
+pub fn evaluate(
+    board: &Board,
+    mv: Move,
+    values: MaterialValues,
+    mode: ExchangeMode,
+) -> Option<i32> {
+    let c = prepare_capture(board, mv, values, mode)?;
+    Some(
+        c.gain
+            - reply(
+                c.position,
+                c.target,
+                c.side.other(),
+                c.result,
+                values,
+                mode,
+                -LIMIT,
+                LIMIT,
+            ),
+    )
+}
+
+/// Tests the same score as evaluate against a threshold using a null window.
+/// None means the initial capture is inadmissible, not a failed threshold.
+pub fn evaluate_at_least(
+    board: &Board,
+    mv: Move,
+    values: MaterialValues,
+    mode: ExchangeMode,
+    threshold: i32,
+) -> Option<bool> {
+    let c = prepare_capture(board, mv, values, mode)?;
+    let bound = i64::from(c.gain) - i64::from(threshold);
+    if bound < 0 {
+        return Some(false);
+    }
+    if bound >= i64::from(LIMIT) {
+        return Some(true);
+    }
+    let bound = bound as i32;
+    Some(
+        reply(
+            c.position,
+            c.target,
+            c.side.other(),
+            c.result,
+            values,
+            mode,
+            bound,
+            bound + 1,
+        ) <= bound,
+    )
 }
 
 /// Best forced initial capture to target by side to move, including promotion
