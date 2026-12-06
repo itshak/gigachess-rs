@@ -632,6 +632,23 @@ impl Board {
         }
     }
 
+    /// The en-passant target only when the side to move has a legal EP
+    /// capture. Unlike Polyglot relevance, this checks king safety, including
+    /// discovered checks caused by removing both pawns. No full move generation.
+    #[inline]
+    pub fn legal_en_passant(&self) -> Option<Square> {
+        let target = self.en_passant()?;
+        let mut candidates = PAWN_ATT[self.turn().other().index()][target.index()]
+            & self.piece_bb(self.turn(), Role::Pawn);
+        while candidates != 0 {
+            let from = Square(pop_lsb(&mut candidates));
+            if self.is_legal(Move::quiet(from, target)) {
+                return Some(target);
+            }
+        }
+        None
+    }
+
     /// Halfmove clock (plies since the last pawn move or capture).
     #[inline(always)]
     pub fn halfmove_clock(&self) -> u16 {
@@ -663,13 +680,8 @@ impl Board {
         if !self.ep_relevant(self.ep, self.turn()) {
             return self.hash;
         }
-        let mut candidate_pawns = PAWN_ATT[self.turn().other().index()][self.ep as usize]
-            & self.piece_bb(self.turn(), Role::Pawn);
-        while candidate_pawns != 0 {
-            let from = pop_lsb(&mut candidate_pawns);
-            if self.is_legal(Move::quiet(Square(from), Square(self.ep))) {
-                return self.hash;
-            }
+        if self.legal_en_passant().is_some() {
+            return self.hash;
         }
         // Polyglot hashes geometrically capturable EP, even when a pin or
         // discovered check makes all such captures illegal for repetition.

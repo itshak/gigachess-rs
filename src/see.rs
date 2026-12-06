@@ -265,16 +265,15 @@ pub fn evaluate_at_least(
     )
 }
 
-/// Best forced initial capture to target by side to move, including promotion
-/// choices and en passant. None if no admissible capture. May be negative.
-pub fn evaluate_square(
+// Shared initial-capture candidates for exact and threshold square evaluation.
+// Returning false from the visitor stops enumeration after a proven result.
+#[inline]
+fn visit_square_moves(
     board: &Board,
     target: Square,
-    values: MaterialValues,
-    mode: ExchangeMode,
-) -> Option<i32> {
+    mut visit: impl FnMut(Move) -> bool,
+) -> Option<()> {
     let mut origins = crate::geometry::geometric_attackers(board, target, board.turn());
-    let mut best = None;
     while origins != 0 {
         let from = Square(pop_lsb(&mut origins));
         let role = board.piece_at(from)?.role;
@@ -285,10 +284,56 @@ pub fn evaluate_square(
         };
         for &r in outcomes {
             let promo = if r != role { Some(r) } else { None };
-            if let Some(value) = evaluate(board, Move::new(from, target, promo), values, mode) {
-                best = Some(best.map_or(value, |previous: i32| previous.max(value)));
+            if !visit(Move::new(from, target, promo)) {
+                return Some(());
             }
         }
     }
+    Some(())
+}
+
+/// Best forced initial capture to target by side to move, including promotion
+/// choices and en passant. None if no admissible capture. May be negative.
+pub fn evaluate_square(
+    board: &Board,
+    target: Square,
+    values: MaterialValues,
+    mode: ExchangeMode,
+) -> Option<i32> {
+    let mut best = None;
+    visit_square_moves(board, target, |mv| {
+        if let Some(value) = evaluate(board, mv, values, mode) {
+            best = Some(best.map_or(value, |previous: i32| previous.max(value)));
+        }
+        true
+    })?;
     best
+}
+
+/// Tests whether the best admissible initial capture to this square meets
+/// the threshold. Equivalent to evaluate_square(...).map(|v| v >= threshold).
+/// None means no admissible capture, not a failed threshold. Stops on the
+/// first successful capture and uses the bounded exchange search.
+pub fn evaluate_square_at_least(
+    board: &Board,
+    target: Square,
+    values: MaterialValues,
+    mode: ExchangeMode,
+    threshold: i32,
+) -> Option<bool> {
+    let mut result = None;
+    visit_square_moves(board, target, |mv| {
+        match evaluate_at_least(board, mv, values, mode, threshold) {
+            Some(true) => {
+                result = Some(true);
+                false
+            }
+            Some(false) => {
+                result = Some(false);
+                true
+            }
+            None => true,
+        }
+    })?;
+    result
 }

@@ -229,6 +229,13 @@ fn independent_replay_geometry_and_exchange() {
                     }
                 }
                 let moves = b.legal_moves();
+                assert_eq!(
+                    b.legal_en_passant(),
+                    b.en_passant()
+                        .filter(|&target| moves.iter().any(|m| m.to() == target
+                            && m.from().file() != target.file()
+                            && b.piece_at(m.from()).is_some_and(|p| p.role == Role::Pawn)))
+                );
                 if moves.is_empty() {
                     break;
                 }
@@ -472,5 +479,54 @@ fn shared_geometry_vectors() {
         assert_eq!(g::legal_capture_origins(&b, target), bits(5), "{row}");
         assert_eq!(g::xray_attackers(&b, target, c, bits(3)), bits(6), "{row}");
         assert_eq!(g::absolute_pins(&b, c), (bits(7), bits(8)), "{row}");
+    }
+}
+
+#[test]
+fn square_threshold_matches_exact_capture_selection() {
+    let values = [
+        MaterialValues::default(),
+        MaterialValues {
+            pawn: 1,
+            knight: 3,
+            bishop: 3,
+            rook: 5,
+            queen: 9,
+        },
+    ];
+    for fen in [
+        "4r1k1/8/8/8/5p2/8/4N3/4K3 w - - 0 1",
+        "3rk3/3r4/8/3p4/2P1P3/3R4/3R4/4K3 w - - 0 1",
+        "1r5k/P7/8/8/8/8/8/7K w - - 0 1",
+        "7k/8/8/8/8/8/p7/1R5K b - - 0 1",
+        "k7/8/8/r4pPK/8/8/8/8 w - f6 0 1",
+        "k7/8/8/5pP1/8/8/8/7K w - f6 0 1",
+        "4k3/8/8/8/8/4r3/4p3/4K3 w - - 0 1",
+    ] {
+        let b = board(fen);
+        for v in values {
+            for mode in [Mode::Legal, Mode::Geometric] {
+                for target in (0..64).map(Square) {
+                    let exact = see::evaluate_square(&b, target, v, mode);
+                    let score = exact.unwrap_or(0);
+                    for threshold in [
+                        i32::MIN,
+                        -100,
+                        0,
+                        100,
+                        score.saturating_sub(1),
+                        score,
+                        score.saturating_add(1),
+                        i32::MAX,
+                    ] {
+                        assert_eq!(
+                            see::evaluate_square_at_least(&b, target, v, mode, threshold),
+                            exact.map(|x| x >= threshold),
+                            "{fen} {target:?} {mode:?} {threshold}"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

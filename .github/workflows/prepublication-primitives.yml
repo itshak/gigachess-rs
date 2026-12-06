@@ -1,0 +1,34 @@
+name: Prepublication chess primitive qualification
+on:
+  push:
+    branches: [experiment/p0-prepublication-primitives]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  primitives:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+            docs
+            assets
+            openspec
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - run: cargo +1.97.1 test --release --locked --test repetition_parity --test native_geometry_see --test native_variant_events
+      - run: cargo +1.97.1 test --release --locked --all-features

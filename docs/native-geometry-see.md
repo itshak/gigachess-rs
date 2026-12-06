@@ -136,3 +136,14 @@ Board96.fromFen(fen,true); an explicit Standard override must validate active
 castling geometry, not reject merely because legacy inference returned true.
 Swift can expose explicit variant through its Rust FFI or existing checked
 Board96 payload constructor. No wire bump is required.
+
+## Additive pre-publication primitives (0.4.1 candidate)
+
+`Board::legal_en_passant()` returns the stored target only if at least
+one legal capture exists. It reuses the repetition-key legality path,
+not a full legal move list. Polyglot, Board96 and moves2 remain unchanged.
+
+`see::evaluate_square_at_least` uses the same initial capture candidates,
+promotion choices, modes and threshold semantics as exact square SEE.
+None is no admissible capture, Some(false) is an admissible exchange below
+the requested threshold. It stops once any candidate meets the threshold.

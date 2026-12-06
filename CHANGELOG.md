@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Expose legal-only en-passant identity without generating a full move list.
+- Add square-level threshold SEE with the same capture, promotion and EP semantics as exact square SEE.
+- Preserve Board96, moves2 and existing Polyglot/repetition identities.
+
 ## [0.4.0] - release pending owner approval
 
 ### Added

@@ -103,3 +103,30 @@ fn js_rust_shared_golden_position_keys_and_packed_moves() {
         assert_eq!(actual, expected, "{id}");
     }
 }
+
+#[test]
+fn legal_ep_matches_full_legal_move_oracle() {
+    use gigachess::{fen::parse_fen_with_variant, Role, Variant};
+    for (fen, expected) in [
+        ("k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", None),
+        ("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", Some(sq("d6"))),
+        ("k7/8/8/r4pPK/8/8/8/8 w - f6 0 1", None),
+        ("4k3/8/8/3pP3/4K3/8/8/8 w - d6 0 1", Some(sq("d6"))),
+        ("4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1", Some(sq("d3"))),
+        ("8/8/8/8/P7/8/8/K6k b - a3 0 1", None),
+        ("4k3/8/8/8/8/8/8/4K3 w - - 0 1", None),
+    ] {
+        for variant in [Variant::Standard, Variant::Chess960] {
+            let b = parse_fen_with_variant(fen, variant).unwrap();
+            let oracle = b.en_passant().filter(|target| {
+                b.legal_moves().iter().any(|m| {
+                    m.to() == *target
+                        && m.from().file() != target.file()
+                        && b.piece_at(m.from()).is_some_and(|p| p.role == Role::Pawn)
+                })
+            });
+            assert_eq!(oracle, expected, "{fen} {variant:?}");
+            assert_eq!(b.legal_en_passant(), oracle);
+        }
+    }
+}
