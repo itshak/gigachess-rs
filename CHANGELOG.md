@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - pending authorization
+
 - Expose legal-only en-passant identity without generating a full move list.
 - Add square-level threshold SEE with the same capture, promotion and EP semantics as exact square SEE.
 - Preserve Board96, moves2 and existing Polyglot/repetition identities.
+- Independent generated EP, square exchange and terminal-fact tests.
+- Remove obsolete tracked source backup; release requires exact qualification, explicit dispatch and protected environment approval.
 
-## [0.4.0] - release pending owner approval
+## [0.4.0] - 2026-12-06
 
 ### Added
 - Opt-in attack geometry, role counts, legal capture origins, absolute pin directions, lines, x-rays and discovered attacks.

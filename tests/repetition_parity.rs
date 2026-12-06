@@ -130,3 +130,86 @@ fn legal_ep_matches_full_legal_move_oracle() {
         }
     }
 }
+
+#[test]
+fn independent_ep_movegen_acceptance() {
+    use gigachess::{fen::parse_fen_with_variant, Board, Role, Variant};
+    fn expected(b: &Board) -> Option<gigachess::Square> {
+        let t = b.en_passant()?;
+        b.legal_moves()
+            .iter()
+            .any(|m| {
+                m.to() == t
+                    && m.from().file() != t.file()
+                    && b.piece_at(m.from()).is_some_and(|p| p.role == Role::Pawn)
+                    && b.piece_at(t).is_none()
+            })
+            .then_some(t)
+    }
+    let mut checked = 0;
+    let mut with_ep = 0;
+    let mut legal_ep = 0;
+    let mut check = |b: &Board| {
+        let e = expected(b);
+        assert_eq!(b.legal_en_passant(), e, "{}", b.to_fen());
+        checked += 1;
+        with_ep += usize::from(b.en_passant().is_some());
+        legal_ep += usize::from(e.is_some());
+    };
+    for (fen, yes) in [
+        ("k7/8/8/5pP1/8/8/8/7K w - f6 0 1", true),
+        ("k7/8/8/r4pPK/8/8/8/8 w - f6 0 1", false),
+        ("k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", false),
+        ("k3r3/8/8/2PpP3/8/8/8/4K3 w - d6 0 1", true),
+        ("k7/8/8/3pP3/4K3/8/8/8 w - d6 0 1", true),
+        ("8/8/8/4k3/3Pp3/8/8/K7 b - d3 0 1", true),
+        ("8/8/8/8/R4Ppk/8/8/K7 b - f3 0 1", false),
+        ("4k3/8/8/8/3Pp3/8/8/K3R3 b - d3 0 1", false),
+        ("k7/8/8/5p2/8/8/8/7K w - f6 0 1", false),
+        ("k7/8/8/8/8/8/8/7K w - - 0 1", false),
+    ] {
+        for variant in [Variant::Standard, Variant::Chess960] {
+            let b = parse_fen_with_variant(fen, variant).unwrap();
+            assert_eq!(expected(&b).is_some(), yes, "{fen}");
+            check(&b);
+        }
+    }
+    let mut seed = 0x612e7f332a9b5d23u64;
+    for (fen, variant) in [
+        (
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            Variant::Standard,
+        ),
+        (
+            "nbrknrbq/pppppppp/8/8/8/8/PPPPPPPP/NBRKNRBQ w KQkq - 0 1",
+            Variant::Chess960,
+        ),
+    ] {
+        for _ in 0..16 {
+            let mut b = parse_fen_with_variant(fen, variant).unwrap();
+            for _ in 0..96 {
+                check(&b);
+                let m = b.legal_moves();
+                // Check every available double push, not just sampled moves.
+                for &mv in &m {
+                    if b.piece_at(mv.from()).is_some_and(|p| p.role == Role::Pawn)
+                        && mv.from().rank().abs_diff(mv.to().rank()) == 2
+                    {
+                        let mut a = b;
+                        a.play(mv).unwrap();
+                        check(&a);
+                    }
+                }
+                if m.is_empty() {
+                    break;
+                }
+                seed ^= seed << 13;
+                seed ^= seed >> 7;
+                seed ^= seed << 17;
+                b.play(m[seed as usize % m.len()]).unwrap();
+            }
+        }
+    }
+    assert!(with_ep > 100 && legal_ep > 10);
+    eprintln!("EP oracle: {checked} positions, {with_ep} with EP target, {legal_ep} legal EP");
+}

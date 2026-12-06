@@ -1,96 +1,122 @@
-name: Release
-
+name: Release (manual approval only)
 on:
-  push:
-    tags:
-      - "v*"
-
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact Cargo version (without v)
+        required: true
+        type: string
+      source:
+        description: Owner and P0 authorized full commit SHA
+        required: true
+        type: string
+      qualification_run:
+        description: Successful exact-source prepublication workflow run ID
+        required: true
+        type: string
 permissions:
-  contents: write
-
+  contents: read
+concurrency:
+  group: crates-io-release
+  cancel-in-progress: false
 jobs:
-  publish:
-    name: Build, Test & Publish to crates.io
-    runs-on: ubuntu-latest
+  verify:
+    if: github.ref == 'refs/heads/main' && github.actor == 'itshak' && github.triggering_actor == 'itshak'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      SOURCE: ${{ inputs.source }}
+      QUALIFICATION_RUN: ${{ inputs.qualification_run }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Verify Tag matches Cargo.toml version
-        id: version
-        run: |
-          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
-          CARGO_VERSION=$(cargo read-manifest | jq -r .version)
-          echo "Tag version: $TAG_VERSION"
-          echo "Cargo version: $CARGO_VERSION"
-          if [ "$TAG_VERSION" != "$CARGO_VERSION" ]; then
-            echo "::error::Tag version ($TAG_VERSION) does not match Cargo.toml version ($CARGO_VERSION)"
-            exit 1
-          fi
-          echo "VERSION=$TAG_VERSION" >> $GITHUB_OUTPUT
-
-      - name: Extract changelog for this version
-        id: changelog
-        run: |
-          VERSION="${{ steps.version.outputs.VERSION }}"
-          if [ -f CHANGELOG.md ]; then
-            CHANGELOG=$(awk "/^## \[${VERSION}\]/{flag=1; next} /^## \[/{flag=0} flag" CHANGELOG.md)
-          else
-            CHANGELOG="Release v${VERSION}"
-          fi
-          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-          echo "$CHANGELOG" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Verify Tests Pass
-        run: cargo test --locked --release --all-features
-
-      - name: Dry-Run Publish
-        run: cargo publish --dry-run --locked
-
-      - name: Publish to crates.io
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-          VERSION: ${{ steps.version.outputs.VERSION }}
-        run: |
-          if [ -z "${{ secrets.CARGO_REGISTRY_TOKEN }}" ]; then
-            echo "::error::CARGO_REGISTRY_TOKEN secret is not set in GitHub repository settings."
-            exit 1
-          fi
-          # crates.io versions are immutable, so re-running a tag's workflow
-          # (a moved or re-pushed tag) would otherwise fail on a version that is
-          # already out. crates.io has no "unpublish", only "yank", so treat an
-          # already-present version as done and say so plainly rather than
-          # reporting a failure that needs no action.
-          if curl -sf -H "Authorization: ${{ secrets.CARGO_REGISTRY_TOKEN }}" \
-               "https://crates.io/api/v1/crates/gigachess/$VERSION" > /dev/null; then
-            echo "::notice::gigachess $VERSION is already on crates.io; nothing to publish."
-            exit 0
-          fi
-          cargo publish --locked
-
-      - name: Verify published crate
-        env:
-          VERSION: ${{ steps.version.outputs.VERSION }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require exact authorized tag and successful qualification
+        shell: bash
         run: |
           set -euo pipefail
-          for attempt in {1..18}; do
-            if curl -fsSL https://index.crates.io/gi/ga/gigachess | jq -e --arg v "$VERSION" 'select(.vers == $v and .yanked == false)' >/dev/null; then
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$QUALIFICATION_RUN" =~ ^[0-9]+$ ]]
+          test "$SOURCE" = "$GITHUB_SHA"
+          test "$SOURCE" = "$(git rev-parse HEAD)"
+          test "$SOURCE" = "$(git rev-parse "refs/tags/v$VERSION^{commit}")"
+          test "$VERSION" = "$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/prepublication-primitives.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN/jobs?per_page=100" | jq -e '
+            [.jobs[] | select(.conclusion=="success") | .name] as $passed |
+            ["primitives (ubuntu-24.04)","primitives (ubuntu-24.04-arm)","primitives (windows-2025)","primitives (windows-11-arm)","primitives (macos-15)","primitives (macos-15-intel)","package"] - $passed | length == 0'
+          mkdir -p "$RUNNER_TEMP/verified"
+          gh run download "$QUALIFICATION_RUN" -n "verified-crate-$VERSION" -D "$RUNNER_TEMP/verified"
+          cd "$RUNNER_TEMP/verified"
+          test "$(cat commit.txt)" = "$SOURCE"
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authorized-verified-crate
+          path: ${{ runner.temp }}/verified/
+          if-no-files-found: error
+  publish:
+    needs: verify
+    environment: crates-io-release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      SOURCE: ${{ inputs.source }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: authorized-verified-crate
+          path: ${{ runner.temp }}/verified
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Reproduce the qualified archive before registry authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(cat "$RUNNER_TEMP/verified/commit.txt")" = "$SOURCE"
+          (cd "$RUNNER_TEMP/verified" && sha256sum --check SHA256SUMS)
+          # Re-check remote tag after the approval delay.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)" = "$SOURCE"
+          cargo +1.97.1 package --locked
+          cmp "target/package/gigachess-$VERSION.crate" "$RUNNER_TEMP/verified/gigachess-$VERSION.crate"
+      - name: Obtain short-lived crates.io token
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish exact version
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +1.97.1 publish --locked
+      - name: Verify published archive and registry checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/verified/gigachess-$VERSION.crate"
+          checksum="$(sha256sum "$archive" | cut -d' ' -f1)"
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error --location "https://index.crates.io/gi/ga/gigachess" | jq -e --arg v "$VERSION" --arg sha "$checksum" 'select(.vers==$v and .cksum==$sha and .yanked==false)' >/dev/null &&
+               curl --fail --silent --show-error --location "https://static.crates.io/crates/gigachess/gigachess-$VERSION.crate" -o "$RUNNER_TEMP/published.crate"; then
+              cmp "$archive" "$RUNNER_TEMP/published.crate"
+              sha256sum "$RUNNER_TEMP/published.crate"
+              gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --generate-notes
               exit 0
             fi
             sleep 5
           done
           exit 1
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: v${{ steps.version.outputs.VERSION }}
-          body: ${{ steps.changelog.outputs.CHANGELOG }}
-          generate_release_notes: true
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,7 +1,7 @@
 name: Prepublication chess primitive qualification
 on:
   push:
-    branches: [experiment/p0-prepublication-primitives]
+    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +15,10 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -30,5 +33,100 @@ jobs:
             openspec
           persist-credentials: false
       - run: rustup toolchain install 1.97.1 --profile minimal
-      - run: cargo +1.97.1 test --release --locked --test repetition_parity --test native_geometry_see --test native_variant_events
-      - run: cargo +1.97.1 test --release --locked --all-features
+      - name: Independent EP, square SEE and move facts
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/candidate.txt
+          rustc +1.97.1 -vV > evidence/environment.txt
+          cargo +1.97.1 test --release --locked --test repetition_parity --test native_geometry_see --test native_variant_events -- --nocapture 2>&1 | tee evidence/targeted.txt
+      - name: Existing regression suites
+        run: cargo +1.97.1 test --release --locked --all-features 2>&1 | tee evidence/regression.txt
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ad4d70bff2353e1bcab69f8e34681b4986f2a7ba
+          path: baseline
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - name: Compare exact published 0.4.0 source and candidate
+        run: |
+          git -C baseline rev-parse HEAD > evidence/baseline.txt
+          cp examples/native_board_ab.rs examples/native_geometry_ab.rs baseline/examples/
+          cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab --example prepublication_ab
+          (cd baseline && cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab)
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          for pair in baseline:1 candidate:1 candidate:2 baseline:2; do
+            side=${pair%:*}; round=${pair#*:}
+            dir=target/release/examples
+            if [[ "$side" == baseline ]]; then dir="baseline/$dir"; fi
+            "$dir/native_board_ab$ext" > "evidence/$side-core-$round.tsv"
+            "$dir/native_geometry_ab$ext" > "evidence/$side-geometry-$round.tsv"
+          done
+          for pair in baseline:2 candidate:1 candidate:2; do
+            side=${pair%:*}; round=${pair#*:}
+            diff <(cut -f1,3 evidence/baseline-core-1.tsv) <(cut -f1,3 "evidence/$side-core-$round.tsv")
+            diff <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' evidence/baseline-geometry-1.tsv) <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' "evidence/$side-geometry-$round.tsv")
+          done
+          "target/release/examples/prepublication_ab$ext" | tee evidence/primitives.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prepublication-${{ matrix.os }}
+          path: evidence/
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Verify package and unpack independently
+        shell: bash
+        run: |
+          cargo +1.97.1 package --locked
+          cargo +1.97.1 package --list --locked
+          mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/consumer/src"
+          cp target/package/gigachess-0.4.1.crate "$RUNNER_TEMP/verified/"
+          (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.4.1.crate > SHA256SUMS)
+          git rev-parse HEAD > "$RUNNER_TEMP/verified/commit.txt"
+          tar -xzf "$RUNNER_TEMP/verified/gigachess-0.4.1.crate" -C "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer/gigachess-0.4.1"
+          test ! -f src/board.rs.bak
+          cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move
+          cd ..
+          cat > Cargo.toml <<'MANIFEST'
+          [package]
+          name = "primitive-consumer"
+          version = "0.0.0"
+          edition = "2021"
+          [dependencies]
+          gigachess = { path = "gigachess-0.4.1", version = "=0.4.1" }
+          MANIFEST
+          cat > src/main.rs <<'RUST'
+          use gigachess::{Board,Move,Square,Variant,fen::parse_fen_with_variant,see::{self,MaterialValues,ExchangeMode},move_event::{MoveEvent,MoveAction}};
+          fn main() {
+              let b = parse_fen_with_variant("k7/8/8/5pP1/8/8/8/7K w - f6 0 1",Variant::Chess960).unwrap();
+              let t=Square::from_alg("f6").unwrap();
+              assert_eq!(std::mem::size_of::<Board>(),96);
+              assert_eq!(b.legal_en_passant(),Some(t));
+              assert_eq!(see::evaluate_square_at_least(&b,t,MaterialValues::default(),ExchangeMode::Legal,100),Some(true));
+              let m=Move::new(Square::from_alg("g5").unwrap(),t,None);
+              let event=MoveEvent::legal(&b,m).unwrap();
+              assert!(matches!(event.action,MoveAction::Piece{captured:Some(c),..} if c.square!=t));
+              assert_eq!(Board::from_board96(&b.to_board96().unwrap()).unwrap().variant(),Variant::Chess960);
+              assert_eq!(Move::from_word(m.word()),m);
+          }
+          RUST
+          cargo +1.97.1 run --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-crate-0.4.1
+          path: ${{ runner.temp }}/verified/
+          retention-days: 90
+          if-no-files-found: error

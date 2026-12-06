@@ -147,3 +147,30 @@ not a full legal move list. Polyglot, Board96 and moves2 remain unchanged.
 promotion choices, modes and threshold semantics as exact square SEE.
 None is no admissible capture, Some(false) is an admissible exchange below
 the requested threshold. It stops once any candidate meets the threshold.
+
+
+## Canonical before/after facts (ChessDB 0.2)
+
+ChessDB's MoveEventRef borrows the before/after boards and owns transport
+demand, provenance and sequence semantics. GigaChess MoveEvent is the single
+chess action representation. No extra action API is needed. Promotion is
+mover.role != resulting_role; en passant has a captured square distinct
+from the actual destination; castling exposes actual rook endpoints; null
+is a separate action. Use the full-state/checkered after-board:
+
+```rust
+let checkers = after.checkers_bb();
+let check = checkers != 0;
+let double_check = checkers.count_ones() >= 2;
+// Generate/count only if mate or stalemate is requested.
+let no_reply = after.count_legal_moves() == 0;
+let mate = check && no_reply;
+let stalemate = !check && no_reply;
+```
+
+Null is an analysis action, not a legal ordinary reply and not part of
+count_legal_moves. The caller decides event eligibility. Never inspect
+stale cached checkers after a fast/hash-only make. These are board facts,
+not a claim about termination rules, repetition, clocks or database records.
+The scalar pseudo-legal predicate permits pinned EP; pseudo-legal list
+generation filters EP king safety. Legal validation rejects pinned EP.

@@ -530,3 +530,182 @@ fn square_threshold_matches_exact_capture_selection() {
         }
     }
 }
+
+// Independent initial square oracle. Enumerates from all mailbox squares,
+// not geometric_attackers, prepare_capture, visit_square_moves or is_legal.
+// Recaptures use the existing coordinate-stepped unpruned mailbox oracle.
+fn oracle_square_mailbox(b: &Board, t: Square, v: MaterialValues, mode: Mode) -> Option<i32> {
+    let side = b.turn();
+    let pieces: [Option<Piece>; 64] = std::array::from_fn(|i| b.piece_at(Square(i as u8)));
+    let mut best: Option<i32> = None;
+    for i in 0..64 {
+        let Some(p) = pieces[i] else { continue };
+        let from = Square(i as u8);
+        if p.color != side || !oracle_attacks(from, t, p, b.occupied()) {
+            continue;
+        }
+        let captured = match pieces[t.index()] {
+            Some(q) if q.color != side && q.role != Role::King => t,
+            None if p.role == Role::Pawn && b.en_passant() == Some(t) => {
+                let sq = Square::from_coords(t.file(), from.rank());
+                if pieces[sq.index()] != Some(Piece::new(side.other(), Role::Pawn)) {
+                    continue;
+                }
+                sq
+            }
+            _ => continue,
+        };
+        let victim = pieces[captured.index()].unwrap();
+        let promotions = [Role::Queen, Role::Rook, Role::Bishop, Role::Knight];
+        let results = if p.role == Role::Pawn && [0, 7].contains(&t.rank()) {
+            &promotions[..]
+        } else {
+            core::slice::from_ref(&p.role)
+        };
+        for &r in results {
+            let mut next = pieces;
+            next[i] = None;
+            next[captured.index()] = None;
+            next[t.index()] = Some(Piece::new(side, r));
+            if (mode == Mode::Legal || p.role == Role::King) && !mailbox_safe(&next, side) {
+                continue;
+            }
+            let score = v.value(victim.role) + v.value(r)
+                - v.value(p.role)
+                - mailbox_reply(next, t, side.other(), v, mode);
+            best = Some(best.map_or(score, |old| old.max(score)));
+        }
+    }
+    best
+}
+
+#[test]
+fn independent_square_see_acceptance() {
+    use gigachess::{fen::parse_fen_with_variant, Variant};
+    let mut boards = vec![
+        board("4k3/8/4p3/3p4/2P1P3/8/8/4K3 w - - 0 1"),
+        board("3rk3/3r4/8/3p4/2P1P3/3R4/3R4/4K3 w - - 0 1"),
+        board("4k3/8/4p3/3p4/8/8/8/3QK3 w - - 0 1"),
+        board("4r1k1/8/8/8/5p2/8/4N3/4K3 w - - 0 1"),
+        board("1r5k/P7/8/8/8/8/8/7K w - - 0 1"),
+        board("7k/8/8/8/8/8/p7/1R5K b - - 0 1"),
+        board("k7/8/8/r4pPK/8/8/8/8 w - f6 0 1"),
+        board("k7/8/8/5pP1/8/8/8/7K w - f6 0 1"),
+        board("8/8/8/4k3/3Pp3/8/8/K7 b - d3 0 1"),
+        board("k7/8/8/3pP3/4K3/8/8/8 w - d6 0 1"),
+        board("4k3/8/8/8/8/4r3/4p3/4K3 w - - 0 1"),
+    ];
+    let mut seed = 0x7c32b78134123456u64;
+    for (fen, variant) in [
+        (
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            Variant::Standard,
+        ),
+        (
+            "nbrknrbq/pppppppp/8/8/8/8/PPPPPPPP/NBRKNRBQ w KQkq - 0 1",
+            Variant::Chess960,
+        ),
+    ] {
+        let mut b = parse_fen_with_variant(fen, variant).unwrap();
+        for i in 0..128 {
+            if i % 2 == 0 {
+                boards.push(b);
+            }
+            let legal = b.legal_moves();
+            if legal.is_empty() {
+                b = parse_fen_with_variant(fen, variant).unwrap();
+                continue;
+            }
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            b.play(legal[seed as usize % legal.len()]).unwrap();
+        }
+    }
+    let values = [
+        MaterialValues::default(),
+        MaterialValues {
+            pawn: 1,
+            knight: 3,
+            bishop: 3,
+            rook: 5,
+            queen: 9,
+        },
+        MaterialValues {
+            pawn: 100,
+            knight: 65535,
+            bishop: 0,
+            rook: 300,
+            queen: 1,
+        },
+        MaterialValues {
+            pawn: 65535,
+            knight: 65535,
+            bishop: 65535,
+            rook: 65535,
+            queen: 65535,
+        },
+        MaterialValues {
+            pawn: 0,
+            knight: 0,
+            bishop: 0,
+            rook: 0,
+            queen: 0,
+        },
+    ];
+    let mut checks = 0;
+    let mut negative = 0;
+    let mut absent = 0;
+    let mut admissible = 0;
+    for b in &boards {
+        for v in values {
+            for mode in [Mode::Legal, Mode::Geometric] {
+                for target in (0..64).map(Square) {
+                    let expected = oracle_square_mailbox(b, target, v, mode);
+                    assert_eq!(
+                        see::evaluate_square(b, target, v, mode),
+                        expected,
+                        "{} {target:?} {v:?} {mode:?}",
+                        b.to_fen()
+                    );
+                    match expected {
+                        None => absent += 1,
+                        Some(x) => {
+                            admissible += 1;
+                            if x < 0 {
+                                negative += 1
+                            }
+                        }
+                    }
+                    let x = expected.unwrap_or(0);
+                    for threshold in [i32::MIN, -100, 0, 100, x - 1, x, x + 1, i32::MAX] {
+                        assert_eq!(
+                            see::evaluate_square_at_least(b, target, v, mode, threshold),
+                            expected.map(|s| s >= threshold),
+                            "{} {target:?} {v:?} {mode:?} {threshold}",
+                            b.to_fen()
+                        );
+                        checks += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(negative > 0 && absent > 0 && admissible > 0);
+    // Nonmonotone material values make an underpromotion the best outcome.
+    let b = board("1r5k/P7/8/8/8/8/8/7K w - - 0 1");
+    let v = values[2];
+    assert_eq!(
+        see::evaluate_square(&b, s("b8"), v, Mode::Legal),
+        Some(65735)
+    );
+    assert_eq!(
+        see::evaluate_square_at_least(&b, s("b8"), v, Mode::Legal, 65735),
+        Some(true)
+    );
+    assert_eq!(
+        see::evaluate_square_at_least(&b, s("b8"), v, Mode::Legal, 65736),
+        Some(false)
+    );
+    eprintln!("Independent square oracle: {} positions, {checks} threshold checks; {admissible} admissible, {negative} negative, {absent} absent",boards.len());
+}

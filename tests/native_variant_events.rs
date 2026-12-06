@@ -251,3 +251,46 @@ fn checked_vs_geometric_actions_and_consumer_examples() {
     assert!(MoveEvent::legal(&checked, Move::NULL).is_none());
     assert!(MoveEvent::legal(&b, Move::from_word(0xeeee)).is_none());
 }
+
+#[test]
+fn native_after_board_facts() {
+    use gigachess::fen::parse_fen;
+    // No duplicate post-move representation: the maintained after-board
+    // supplies checkers and terminal classification, excluding null passes.
+    for (fen, checkers, terminal) in [
+        ("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1", 1, true),
+        ("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", 0, true),
+        ("4k3/8/8/8/8/8/4R3/4K3 b - - 0 1", 1, false),
+        ("4k3/8/8/1B6/8/8/4R3/4K3 b - - 0 1", 2, false),
+        ("4k3/8/8/8/8/8/8/4K3 b - - 0 1", 0, false),
+    ] {
+        let b = parse_fen(fen).unwrap();
+        assert_eq!(b.checkers_bb().count_ones(), checkers);
+        assert_eq!(b.in_check(), checkers > 0);
+        assert_eq!(b.count_legal_moves() == 0, terminal);
+        assert_eq!(b.legal_moves().is_empty(), terminal);
+        assert_eq!(
+            b.in_check() && b.count_legal_moves() == 0,
+            terminal && checkers > 0
+        );
+        assert_eq!(
+            !b.in_check() && b.count_legal_moves() == 0,
+            terminal && checkers == 0
+        );
+    }
+    let b = parse_fen("4k3/8/8/8/8/8/4R3/4K3 w - - 0 1");
+    // This FEN attacks the non-moving king and is not playable.
+    assert!(b.is_err());
+    let mut b = parse_fen("4k3/8/8/8/8/8/3R4/4K3 w - - 0 1").unwrap();
+    let m = gigachess::Move::new(
+        gigachess::Square::from_alg("d2").unwrap(),
+        gigachess::Square::from_alg("e2").unwrap(),
+        None,
+    );
+    assert!(gigachess::move_event::MoveEvent::legal(&b, m).is_some());
+    b.play(m).unwrap();
+    assert_eq!(
+        b.checkers_bb(),
+        gigachess::Square::from_alg("e2").unwrap().bit()
+    );
+}

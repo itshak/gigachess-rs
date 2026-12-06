@@ -345,3 +345,7 @@ piece validation.
 Re-run the [Rust performance and rules audit](openspec/changes/dual-engine-hardening-20261123/research.md)
 before relying on unqualified fastest claims beyond the documented historical
 hardware and workload.
+
+### Legal EP and threshold square SEE
+
+Use `Board::legal_en_passant()` for repetition/exact-position identity, not the raw FEN EP field. Use `see::evaluate_square_at_least` for threshold predicates without evaluating every capture branch exactly. `None` means no admissible capture; `Some(false)` means an admissible capture exists but fails the threshold.
