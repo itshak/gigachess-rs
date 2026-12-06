@@ -1,1 +1,0 @@
-Exact normalized move-set parity (seeded): 2048 positions, 2048 replay plies
