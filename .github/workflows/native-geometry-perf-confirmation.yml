@@ -76,15 +76,16 @@ jobs:
           assert s != p.read_text()
           p.write_text(s)
           PY
-          (cd baseline && cargo build --locked --release --example native_board_ab)
-          (cd candidate && cargo build --locked --release --example native_board_ab --example native_geometry_ab)
+          (cd baseline && cargo build --locked --release --target-dir target --example native_board_ab)
+          cp docs/qualification/native-geometry-see/extra_qualification.rs candidate/examples/extra_qualification.rs
+          (cd candidate && cargo build --locked --release --target-dir target --example native_board_ab --example native_geometry_ab --example extra_qualification)
+          test -d baseline/target/release/examples
+          test -d candidate/target/release/examples
       - name: Independent geometry and allocation supplements
         run: |
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
-          rlib=$(find candidate/target/release/deps -maxdepth 1 -name 'libgigachess-*.rlib' | head -1)
-          rustc --edition=2021 -O -C panic=abort docs/qualification/native-geometry-see/extra_qualification.rs --extern "gigachess=$rlib" -L dependency=candidate/target/release/deps -o "evidence/extra_qualification$ext"
-          "evidence/extra_qualification$ext" > evidence/extra-qualification.txt
+          "candidate/target/release/examples/extra_qualification$ext" > evidence/extra-qualification.txt
       - name: Interleaved measurements and same-binary controls
         run: |
           ext=""
