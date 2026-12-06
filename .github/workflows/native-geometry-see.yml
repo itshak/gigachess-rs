@@ -1,0 +1,61 @@
+name: Native geometry and SEE qualification
+on:
+  push:
+    branches: [openspec/native-attack-geometry-see]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Independent correctness and existing regressions
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/candidate.txt
+          rustc -vV > evidence/environment.txt
+          cargo test --locked --release --test native_geometry_see -- --nocapture > evidence/new-tests.txt 2>&1 || { cat evidence/new-tests.txt; exit 1; }
+          cargo test --locked --release --all-features > evidence/regression.txt 2>&1 || { tail -100 evidence/regression.txt; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: fdd65da2f44cd65798faf22341f8a1ae47d26976
+          path: baseline
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - name: Build pinned identical native workload and candidate primitives
+        run: |
+          git -C baseline rev-parse HEAD > evidence/baseline.txt
+          cp examples/native_board_ab.rs baseline/examples/native_board_ab.rs
+          cargo build --locked --release --example native_board_ab --example native_geometry_ab
+          (cd baseline && cargo build --locked --release --example native_board_ab)
+      - name: Paired ABBA runs and new primitive latency
+        run: |
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          for pair in baseline:1 candidate:1 candidate:2 baseline:2; do
+            side=${pair%:*}; round=${pair#*:}
+            exe="target/release/examples/native_board_ab$ext"
+            if [[ "$side" == baseline ]]; then exe="baseline/$exe"; fi
+            "$exe" > "evidence/$side-$round.tsv"
+          done
+          "target/release/examples/native_geometry_ab$ext" > evidence/geometry-see.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-geometry-see-${{ matrix.os }}
+          path: evidence/

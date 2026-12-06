@@ -1,0 +1,8 @@
+- [x] Audit existing Rust attack, line, pin and move primitives.
+- [x] Implement native geometry and target-local SEE without changing Board96.
+- [x] Add independent reference tests and focused fixtures.
+- [x] Prepare CI paired benchmark and documentation.
+- [ ] Complete cross-platform qualification and analyze latency.
+- [ ] Coordinate interfaces and obtain downstream acceptance.
+- [ ] Prepare cross-language conformance fixtures and follow-up API work.
+- [ ] Obtain owner authorization for merge and package publication.

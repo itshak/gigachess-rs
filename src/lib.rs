@@ -8,12 +8,14 @@ pub mod bitboard;
 pub mod board;
 pub mod database;
 pub mod fen;
+pub mod geometry;
 pub mod movegen;
 pub mod moves;
 mod polyglot_keys;
 pub mod reach;
 pub mod replay;
 pub mod san;
+pub mod see;
 pub mod types;
 pub mod zobrist;
 

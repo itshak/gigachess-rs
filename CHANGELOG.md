@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- Opt-in native geometric attack and defence queries, pin and x-ray relations, and target-local static exchange evaluation. Board96 and moves2 are unchanged.
+
 ## [0.3.1] - 2026-12-04
 
 ### Fixed
