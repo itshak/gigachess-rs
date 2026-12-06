@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - release pending owner approval
+
 ### Added
-- Opt-in native geometric attack and defence queries, pin and x-ray relations, and target-local static exchange evaluation. Board96 and moves2 are unchanged.
+- Opt-in native geometric attack and defence queries, counts by piece role, legal capture origins, absolute pins, line and between masks, single-blocker relations, x-rays and discovered attacks.
+- Configurable, target-local static exchange evaluation in legal and geometric modes, including en passant, all promotion alternatives, optional recaptures and a null-window threshold API.
+- Shared FEN/moves2/bitboard conformance vectors and independent coordinate/mailbox correctness tests.
+- No Board96, moves2, hash, clock, existing move generation or replay changes.
 
 ## [0.3.1] - 2026-12-04
 
