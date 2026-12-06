@@ -1,7 +1,7 @@
 name: Native geometry and SEE qualification
 on:
   push:
-    branches: [openspec/native-attack-geometry-see]
+    branches: [openspec/native-attack-geometry-see, openspec/final-native-geometry-variant]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
           mkdir -p evidence
           git rev-parse HEAD > evidence/candidate.txt
           rustc -vV > evidence/environment.txt
-          cargo test --locked --release --test native_geometry_see -- --nocapture > evidence/new-tests.txt 2>&1 || { cat evidence/new-tests.txt; exit 1; }
+          cargo test --locked --release --test native_geometry_see --test native_variant_events -- --nocapture > evidence/new-tests.txt 2>&1 || { cat evidence/new-tests.txt; exit 1; }
           cargo test --locked --release --all-features > evidence/regression.txt 2>&1 || { tail -100 evidence/regression.txt; exit 1; }
       - uses: actions/checkout@v4
         with:

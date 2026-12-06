@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Opt-in native geometric attack and defence queries, pin and x-ray relations, and target-local static exchange evaluation. Board96 and moves2 are unchanged.
 
+- Explicit validated Standard/Chess960 construction with the existing variant byte, and native move-event facts for trusted replay or checked actions.
+
 ## [0.3.1] - 2026-12-04
 
 ### Fixed

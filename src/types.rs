@@ -304,3 +304,11 @@ mod tests {
         assert_eq!(RANK_BB[7], 0xFF00_0000_0000_0000);
     }
 }
+
+/// Explicit ruleset identity. FEN alone does not encode it unambiguously.
+/// Board96 v1 already stores this bit; neither position hash includes it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum Variant {
+    Standard,
+    Chess960,
+}

@@ -19,3 +19,16 @@ Board96 and moves2 SHALL retain their existing binary contracts. Unused primitiv
 #### Scenario: Existing clients
 - **WHEN** clients do not invoke new queries
 - **THEN** existing move generation, replay and perft semantics SHALL remain unchanged.
+
+### Requirement: Authoritative ruleset identity
+The core SHALL expose validated explicit Standard and Chess960 construction without changing legacy FEN inference, Board96 v1 layout, canonical moves2, Polyglot or repetition hashes. Explicit Standard SHALL reject incompatible active castling geometry, not require an inactive king to be on its starting square.
+#### Scenario: Castling-free position
+- **WHEN** the same FEN is constructed with different explicit rulesets
+- **THEN** both positions SHALL preserve their requested variant through Board96, replay and undo, while existing hashes remain equal.
+- **AND** callers SHALL retain variant metadata when serializing FEN.
+
+### Requirement: Native local move facts
+The core SHALL expose checked legal and pseudo-legal facts and an explicitly prevalidated fast path without board reconstruction. Facts SHALL include original colored mover, resulting role, captured piece and original square, actual destination and optional castling rook endpoints. Null SHALL have no piece or endpoints. Encoded move SHALL remain canonical moves2.
+#### Scenario: Chess960 king-rook swap
+- **WHEN** a castling move uses the canonical king-to-rook word
+- **THEN** the event SHALL report actual king and rook destinations and no capture, including stationary or swapped endpoints.

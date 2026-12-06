@@ -65,6 +65,25 @@ pub struct Board96Fields {
 }
 
 impl Board {
+    /// Explicitly identify the ruleset of this playable position.
+    ///
+    /// Active castling rights must be compatible with the requested ruleset.
+    /// The inactive side's king need not occupy its original square.
+    /// This validates the same invariants as Board96 v1; it does not infer
+    /// historical provenance from piece placement. Hashes and moves2 are
+    /// unchanged; only the existing variant bit changes.
+    pub fn with_variant(mut self, variant: crate::Variant) -> Result<Self, Board96Error> {
+        self.is_chess960 = variant == crate::Variant::Chess960;
+        self.validate_board96(true)?;
+        Ok(self)
+    }
+
+    /// Ruleset identity, independent of active castling rights.
+    #[inline]
+    pub fn variant(&self) -> crate::Variant {
+        if self.is_chess960 { crate::Variant::Chess960 } else { crate::Variant::Standard }
+    }
+
     fn validate_board96(&self, caches: bool) -> Result<(), Board96Error> {
         let mut union = 0u64;
         for plane in self.roles {

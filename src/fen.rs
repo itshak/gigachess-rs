@@ -58,6 +58,15 @@ pub fn parse_fen(fen: &str) -> Result<Board, FenError> {
     parse_fen_with_legality(fen, true)
 }
 
+/// Parse FEN using an authoritative ruleset instead of inferring identity.
+/// The resulting Board must satisfy the playable Board96 invariants.
+/// Standard rejects nonstandard active castling geometry; Chess960 permits
+/// standard-looking and castling-free positions. Plain FEN serialization
+/// cannot preserve this identity; retain the variant separately or use Board96.
+pub fn parse_fen_with_variant(fen: &str, variant: crate::Variant) -> Result<Board, FenError> {
+    parse_fen(fen)?.with_variant(variant).map_err(|e| FenError(e.to_string()))
+}
+
 /// Parse a syntactically valid but potentially unreachable analysis position.
 /// The only omitted legal-position check is whether the *opponent* is already
 /// in check. For ordinary game states use [`parse_fen`], which enforces that

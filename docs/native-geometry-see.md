@@ -50,3 +50,89 @@ fn line_motif_candidates(board: &Board, target: Square, color: Color) {
 ```
 
 A database planner can run cheap occupancy/metadata/geometry filters before invoking SEE on surviving candidates. Do not call SEE at every ply when the query does not require exchange analysis. A legal-capture result only refers to the current side to move; a geometric count can refer to either side at any position.
+
+## Explicit ruleset identity
+
+`fen::parse_fen_with_variant(fen, Variant::Chess960)` and
+`Board::with_variant(Variant::Standard)` construct a validated, explicitly
+identified playable Board96. `Board::variant()` reads the existing variant bit.
+Use these at import, custom-start and query boundaries. The legacy FEN parser
+is unchanged; it infers from castling geometry and cannot recover history from
+a castling-free FEN. Explicit Standard accepts conventional active rights even
+if the *other* king has moved; it rejects nonstandard active rook/king geometry.
+Both explicit variants validate the full playable Board96 invariants.
+
+Board96 byte 78 is unchanged (0 Standard, 1 Chess960). Ordinary moves, null
+moves, undo, and binary round trips preserve the bit. FEN text does not encode
+variant identity, so retain the variant alongside FEN or store Board96.
+Canonical moves2 still encodes castling as king-origin to original rook-origin.
+Neither Polyglot nor repetition hash includes variant identity. Do not change
+these keys or assume a hash alone is an exact position key. For a
+variant-sensitive exact database query, compare the explicit variant, piece
+placement, turn, active castling rook squares, and legal EP availability
+under the existing shared identity contract. Clocks belong to full snapshots,
+not repetition identity. Do not infer a game's starting variant from a later
+position. The owner/importer must supply authoritative metadata when available.
+
+```rust
+use gigachess::{fen::parse_fen_with_variant, Board, Variant};
+let fen = "4k3/8/8/8/8/8/8/4K3 w - - 0 1";
+let standard = parse_fen_with_variant(fen, Variant::Standard).unwrap();
+let frc = parse_fen_with_variant(fen, Variant::Chess960).unwrap();
+assert_eq!(standard.repetition_key(), frc.repetition_key());
+assert_ne!(standard.variant(), frc.variant());
+assert_eq!(Board::from_board96(&frc.to_board96().unwrap()).unwrap().variant(), Variant::Chess960);
+```
+
+## Native move facts
+
+`move_event::MoveEvent::legal` validates a move before describing it.
+`pseudo_legal` uses the native pseudo-legal contract (castling already
+checks path safety; null is structurally accepted even in check).
+`from_validated` is for a prevalidated moves2 stream: no move generation,
+board reconstruction or safety recheck. It is not an untrusted input
+validator. All return Option; the caller must distinguish failed validation
+from a valid `MoveAction::Null`.
+
+`MoveEvent::encoded` retains the wire word; `side` is the mover.
+`MoveAction::Piece` supplies the original colored piece, actual source and
+destination, resulting role, captured piece with its original square, and
+optional rook endpoints. A promotion changes resulting_role; en passant's
+captured square differs from destination. Castling endpoints use c/g and d/f
+even for stationary pieces or swaps. Null has no mover piece, source,
+destination or material change; the existing analysis pass API owns clocks,
+turn and EP. No database scopes, annotations, motif classifications or replay
+policy are embedded here.
+
+Use a pre-move Board during trusted replay and call `from_validated` only
+when predicates require move facts. For checked input use `legal`.
+Use after-board `checkers_bb` for checks and double checks. This replaces
+downstream occupancy-difference capture decoding without assuming the encoded
+castling destination is the king's destination.
+
+### Pinner and quiet move examples
+
+To find an absolute pinner, filter
+`single_blocker_lines(board, board.king_square(color), color.other())`
+to blockers of the king's color. The slider is the pinner, blocker is the
+pinned piece; absolute_pins provides the orthogonal/diagonal masks.
+
+For quiet-move destination exposure, copy the 96-byte board, play the legal
+move and call evaluate_square on the actual moved piece destination from the
+event. For example Nc1-d3 in
+`4k3/8/8/8/4p3/8/8/2N1K3 w - - 0 1` leaves a knight that Black can
+capture for +320 with default values. This is a local material test, not a
+proof of safety elsewhere. For castling choose the actual king or rook
+destination as appropriate, and skip null actions.
+
+For pawn-unit thresholds with equal-valued minor pieces pass
+`MaterialValues { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9 }`.
+The default scale distinguishes bishops and knights by 10. Set explicit
+threshold semantics, including whether zero is accepted.
+
+Portable fixtures: tests/data/explicit-variant-v1.tsv and
+tests/data/move-event-v1.tsv. JS already supports explicit true through
+Board96.fromFen(fen,true); an explicit Standard override must validate active
+castling geometry, not reject merely because legacy inference returned true.
+Swift can expose explicit variant through its Rust FFI or existing checked
+Board96 payload constructor. No wire bump is required.

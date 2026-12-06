@@ -187,21 +187,9 @@ fn prepare_capture(
     let from = mv.from();
     let to = mv.to();
     let piece = board.piece_at(from)?;
-    let (captured, victim) = match board.piece_at(to) {
-        Some(p) if p.color != side && p.role != Role::King => (to, p.role),
-        None if piece.role == Role::Pawn && from.file() != to.file() => {
-            let sq = Square(if side == Color::White {
-                to.0.checked_sub(8)?
-            } else {
-                to.0.checked_add(8)?
-            });
-            if sq.0 >= 64 || board.piece_at(sq) != Some(Piece::new(side.other(), Role::Pawn)) {
-                return None;
-            }
-            (sq, Role::Pawn)
-        }
-        _ => return None,
-    };
+    let capture = crate::move_event::captured_piece(board, from, to, piece)?;
+    let captured = capture.square;
+    let victim = capture.piece.role;
     let result = mv.promotion().unwrap_or(piece.role);
     let pos = Position::from_board(board).capture(from, to, captured, piece, victim, result);
     if (mode == ExchangeMode::Legal || piece.role == Role::King) && !pos.safe(side) {

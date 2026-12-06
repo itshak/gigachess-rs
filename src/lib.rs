@@ -11,6 +11,7 @@ pub mod fen;
 pub mod geometry;
 pub mod movegen;
 pub mod moves;
+pub mod move_event;
 mod polyglot_keys;
 pub mod reach;
 pub mod replay;
@@ -26,4 +27,4 @@ pub use board::{
 pub use moves::Move;
 pub use reach::ReachSignature;
 pub use replay::{replay_moves2_trusted, Flow};
-pub use types::{Color, Piece, Role, Square};
+pub use types::{Color, Piece, Role, Square, Variant};

@@ -141,4 +141,21 @@ fn main() {
             })
             .sum()
     });
+
+    measure("move-event-validated-captures", 100, || {
+        captures
+            .iter()
+            .map(|(b, m)| {
+                let event =
+                    gigachess::move_event::MoveEvent::from_validated(black_box(b), black_box(*m))
+                        .unwrap();
+                match event.action {
+                    gigachess::move_event::MoveAction::Piece { captured, to, .. } => {
+                        captured.map_or(0, |c| c.square.0 as u64 + 1) + to.0 as u64
+                    }
+                    _ => 0,
+                }
+            })
+            .sum()
+    });
 }

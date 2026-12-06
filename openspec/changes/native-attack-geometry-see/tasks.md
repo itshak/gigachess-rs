@@ -8,3 +8,8 @@
 - [x] Demonstrate threshold-query benefit and validate agreement with exact scores.
 - [ ] Obtain downstream API acceptance; JS and Swift wrapper implementation deferred to separate changes.
 - [ ] Obtain owner authorization for merge and package publication.
+- [x] Add explicit ruleset construction using existing Board96 variant byte.
+- [x] Add native move events and share captured-piece extraction with SEE.
+- [x] Add portable variant/event vectors and generated transition oracle.
+- [ ] Complete final six-platform qualification and benchmark assessment.
+- [ ] Verify cross-language explicit variant parity and coordinate downstream adoption.
