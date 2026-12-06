@@ -1,0 +1,97 @@
+name: Native geometry focused performance confirmation
+on:
+  push:
+    branches: [qualification/native-geometry-see-evidence]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interleaved:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-11-arm, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs/qualification/native-geometry-see
+      - uses: actions/checkout@v4
+        with:
+          ref: 8ff8e36cc9e3995f1bc9e9428cf3b0a98b28321c
+          path: candidate
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fdd65da2f44cd65798faf22341f8a1ae47d26976
+          path: baseline
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build identical focused harnesses
+        run: |
+          mkdir -p evidence
+          rustc -vV > evidence/environment.txt
+          git -C baseline rev-parse HEAD > evidence/baseline.txt
+          git -C candidate rev-parse HEAD > evidence/candidate.txt
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("candidate/examples/native_board_ab.rs")
+          s=p.read_text().replace("    black_box(work());", """    if std::env::args().nth(1).is_some_and(|n| n != name) { return; }
+              let reps = reps * 4;
+              black_box(work());""")
+          assert s != p.read_text()
+          p.write_text(s)
+          Path("baseline/examples/native_board_ab.rs").write_text(s)
+          p=Path("candidate/examples/native_geometry_ab.rs")
+          s=p.read_text().replace("    black_box(f());", """    if std::env::args().nth(1).is_some_and(|n| n != name) { return; }
+              let reps = reps * 10;
+              black_box(f());""")
+          assert s != p.read_text()
+          p.write_text(s)
+          PY
+          (cd baseline && cargo build --locked --release --example native_board_ab)
+          (cd candidate && cargo build --locked --release --example native_board_ab --example native_geometry_ab)
+      - name: Independent geometry and allocation supplements
+        run: |
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
+          rlib=$(find candidate/target/release/deps -maxdepth 1 -name 'libgigachess-*.rlib' | head -1)
+          rustc --edition=2021 -O -C panic=abort docs/qualification/native-geometry-see/extra_qualification.rs --extern "gigachess=$rlib" -L dependency=candidate/target/release/deps -o "evidence/extra_qualification$ext"
+          "evidence/extra_qualification$ext" > evidence/extra-qualification.txt
+      - name: Interleaved measurements and same-binary controls
+        run: |
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=.exe; fi
+          set -o pipefail
+          python scripts/confirm_native_geometry_perf.py "baseline/target/release/examples/native_board_ab$ext" "candidate/target/release/examples/native_board_ab$ext" "candidate/target/release/examples/native_geometry_ab$ext" evidence/samples.json | tee evidence/summary.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focused-geometry-${{ matrix.os }}
+          path: |
+            evidence/*.txt
+            evidence/*.json
+            evidence/*.tsv
