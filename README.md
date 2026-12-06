@@ -78,7 +78,11 @@ assert_eq!(see::evaluate_at_least(&b, Move::capture(c4, d5),
     see::MaterialValues::default(), see::ExchangeMode::Legal, 0), Some(true));
 ```
 
-Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.4.0.
+Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.4.x.
+
+### Legal EP and threshold square SEE
+
+Use `Board::legal_en_passant()` for repetition/exact-position identity, not the raw FEN EP field. Use `see::evaluate_square_at_least` for threshold predicates without evaluating every capture branch exactly. `None` means no admissible capture; `Some(false)` means an admissible capture exists but fails the threshold.
 
 ## Explicit variant and native move facts
 
@@ -346,6 +350,3 @@ Re-run the [Rust performance and rules audit](openspec/changes/dual-engine-harde
 before relying on unqualified fastest claims beyond the documented historical
 hardware and workload.
 
-### Legal EP and threshold square SEE
-
-Use `Board::legal_en_passant()` for repetition/exact-position identity, not the raw FEN EP field. Use `see::evaluate_square_at_least` for threshold predicates without evaluating every capture branch exactly. `None` means no admissible capture; `Some(false)` means an admissible capture exists but fails the threshold.

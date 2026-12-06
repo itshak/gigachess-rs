@@ -1,3 +1,13 @@
+# Upgrading from 0.4.0 to 0.4.1
+
+No Board96 or moves2 conversion, API removal, or re-index is required.
+Replace downstream legal-EP reconstruction with `Board::legal_en_passant()`
+when comparing exact positions or repetition identity. Use
+`see::evaluate_square_at_least()` for threshold-only square predicates;
+its `Option<bool>` distinguishes inadmissibility from a failed threshold.
+The existing material and legality conventions remain unchanged.
+See [native geometry and SEE](docs/native-geometry-see.md).
+
 # Upgrading from 0.3.1 to 0.4.0
 
 This release adds the opt-in geometry and see modules. Existing public APIs, the 96-byte Board96 v1 payload, moves2 encoding, Zobrist keys, null-move clocks and database formats are unchanged. No migration or re-index is required for valid 0.3.1 data.

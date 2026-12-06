@@ -5,6 +5,9 @@
 - [x] Review canonical ChessDB move events and validate terminal facts.
 - [x] Remove tracked source backup and document Rayon boundary.
 - [x] Stage 0.4.1 with explicit approval and verification workflow.
-- [ ] Qualify final exact source on six platforms and review paired performance.
-- [ ] Verify exact package and clean external consumer in public CI.
-- [ ] Obtain P0 and owner acceptance and configure protected release environment and Trusted Publishing before any publication.
+- [x] Qualify 942596ae on six platforms and review paired performance (47710313748; macOS repeat required).
+- [ ] Qualify release-control follow-up exact commit and confirm macOS repeat measurements.
+- [x] Verify 942596ae package and clean external consumer in public CI.
+- [ ] Verify follow-up exact package and reproducible archive in public CI.
+- [x] Configure and independently verify protected GitHub release environment.
+- [ ] Obtain P0 and owner acceptance and configure crates.io Trusted Publishing before any publication.

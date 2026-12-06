@@ -21,7 +21,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main' && github.actor == 'itshak' && github.triggering_actor == 'itshak'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -40,6 +39,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = itshak
+          test "$GITHUB_TRIGGERING_ACTOR" = itshak
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
           [[ "$QUALIFICATION_RUN" =~ ^[0-9]+$ ]]
@@ -56,6 +58,7 @@ jobs:
           cd "$RUNNER_TEMP/verified"
           test "$(cat commit.txt)" = "$SOURCE"
           sha256sum --check SHA256SUMS
+          tar -xOzf "gigachess-$VERSION.crate" "gigachess-$VERSION/.cargo_vcs_info.json" | jq -e --arg sha "$SOURCE" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
       - uses: actions/upload-artifact@v4
         with:
           name: authorized-verified-crate
@@ -95,7 +98,7 @@ jobs:
           cmp "target/package/gigachess-$VERSION.crate" "$RUNNER_TEMP/verified/gigachess-$VERSION.crate"
       - name: Obtain short-lived crates.io token
         id: auth
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish exact version
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

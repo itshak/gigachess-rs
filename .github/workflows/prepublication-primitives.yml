@@ -72,6 +72,18 @@ jobs:
             diff <(cut -f1,3 evidence/baseline-core-1.tsv) <(cut -f1,3 "evidence/$side-core-$round.tsv")
             diff <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' evidence/baseline-geometry-1.tsv) <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' "evidence/$side-geometry-$round.tsv")
           done
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            # Reverse the first order and separately measure same-binary drift.
+            for pair in candidate:3 baseline:3 baseline:4 candidate:4 baseline:5 baseline:6 candidate:5 candidate:6; do
+              side=${pair%:*}; round=${pair#*:}
+              dir=target/release/examples
+              if [[ "$side" == baseline ]]; then dir="baseline/$dir"; fi
+              "$dir/native_board_ab$ext" > "evidence/$side-core-$round.tsv"
+              "$dir/native_geometry_ab$ext" > "evidence/$side-geometry-$round.tsv"
+              diff <(cut -f1,3 evidence/baseline-core-1.tsv) <(cut -f1,3 "evidence/$side-core-$round.tsv")
+              diff <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' evidence/baseline-geometry-1.tsv) <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' "evidence/$side-geometry-$round.tsv")
+            done
+          fi
           "target/release/examples/prepublication_ab$ext" | tee evidence/primitives.tsv
       - uses: actions/upload-artifact@v4
         if: always()
@@ -95,6 +107,13 @@ jobs:
           cp target/package/gigachess-0.4.1.crate "$RUNNER_TEMP/verified/"
           (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.4.1.crate > SHA256SUMS)
           git rev-parse HEAD > "$RUNNER_TEMP/verified/commit.txt"
+          # Independent clean checkout: reproduce the bytes that publication
+          # will regenerate before it requests any registry credential.
+          git worktree add --detach "$RUNNER_TEMP/repack" HEAD
+          (cd "$RUNNER_TEMP/repack" && cargo +1.97.1 package --locked --no-verify)
+          cmp "$RUNNER_TEMP/repack/target/package/gigachess-0.4.1.crate" "$RUNNER_TEMP/verified/gigachess-0.4.1.crate"
+          tar -xOzf "$RUNNER_TEMP/verified/gigachess-0.4.1.crate" gigachess-0.4.1/.cargo_vcs_info.json | jq -e --arg sha "$(git rev-parse HEAD)" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
+          git worktree remove "$RUNNER_TEMP/repack" --force
           tar -xzf "$RUNNER_TEMP/verified/gigachess-0.4.1.crate" -C "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer/gigachess-0.4.1"
           test ! -f src/board.rs.bak

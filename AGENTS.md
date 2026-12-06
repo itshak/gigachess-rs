@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-**GigaChess** is an ultra-high-performance, 100% MIT-licensed chess engine, PEXT/Fancy Magic move generator, 16-bit binary replay engine, and Shakmaty drop-in compatibility crate in Rust.
+**GigaChess** is an ultra-high-performance, 100% MIT-licensed chess engine, PEXT/Fancy Magic move generator, 16-bit binary replay engine, and native Rust chess primitives.
 
 - **License:** MIT (Permissive, unrestricted commercial and proprietary reuse)
 - **Primary Consumers:** Chess engines, position search tools, repertoire engines, master game indexers, and the broader Rust chess ecosystem.
@@ -17,7 +17,7 @@
 | **Bitboards** | Native `u64` bitboards with PEXT (BMI2) and Fancy Magic slider tables |
 | **Move Encoding** | 16-bit packed `u16` (`moves2` wire format: `from | (to << 6) | (promo << 12)`) |
 | **Hashing** | Incremental 64-bit Polyglot/Shakmaty Zobrist hashes with zero allocations |
-| **Compatibility** | Drop-in `gigachess::compat::shakmaty` facade replacing `shakmaty` 0.30 |
+| **Native API** | GigaChess chess primitives; Shakmaty is a test oracle, not a runtime compatibility facade |
 | **Memory Policy** | Zero heap allocations in hot movegen loops (`ArrayVec<Move, 256>`) |
 
 ## Build & Test Commands

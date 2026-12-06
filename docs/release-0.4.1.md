@@ -8,14 +8,14 @@ and confirm all six jobs and package job passed. Set the actual changelog
 release date before final qualification (or document it in the release).
 Only then create the matching v0.4.1 tag at that commit.
 
-Before dispatch, configure GitHub environment crates-io-release with
+GitHub environment crates-io-release is configured and independently verified with
 required owner reviewer, no admin bypass, and main-only deployment policy.
-The owner dispatches Release from main with version, full SHA, and
+Self-review is enabled for the sole owner; approval remains a separate explicit action. The owner dispatches Release from main with version, full SHA, and
 qualification run ID, and separately approves the protected environment.
 Register crates.io Trusted Publishing for owner itshak, repository
 gigachess-rs, workflow release.yml, environment crates-io-release; the
 workflow intentionally has no long-lived token fallback. The official
-rust-lang/crates-io-auth-action obtains the OIDC token. No tokens in logs.
+rust-lang/crates-io-auth-action (pinned v1.0.6 commit) obtains the OIDC token. No tokens in logs.
 
 The gate downloads the exact qualification artifact, verifies provenance,
 package digest, tag, manifest and full source SHA. Publish regenerates the
