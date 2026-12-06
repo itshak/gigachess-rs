@@ -349,4 +349,3 @@ piece validation.
 Re-run the [Rust performance and rules audit](openspec/changes/dual-engine-hardening-20261123/research.md)
 before relying on unqualified fastest claims beyond the documented historical
 hardware and workload.
-
