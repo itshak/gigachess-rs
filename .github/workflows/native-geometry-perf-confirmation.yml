@@ -20,6 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
+            src
+            tests
+            examples
+            benches
             scripts
             docs/qualification/native-geometry-see
       - uses: actions/checkout@v4
