@@ -6,8 +6,8 @@
 - [x] Remove tracked source backup and document Rayon boundary.
 - [x] Stage 0.4.1 with explicit approval and verification workflow.
 - [x] Qualify 942596ae on six platforms and review paired performance (47710313748; macOS repeat required).
-- [ ] Qualify release-control follow-up exact commit and confirm macOS repeat measurements.
+- [x] Qualify exact d7aa8387 and review macOS repeat measurements (47712864322; Intel initial slowdown not reproduced, ARM timing uncertainty documented).
 - [x] Verify 942596ae package and clean external consumer in public CI.
-- [ ] Verify follow-up exact package and reproducible archive in public CI.
+- [x] Verify d7aa8387 package and reproducible archive in public CI and independent aiserver checkout.
 - [x] Configure and independently verify protected GitHub release environment.
 - [ ] Obtain P0 and owner acceptance and configure crates.io Trusted Publishing before any publication.
