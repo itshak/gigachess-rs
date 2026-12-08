@@ -1,0 +1,8 @@
+# Design
+
+ScidVault discovered a format-specific slot-map bug: Chess960 king and rook may be stationary or swap origins, so both slots must be resolved before relocation; castle side follows rook origin, not king displacement. Forty-nine legal white geometries passed local tests. This is not evidence of a GigaChess bug. Audit MoveEvent facts and existing tests; keep format-specific lists out of GigaChess. Investigate redundant validated move-fact extraction and Board.play work across database drivers, without trusting a native byte as legal chess. Keep Board96/moves2. Driver cancellation should not impose polling in the rules hot path. Do not change the current qualified release.
+
+## Acceptance
+Inspect existing implementation first. Use equivalent operations, independent semantic/error parity, pinned revisions, same runner/compiler, A/A and paired A/B median/p95, allocations/RSS, build versus steady state. Reject credible regressions. Update this WIP with new findings, applicability and disposition; do not mark complete without evidence and owner acceptance.
+
+[ScidVault native performance report, 609d077](https://github.com/forceply/scidvault/blob/609d07720d64ffd145c8c6f5e4ff24432c1eb3d2/docs/qualification/native-performance-refinement.md), [SI5 isolated castling research, adeb387](https://github.com/forceply/scidvault/blob/adeb387f08781adf7584dd795cb3b0532b6caff1/docs/qualification/scid5-disposition.md), [independent conformance 48014570927](https://github.com/forceply/scidvault/actions/runs/48014570927).
