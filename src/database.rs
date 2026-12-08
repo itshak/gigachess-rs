@@ -258,51 +258,64 @@ impl MoveStats {
 }
 
 /// Builds per-position statistics over a batch of games (all from
-/// `start_fen`), parallelized across CPU cores on Rayon's work-stealing pool.
+/// `start_fen`), parallelized with the parallel feature, sequential otherwise.
 /// Counts per position include the start position (ply 0).
 ///
 /// Results are identical to a sequential reference: counts sum over all
 /// games and samples are the lexicographically smallest (game, ply).
 pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveStats> {
-    use rayon::prelude::*;
-    games
-        .par_iter()
-        .enumerate()
-        .fold(
-            HashMap::new,
-            |mut local: HashMap<u64, MoveStats>, (gi, game)| {
-                let gi = gi as u32;
-                if let Ok(mut board) = crate::fen::parse_fen(start_fen) {
-                    local.entry(board.zobrist()).or_default().record(gi, 0);
-                    for (ply, &word) in game.iter().enumerate() {
-                        if board.play(Move::from_word(word)).is_err() {
-                            break;
-                        }
-                        local
-                            .entry(board.zobrist())
-                            .or_default()
-                            .record(gi, (ply + 1) as u32);
-                    }
+    #[inline]
+    fn observe(
+        start_fen: &str,
+        mut local: HashMap<u64, MoveStats>,
+        (gi, game): (usize, &&[u16]),
+    ) -> HashMap<u64, MoveStats> {
+        let gi = gi as u32;
+        if let Ok(mut board) = crate::fen::parse_fen(start_fen) {
+            local.entry(board.zobrist()).or_default().record(gi, 0);
+            for (ply, &word) in game.iter().enumerate() {
+                if board.play(Move::from_word(word)).is_err() {
+                    break;
                 }
                 local
-            },
-        )
-        .reduce(HashMap::new, |mut a, b| {
-            for (h, stats) in b {
-                let entry = a.entry(h).or_default();
-                entry.count += stats.count;
-                let better = match (entry.sample_game, stats.sample_game) {
-                    (_, None) => false,
-                    (None, Some(_)) => true,
-                    (Some(g1), Some(g2)) => (g2, stats.sample_ply) < (g1, entry.sample_ply),
-                };
-                if better {
-                    entry.sample_game = stats.sample_game;
-                    entry.sample_ply = stats.sample_ply;
-                }
+                    .entry(board.zobrist())
+                    .or_default()
+                    .record(gi, (ply + 1) as u32);
             }
-            a
-        })
+        }
+        local
+    }
+    #[cfg(feature = "parallel")]
+    {
+        use rayon::prelude::*;
+        games
+            .par_iter()
+            .enumerate()
+            .fold(HashMap::new, |local, item| observe(start_fen, local, item))
+            .reduce(HashMap::new, |mut a, b| {
+                for (h, stats) in b {
+                    let entry = a.entry(h).or_default();
+                    entry.count += stats.count;
+                    let better = match (entry.sample_game, stats.sample_game) {
+                        (_, None) => false,
+                        (None, Some(_)) => true,
+                        (Some(g1), Some(g2)) => (g2, stats.sample_ply) < (g1, entry.sample_ply),
+                    };
+                    if better {
+                        entry.sample_game = stats.sample_game;
+                        entry.sample_ply = stats.sample_ply;
+                    }
+                }
+                a
+            })
+    }
+    #[cfg(not(feature = "parallel"))]
+    {
+        games
+            .iter()
+            .enumerate()
+            .fold(HashMap::new(), |local, item| observe(start_fen, local, item))
+    }
 }
 
 #[cfg(test)]

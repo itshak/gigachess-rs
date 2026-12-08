@@ -84,18 +84,28 @@ pub fn replay_moves2_stream(moves: &[u16]) -> ReplayOutcome {
 }
 
 /// Replays a batch of games in parallel on Rayon's global work-stealing
-/// thread pool, using every CPU core.
+/// thread pool with the parallel feature; sequential otherwise.
 ///
 /// Results are returned in the same order as the input games. Games are
 /// distributed individually by Rayon's scheduler, so asymmetric cores
 /// (e.g. Apple Silicon P/E cores) cannot strand statically-assigned work
 /// (ADR-002: ~1.48M games/s vs ~1.21M for the best static-chunking effort).
 pub fn replay_moves2_batch(games: &[&[u16]]) -> Vec<ReplayOutcome> {
-    use rayon::prelude::*;
-    games
-        .par_iter()
-        .map(|game| replay_moves2_stream(game))
-        .collect()
+    #[cfg(feature = "parallel")]
+    {
+        use rayon::prelude::*;
+        games
+            .par_iter()
+            .map(|game| replay_moves2_stream(game))
+            .collect()
+    }
+    #[cfg(not(feature = "parallel"))]
+    {
+        games
+            .iter()
+            .map(|game| replay_moves2_stream(game))
+            .collect()
+    }
 }
 
 #[cfg(test)]
