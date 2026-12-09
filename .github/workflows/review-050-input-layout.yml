@@ -1,0 +1,72 @@
+name: GigaChess input correction and transition layout attribution
+on:
+  push:
+    branches: [experiment/050-input-layout]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        arm: [admission, transition]
+        backend: [magic, pext]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable Windows long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare unchanged safety semantics and code layout
+        env:
+          ARM: ${{ matrix.arm }}
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts "$RUNNER_TEMP/arm"
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          lscpu > receipts/cpu.txt
+          git rev-parse HEAD > receipts/head.txt
+          git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$RUNNER_TEMP/arm"
+          (cd "$RUNNER_TEMP/arm" && python scripts/review-050-input-layout.py "$ARM")
+          diff -ru src "$RUNNER_TEMP/arm/src" > receipts/experiment.diff || test "$?" -eq 1
+          args=(--locked)
+          if [[ "$BACKEND" == pext ]]; then args+=(--features pext); fi
+          cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness
+          (cd "$RUNNER_TEMP/arm" && cargo +1.97.1 test --release "${args[@]}" --lib --test independent_input_boundaries --test independent_archive_positions --test independent_cache_oracles --test chess960 --test board96 --test native_geometry_see --test release_allocations --test optimization_regression && cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+          target/release/examples/native_full_witness > receipts/A-witness.txt
+          "$RUNNER_TEMP/arm/target/release/examples/native_full_witness" > receipts/B-witness.txt
+          cmp receipts/A-witness.txt receipts/B-witness.txt
+          # Record code size and disassembly for the actual timed binary.
+          for variant in A B; do
+            bin=target/release/examples/native_board_ab
+            if [[ "$variant" == B ]]; then bin="$RUNNER_TEMP/arm/target/release/examples/native_board_ab"; fi
+            size "$bin" > "receipts/$variant-size.txt"
+            objdump -d -C "$bin" | gzip > "receipts/$variant-assembly.txt.gz"
+          done
+          python scripts/prepublication-paired-gate.py --baseline target/release/examples --candidate "$RUNNER_TEMP/arm/target/release/examples" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-${{ matrix.os }}-${{ matrix.backend }}-${{ matrix.arm }}
+          path: receipts/
