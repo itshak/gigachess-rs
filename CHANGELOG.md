@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.1] - pending authorization
+## [0.4.1] - 2026-12-07
 
 - Expose legal-only en-passant identity without generating a full move list.
 - Add square-level threshold SEE with the same capture, promotion and EP semantics as exact square SEE.
