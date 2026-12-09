@@ -1,0 +1,46 @@
+name: Independent packaged crate checks
+on:
+  push:
+    branches: [review/independent-final-gigachess-050]
+    paths: ['.github/workflows/independent-050-archive.yml', 'reviews/final-independent-050/archive/**']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  actual-archive:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          root="$RUNNER_TEMP/crate"
+          mkdir "$root"
+          gh run download 48323361536 -n verified-crate-0.5.0 -D "$root"
+          (cd "$root" && sha256sum -c SHA256SUMS && tar -xzf gigachess-0.5.0.crate)
+          echo "PACKAGE=$root/gigachess-0.5.0" >> "$GITHUB_ENV"
+          rustup toolchain install 1.97.1 --profile minimal
+      - name: Test packaged targets and documentation
+        run: |
+          cd "$PACKAGE"
+          cargo +1.97.1 check --all-targets --all-features --locked
+          cargo +1.97.1 test --doc --locked
+      - name: Exercise package with independent oracles
+        if: always()
+        run: |
+          cp reviews/final-independent-050/archive/exceptional.rs "$PACKAGE/tests/"
+          cd "$PACKAGE"
+          cargo +1.97.1 test --release --locked --test exceptional
+      - name: Verify castling correction in a disposable copy of the package
+        if: always()
+        run: |
+          cd "$PACKAGE"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/board.rs')
+          text=p.read_text()
+          anchor='fn castle_path(&self, right_bit: usize) -> Option<(u8, u8)> {'
+          assert text.count(anchor)==1
+          p.write_text(text.replace(anchor,anchor+'\n        if self.king_attacked(self.turn()) { return None; }'))
+          PY
+          cargo +1.97.1 test --release --locked --test exceptional --test chess960
