@@ -1,0 +1,71 @@
+name: GigaChess matched historical safety-stage attribution
+on:
+  push:
+    branches: [experiment/050-stage-attribution]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, backend: magic}
+          - {os: ubuntu-24.04, backend: pext}
+          - {os: ubuntu-24.04-arm, backend: magic}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build exact historical stages with common benchmark source
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts "$RUNNER_TEMP/stages"
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          lscpu > receipts/cpu.txt
+          cat > receipts/revisions.txt <<'EOF'
+          A d7aa8387acf9ed6e838248e6b3607b377ce652af
+          D da6d5cbbdb7ca3e44fb498ba7bad3c4b4377b2a1
+          S 208ae201d4e985f4625063adc7c0271e1d0e6de7
+          E f0f7425f20fa6cc6a911625b7650cf3928645d32
+          Q 80f97e43cbb36d33a1f064f18ec80b8d9847f7f4
+          I 91a0607499a1186d131bb6f64b0de050c7375e30
+          B 7fd3fdc50b6efbe694a3715b50a0bd905536a750
+          EOF
+          args=(--locked)
+          if [[ "$BACKEND" == pext ]]; then args+=(--features pext); fi
+          while read -r arm sha; do
+            git fetch --no-tags --depth=1 origin "$sha"
+            mkdir -p "$RUNNER_TEMP/stages/$arm"
+            git archive "$sha" -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$RUNNER_TEMP/stages/$arm"
+            cp examples/native_board_ab.rs examples/native_geometry_ab.rs "$RUNNER_TEMP/stages/$arm/examples/"
+            (cd "$RUNNER_TEMP/stages/$arm" && cargo +1.97.1 build "${args[@]}" --release --example native_board_ab --example native_geometry_ab)
+            # Retain sizes and hashes of exact timed binaries.
+            (cd "$RUNNER_TEMP/stages/$arm/target/release/examples" && sha256sum native_board_ab native_geometry_ab && wc -c native_board_ab native_geometry_ab) > "receipts/$arm-binaries.txt"
+          done < receipts/revisions.txt
+          python scripts/review-050-stages.py "$RUNNER_TEMP/stages" receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stages-${{ matrix.os }}-${{ matrix.backend }}
+          path: receipts/
