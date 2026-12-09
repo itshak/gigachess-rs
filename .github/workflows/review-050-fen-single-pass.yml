@@ -1,0 +1,71 @@
+name: GigaChess single-pass castling FEN attribution
+on:
+  push:
+    branches: [experiment/050-fen-single-pass]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        backend: [magic, pext]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable Windows long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exact-source comparison
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          git rev-parse HEAD > receipts/candidate.txt
+          echo 251be2479f586ce07c5610fd2e8c8f65f30ea809 > receipts/base.txt
+          scratch="$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
+          mkdir -p "$scratch/control"
+          git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$scratch/control"
+          git show 251be2479f586ce07c5610fd2e8c8f65f30ea809:src/fen.rs > "$scratch/control/src/fen.rs"
+          diff -ru "$scratch/control/src" src > receipts/experiment.diff || test "$?" -eq 1
+          args=(--locked)
+          if [[ "$BACKEND" == pext ]]; then args+=(--features pext); fi
+          cargo +1.97.1 test --release "${args[@]}" --lib --test fen_castling_admission --test board96 --test chess960 --test independent_input_boundaries --test independent_archive_positions --test perft_count_oracle --test release_allocations
+          (cd "$scratch/control" && cargo +1.97.1 test --release "${args[@]}" --test fen_castling_admission)
+          cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness
+          (cd "$scratch/control" && cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          "$scratch/control/target/release/examples/native_full_witness$ext" > receipts/A-witness.txt
+          "target/release/examples/native_full_witness$ext" > receipts/B-witness.txt
+          cmp receipts/A-witness.txt receipts/B-witness.txt
+          python scripts/prepublication-paired-gate.py --baseline "$scratch/control/target/release/examples" --candidate target/release/examples --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: single-pass-${{ matrix.os }}-${{ matrix.backend }}
+          path: receipts/

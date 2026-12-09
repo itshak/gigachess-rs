@@ -145,131 +145,65 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
         _ => return Err(FenError("side must be exactly 'w' or 'b'".into())),
     };
 
-    // 3) Castling rights. Standard K/Q/k/q letters select the outermost rook
-    //    of the color on its back rank on that side of the king (X-FEN);
-    //    file letters (Shredder-FEN, uppercase = White) name the rook file
-    //    directly. Rights are stored with the rook square backing each.
-    //    Fast path for standard (king on e1/e8, rooks on a/h): directly map
-    //    K→h1/a1 etc. without scanning `piece_bb` (ultrachess parity, saves
-    //    `rooks.leading_zeros` per `KQkq` letter on `M1` `ARM`).
+    // 3) Castling rights. X-FEN selects the outermost rook on the
+    // requested side; Shredder-FEN names the rook file explicitly.
+    // Read each letter once. A validated right requires its king and
+    // rook on the appropriate home rank, including in Chess960.
     let mut castling = 0u8;
     let mut castle_rook_sq = [0u8; 4];
-    let is_standard_king =
-        board.king_square(Color::White).0 == 4 && board.king_square(Color::Black).0 == 60;
-    let is_standard_castling_field = castling_field
-        .bytes()
-        .all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
-    let use_fast_standard = is_standard_king
-        && is_standard_castling_field
-        && castling_field.bytes().all(|b| {
-            let (color, sq) = match b {
-                b'K' => (Color::White, 7),
-                b'Q' => (Color::White, 0),
-                b'k' => (Color::Black, 63),
-                b'q' => (Color::Black, 56),
-                _ => return true,
-            };
-            board.piece_bb(color, Role::Rook) & (1u64 << sq) != 0
-        });
     if castling_field != "-" {
+        let kings = [
+            board.king_square(Color::White).0,
+            board.king_square(Color::Black).0,
+        ];
+        let rooks = [
+            board.piece_bb(Color::White, Role::Rook) & 0xff,
+            board.piece_bb(Color::Black, Role::Rook) >> 56,
+        ];
         for b in castling_field.bytes() {
-            let (right, rook_sq) = match b {
-                b'K' | b'Q' | b'k' | b'q' => {
-                    if use_fast_standard {
-                        // Standard fixed squares: h1/a1/h8/a8, no scan
-                        let (right, sq) = match b {
-                            b'K' => (0, 7),
-                            b'Q' => (1, 0),
-                            b'k' => (2, 63),
-                            _ => (3, 56),
-                        };
-                        (right, sq)
-                    } else {
-                        let (color, kingside) = match b {
-                            b'K' => (Color::White, true),
-                            b'Q' => (Color::White, false),
-                            b'k' => (Color::Black, true),
-                            _ => (Color::Black, false),
-                        };
-                        let ksq = board.king_square(color).0;
-                        let rank = ksq >> 3;
-                        // Outermost rook of the color on its back rank.
-                        let rooks = board.piece_bb(color, Role::Rook)
-                            & crate::types::RANK_BB[rank as usize];
-                        if rooks == 0 {
-                            return Err(FenError(
-                                "castling letter with no rook on the king's rank".into(),
-                            ));
-                        }
-                        let rook_sq = if kingside {
-                            63 - (rooks.leading_zeros() as u8) // rightmost
-                        } else {
-                            rooks.trailing_zeros() as u8 // leftmost
-                        };
-                        if (rook_sq & 7 > ksq & 7) != kingside {
-                            return Err(FenError(
-                                "castling letter with no rook on that side of the king".into(),
-                            ));
-                        }
-                        (
-                            if kingside {
-                                if color == Color::White {
-                                    0
-                                } else {
-                                    2
-                                }
-                            } else {
-                                if color == Color::White {
-                                    1
-                                } else {
-                                    3
-                                }
-                            },
-                            rook_sq,
-                        )
-                    }
-                }
-                b'A'..=b'H' => {
-                    // White rook on the named file (Shredder-FEN).
-                    let file = b - b'A';
-                    let ksq = board.king_square(Color::White).0;
-                    let sq = Square::from_coords(file, ksq >> 3);
-                    if board.piece_at(sq) != Some(Piece::new(Color::White, Role::Rook)) {
-                        return Err(FenError(format!(
-                            "no white rook on file {} for castling right",
-                            file
-                        )));
-                    }
-                    (if file > (ksq & 7) { 0 } else { 1 }, sq.0)
-                }
-                b'a'..=b'h' => {
-                    // Black rook on the named file (Shredder-FEN).
-                    let file = b - b'a';
-                    let ksq = board.king_square(Color::Black).0;
-                    let sq = Square::from_coords(file, ksq >> 3);
-                    if board.piece_at(sq) != Some(Piece::new(Color::Black, Role::Rook)) {
-                        return Err(FenError(format!(
-                            "no black rook on file {} for castling right",
-                            file
-                        )));
-                    }
-                    (if file > (ksq & 7) { 2 } else { 3 }, sq.0)
-                }
+            let (side, kingside, named_file) = match b {
+                b'K' => (0, true, None),
+                b'Q' => (0, false, None),
+                b'k' => (1, true, None),
+                b'q' => (1, false, None),
+                b'A'..=b'H' => (0, b - b'A' > (kings[0] & 7), Some(b - b'A')),
+                b'a'..=b'h' => (1, b - b'a' > (kings[1] & 7), Some(b - b'a')),
                 _ => return Err(FenError("bad castling field".into())),
             };
-            let (color, home_rank) = if right < 2 {
-                (Color::White, 0)
-            } else {
-                (Color::Black, 7)
-            };
-            if board.king_square(color).rank() != home_rank || rook_sq >> 3 != home_rank {
+            let home = (side * 56) as u8;
+            if kings[side] & 56 != home {
                 return Err(FenError("castling right off home rank".into()));
             }
+            let mask = rooks[side];
+            let file = if let Some(file) = named_file {
+                if mask & (1u64 << file) == 0 {
+                    return Err(FenError("castling file has no rook".into()));
+                }
+                file
+            } else {
+                if mask == 0 {
+                    return Err(FenError(
+                        "castling letter with no rook on the king's rank".into(),
+                    ));
+                }
+                let file = if kingside {
+                    63 - mask.leading_zeros() as u8
+                } else {
+                    mask.trailing_zeros() as u8
+                };
+                if (file > (kings[side] & 7)) != kingside {
+                    return Err(FenError(
+                        "castling letter with no rook on that side of the king".into(),
+                    ));
+                }
+                file
+            };
+            let right = side * 2 + usize::from(!kingside);
             if castling & (1 << right) != 0 {
                 return Err(FenError("duplicate castling right".into()));
             }
             castling |= 1 << right;
-            castle_rook_sq[right as usize] = rook_sq;
+            castle_rook_sq[right] = home + file;
         }
     }
 
