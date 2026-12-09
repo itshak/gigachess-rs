@@ -24,7 +24,10 @@ for arm in ${ARMS:-hq dispatch}; do
     diff -u "$base/candidate-source/src/board.rs" "$tree/src/board.rs" > "$evidence/$arm.diff" || test "$?" -eq 1
 done
 for family in board geometry; do
-    taskset -c 4 python3 "$root/reviews/production-remediation-050/local_pairs.py" "$family" "$evidence/$family-pilot.json" \
-        "candidate=$base/candidate" "hq=$evidence/hq" "dispatch=$evidence/dispatch" --blocks 8
+    comparisons=("candidate=$base/candidate")
+    for arm in ${COMPARE_ARMS:-hq dispatch}; do
+        comparisons+=("$arm=$evidence/$arm")
+    done
+    taskset -c 4 python3 "$root/reviews/production-remediation-050/local_pairs.py" "$family" "$evidence/$family-pilot.json" "${comparisons[@]}" --blocks 8
 done
 python3 -c 'import json,sys;print(json.dumps(json.load(open(sys.argv[1]))["results"],indent=2))' "$evidence/board-pilot.json"

@@ -21,6 +21,26 @@ elif arm=="dispatch":
     s=s[:a]+old[oa:ob]+s[b:]
     assert s.count("self.generate_moves_into(&mut out);")==1
     s=s.replace("self.generate_moves_into(&mut out);","self.generate_moves_cached(&mut out);",1)
+elif arm=="dispatch-min":
+    # Keep the cleaned-up single dispatch; let LLVM decide whether to inline
+    # the generic public wrapper, as on the previous qualified source.
+    a="    #[inline(always)]\n    pub fn generate_moves_into<S: MoveSink>"
+    assert s.count(a)==1
+    s=s.replace(a,"    pub fn generate_moves_into<S: MoveSink>",1)
+elif arm=="leaf-count":
+    # Limit outlining to the private depth-two perft leaf counter. Do not
+    # change the public bulk counter or public replay/movegen entry points.
+    a="    pub fn perft(&self, depth: u32) -> u64 {"
+    assert s.count(a)==1
+    s=s.replace(a,"""    #[inline(never)]
+    fn perft_leaf_count(&self) -> u64 {
+        self.count_legal_moves() as u64
+    }
+
+"""+a,1)
+    a="self.nodes += self.child.count_legal_moves() as u64;"
+    assert s.count(a)==1
+    s=s.replace(a,"self.nodes += self.child.perft_leaf_count();",1)
 else:
     raise ValueError(arm)
 p.write_text(s)
