@@ -1,0 +1,124 @@
+[
+  {
+    "repo": "analog-hors/cozy-chess",
+    "sha": "1d8a04d1510071931132ce11e988ced0d41807c8",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "notice": [
+      "Copyright (c) 2021 analog-hors",
+      "The above copyright notice and this permission notice shall be included in all"
+    ],
+    "description": "A Chess and Chess960 move generation library written in Rust"
+  },
+  {
+    "repo": "niklasf/shakmaty",
+    "sha": "a5e14dd26c20d95bf41be0bb5e9165400e345fe6",
+    "license": "GPL-3.0",
+    "license_file": "COPYING",
+    "notice": [
+      " Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>",
+      "(1) assert copyright on the software, and (2) offer you this License"
+    ],
+    "description": "A Rust library for chess and chess variant rules and operations"
+  },
+  {
+    "repo": "official-stockfish/Stockfish",
+    "sha": "feb944e2d7a5549e46a7fa741422e2729b4be706",
+    "license": "GPL-3.0",
+    "license_file": "Copying.txt",
+    "notice": [
+      " Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>",
+      "(1) assert copyright on the software, and (2) offer you this License"
+    ],
+    "description": "A free and strong UCI chess engine"
+  },
+  {
+    "repo": "yahorbarkouski/ultrachess",
+    "sha": "ddc2e95cbf9c401ef9e25534b00481a82fda0448",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "notice": [
+      "Copyright (c) 2026 Yahor Barkouski",
+      "The above copyright notice and this permission notice shall be included in all"
+    ],
+    "description": "Ultra-fast chess library for TypeScript"
+  },
+  {
+    "repo": "jw1912/bullet",
+    "sha": "d8a6bee2654fa47c2ac826a5562d72287d703016",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "notice": [
+      "Copyright (c) 2023 Jamie Whiting",
+      "The above copyright notice and this permission notice shall be included in all"
+    ],
+    "description": "Specialised ML Library"
+  },
+  {
+    "repo": "zedeckj/bulletchess",
+    "sha": "81ba6183127dcd9e4fd948190d1345ec7201d7d2",
+    "license": "GPL-3.0",
+    "license_file": "LICENSE",
+    "notice": [
+      " Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>",
+      "(1) assert copyright on the software, and (2) offer you this License"
+    ],
+    "description": "A high performance Python C extension for chess"
+  },
+  {
+    "repo": "Disservin/chess-library",
+    "sha": "e6ef6b7a54a38534864f4cdafe8354162cd3e23e",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "notice": [
+      "Copyright (c) 2023 disservin",
+      "The above copyright notice and this permission notice shall be included in all"
+    ],
+    "description": "C++ chess library"
+  },
+  {
+    "repo": "TheChii/ferrum-movegen",
+    "sha": "cd46b935e606ad559e88d89642db2d425d4a5872",
+    "license": null,
+    "license_file": null,
+    "notice": [],
+    "description": "High-performance chess move generation in Rust, designed as the core movegen module for the Ferrum chess engine."
+  },
+  {
+    "repo": "aryann/follychess",
+    "sha": "662753a4eb70942985f3c593be0faa425320060d",
+    "license": "GPL-3.0",
+    "license_file": "LICENSE",
+    "notice": [
+      " Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>",
+      "(1) assert copyright on the software, and (2) offer you this License"
+    ],
+    "description": "FollyChess is a UCI-compatible chess engine written in C++23."
+  },
+  {
+    "repo": "jordanbray/chess",
+    "sha": "0e538fbee63d01b282cd22a40f1b6655cd6922ab",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "notice": [
+      "Copyright (c) 2010-2016 Jordan Bray",
+      "The above copyright notice and this permission notice shall be included in"
+    ],
+    "description": "A rust library to manage chess move generation"
+  },
+  [
+    "analog-hors/pleco",
+    "unavailable"
+  ],
+  {
+    "repo": "Abhisheklearn12/chess-engine",
+    "sha": "c9f90475d6c3a8887cd81663ff01bd989613c3f9",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "notice": [
+      "Copyright (c) 2026 Chess Contributors",
+      "The above copyright notice and this permission notice shall be included in all"
+    ],
+    "description": "Chess Engine"
+  }
+]

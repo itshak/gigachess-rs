@@ -34,6 +34,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Explicit refresh_caches validates playable state and restores hash/checkers
   at a deliberate cache-mode boundary.
 
+### Performance
+
+- Parse the shared start position once for position_stats, then copy
+  the native board per game. Preserve valid-prefix statistics and
+  lexicographically smallest sample witnesses.
+
+### Packaging
+
+- Declare Rust 1.88 as the candidate consumer MSRV, pending final
+  packaged-consumer qualification.
+- Include the upstream UltraChess MIT notice and exclude the workspace
+  perft experiment from the archive.
+
 ### Preserved
 
 - Board96 v1 (96 bytes), moves2 (16 bits), Chess960 and existing valid

@@ -1,0 +1,4352 @@
+[
+  {
+    "file": "src/attacks.rs",
+    "line": 13,
+    "scope": "",
+    "item": "attacks",
+    "kind": "module",
+    "decl": "use std::sync::OnceLock;",
+    "contract": "",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 17,
+    "scope": "",
+    "item": "BETWEEN",
+    "kind": "use",
+    "decl": "pub use crate::bitboard::{BETWEEN, LINE};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 17,
+    "scope": "",
+    "item": "LINE",
+    "kind": "use",
+    "decl": "pub use crate::bitboard::{BETWEEN, LINE};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 23,
+    "scope": "",
+    "item": "SliderTable",
+    "kind": "struct",
+    "decl": "pub struct SliderTable {",
+    "contract": "Per-square fancy-magic description plus its slice of the attack array.",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 25,
+    "scope": "SliderTable",
+    "item": "mask",
+    "kind": "struct_field",
+    "decl": "pub mask: [u64; 64],",
+    "contract": "Occupancy bits that affect the attack set.",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 27,
+    "scope": "SliderTable",
+    "item": "magic",
+    "kind": "struct_field",
+    "decl": "pub magic: [u64; 64],",
+    "contract": "Magic multiplier (unused in PEXT mode).",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 29,
+    "scope": "SliderTable",
+    "item": "shift",
+    "kind": "struct_field",
+    "decl": "pub shift: [u8; 64],",
+    "contract": "Right-shift applied to the product (`64 - bits`).",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 31,
+    "scope": "SliderTable",
+    "item": "base",
+    "kind": "struct_field",
+    "decl": "pub base: [u32; 64],",
+    "contract": "Offset of this square's block inside `attacks`.",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 33,
+    "scope": "SliderTable",
+    "item": "attacks",
+    "kind": "struct_field",
+    "decl": "pub attacks: Vec<u64>,",
+    "contract": "Concatenated attack sets for all relevant occupancies.",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 37,
+    "scope": "",
+    "item": "Tables",
+    "kind": "struct",
+    "decl": "pub struct Tables {",
+    "contract": "All precomputed attack data.",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 38,
+    "scope": "Tables",
+    "item": "rook",
+    "kind": "struct_field",
+    "decl": "pub rook: SliderTable,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 39,
+    "scope": "Tables",
+    "item": "bishop",
+    "kind": "struct_field",
+    "decl": "pub bishop: SliderTable,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 41,
+    "scope": "Tables",
+    "item": "use_pext",
+    "kind": "struct_field",
+    "decl": "pub use_pext: bool,",
+    "contract": "True when PEXT indexing is used (BMI2 hardware + `pext` feature).",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 66,
+    "scope": "",
+    "item": "tables",
+    "kind": "function",
+    "decl": "pub fn tables() -> &'static Tables {",
+    "contract": "Returns the process-wide attack tables, initializing them on first use.",
+    "decision": "Replace legacy owned-table inspection with a documented active-backend query after consumer review."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 195,
+    "scope": "",
+    "item": "rook_attacks",
+    "kind": "function",
+    "decl": "pub fn rook_attacks(sq: u8, occ: u64) -> u64 {",
+    "contract": "",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 241,
+    "scope": "",
+    "item": "bishop_attacks",
+    "kind": "function",
+    "decl": "pub fn bishop_attacks(sq: u8, occ: u64) -> u64 {",
+    "contract": "",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/attacks.rs",
+    "line": 296,
+    "scope": "",
+    "item": "queen_attacks",
+    "kind": "function",
+    "decl": "pub fn queen_attacks(sq: u8, occ: u64) -> u64 {",
+    "contract": "Queen attack set (rook | bishop) for `occ` occupancy from `sq`.",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 7,
+    "scope": "",
+    "item": "bitboard",
+    "kind": "module",
+    "decl": "use crate::types::{Color, FILE_BB};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 11,
+    "scope": "",
+    "item": "popcount",
+    "kind": "function",
+    "decl": "pub const fn popcount(b: u64) -> u32 {",
+    "contract": "Number of set bits.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 17,
+    "scope": "",
+    "item": "lsb",
+    "kind": "function",
+    "decl": "pub const fn lsb(b: u64) -> u8 {",
+    "contract": "Index of the least-significant set bit (undefined for `b == 0`).",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 23,
+    "scope": "",
+    "item": "pop_lsb",
+    "kind": "function",
+    "decl": "pub fn pop_lsb(b: &mut u64) -> u8 {",
+    "contract": "Removes and returns the index of the least-significant set bit.",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 31,
+    "scope": "",
+    "item": "bit",
+    "kind": "function",
+    "decl": "pub const fn bit(sq: u8) -> u64 {",
+    "contract": "Single-bit bitboard for a square index.",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 37,
+    "scope": "",
+    "item": "shift_up",
+    "kind": "function",
+    "decl": "pub const fn shift_up(b: u64) -> u64 {",
+    "contract": "Shifts a bitboard one rank up (towards rank 8).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 43,
+    "scope": "",
+    "item": "shift_down",
+    "kind": "function",
+    "decl": "pub const fn shift_down(b: u64) -> u64 {",
+    "contract": "Shifts a bitboard one rank down (towards rank 1).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 49,
+    "scope": "",
+    "item": "shift_left",
+    "kind": "function",
+    "decl": "pub const fn shift_left(b: u64) -> u64 {",
+    "contract": "Shifts a bitboard one file left (towards file a), excluding wrap-around.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 55,
+    "scope": "",
+    "item": "shift_right",
+    "kind": "function",
+    "decl": "pub const fn shift_right(b: u64) -> u64 {",
+    "contract": "Shifts a bitboard one file right (towards file h), excluding wrap-around.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 60,
+    "scope": "",
+    "item": "KNIGHT_ATT",
+    "kind": "constant",
+    "decl": "pub const KNIGHT_ATT: [u64; 64] = {",
+    "contract": "Squares attacked by a knight standing on each square.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 91,
+    "scope": "",
+    "item": "KING_ATT",
+    "kind": "constant",
+    "decl": "pub const KING_ATT: [u64; 64] = {",
+    "contract": "Squares attacked by a king standing on each square.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 118,
+    "scope": "",
+    "item": "PAWN_ATT",
+    "kind": "constant",
+    "decl": "pub const PAWN_ATT: [[u64; 64]; 2] = {",
+    "contract": "Squares attacked by a pawn of `color` standing on each square.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 159,
+    "scope": "",
+    "item": "BETWEEN",
+    "kind": "static",
+    "decl": "pub static BETWEEN: [[u64; 64]; 64] = {",
+    "contract": "`BETWEEN[a][b]`: squares strictly between aligned squares a and b\n(empty if a and b are not aligned or adjacent).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/bitboard.rs",
+    "line": 199,
+    "scope": "",
+    "item": "LINE",
+    "kind": "static",
+    "decl": "pub static LINE: [[u64; 64]; 64] = {",
+    "contract": "`LINE[a][b]`: every square on the rank/file/diagonal through aligned\nsquares a and b (zero when not aligned). Includes both endpoints.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 10,
+    "scope": "",
+    "item": "board",
+    "kind": "module",
+    "decl": "use crate::attacks;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 20,
+    "scope": "",
+    "item": "MAX_MOVES",
+    "kind": "constant",
+    "decl": "pub const MAX_MOVES: usize = 256;",
+    "contract": "Maximum legal moves in any position (hard bound for the stack buffer).",
+    "decision": "One authoritative bound/table. Preserve useful public aliases only with documented meaning."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 28,
+    "scope": "",
+    "item": "CASTLE_PATH",
+    "kind": "constant",
+    "decl": "pub const CASTLE_PATH: [[u64; 8]; 8] = compute_castle_path();",
+    "contract": "Precomputed Chess960 castling path clearance bitmasks on rank 0.\nIndexed by `[king_file][rook_file]`. To test clearance on `rank`:\n`(self.occupied() & (CASTLE_PATH[kf][rf] << (rank * 8))) == 0`.",
+    "decision": "One authoritative bound/table. Preserve useful public aliases only with documented meaning."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 100,
+    "scope": "",
+    "item": "Undo",
+    "kind": "struct",
+    "decl": "pub struct Undo {",
+    "contract": "Information required to undo a move.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 126,
+    "scope": "",
+    "item": "IllegalMove",
+    "kind": "struct",
+    "decl": "pub struct IllegalMove;",
+    "contract": "Error returned when a move cannot be played.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 128,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl core::fmt::Display for IllegalMove {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 129,
+    "scope": "IllegalMove as Display",
+    "item": "fmt",
+    "kind": "function",
+    "decl": "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 151,
+    "scope": "",
+    "item": "Board",
+    "kind": "struct",
+    "decl": "pub struct Board {",
+    "contract": "A chess position: pieces, side to move, castling rights, en-passant\nsquare, clocks and the incrementally-maintained Polyglot zobrist hash\nplus the cached `checkers` bitboard for branch-free `in_check()` (D3).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 201,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl PartialEq for Board {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 202,
+    "scope": "Board as PartialEq",
+    "item": "eq",
+    "kind": "function",
+    "decl": "fn eq(&self, other: &Self) -> bool {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 226,
+    "scope": "",
+    "item": "BOARD_SIZE",
+    "kind": "constant",
+    "decl": "pub const BOARD_SIZE: usize = core::mem::size_of::<Board>();",
+    "contract": "Board size in bytes (compact `Copy` layout, close-gap D3).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 230,
+    "scope": "",
+    "item": "Board96Error",
+    "kind": "use",
+    "decl": "pub use board96::{Board96Error, Board96Fields, BOARD96_SIZE, BOARD96_VERSION};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 230,
+    "scope": "",
+    "item": "Board96Fields",
+    "kind": "use",
+    "decl": "pub use board96::{Board96Error, Board96Fields, BOARD96_SIZE, BOARD96_VERSION};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 230,
+    "scope": "",
+    "item": "BOARD96_SIZE",
+    "kind": "use",
+    "decl": "pub use board96::{Board96Error, Board96Fields, BOARD96_SIZE, BOARD96_VERSION};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 230,
+    "scope": "",
+    "item": "BOARD96_VERSION",
+    "kind": "use",
+    "decl": "pub use board96::{Board96Error, Board96Fields, BOARD96_SIZE, BOARD96_VERSION};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 232,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Board {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 234,
+    "scope": "Board",
+    "item": "empty",
+    "kind": "function",
+    "decl": "pub fn empty() -> Board {",
+    "contract": "Empty board with White to move.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 259,
+    "scope": "Board",
+    "item": "is_chess960",
+    "kind": "function",
+    "decl": "pub fn is_chess960(&self) -> bool {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 270,
+    "scope": "Board",
+    "item": "startpos",
+    "kind": "function",
+    "decl": "pub const fn startpos() -> Board {",
+    "contract": "The standard chess starting position.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 360,
+    "scope": "Board",
+    "item": "turn",
+    "kind": "function",
+    "decl": "pub fn turn(&self) -> Color {",
+    "contract": "Side to move.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 368,
+    "scope": "Board",
+    "item": "occ_color",
+    "kind": "function",
+    "decl": "pub fn occ_color(&self, color: Color) -> u64 {",
+    "contract": "Bitboard of all squares occupied by `color`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 375,
+    "scope": "Board",
+    "item": "occupied",
+    "kind": "function",
+    "decl": "pub fn occupied(&self) -> u64 {",
+    "contract": "Bitboard of every occupied square (`occ[0] | occ[1]` \u2014 derived, 1 OR,\nclose-gap D3 task 4.1).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 381,
+    "scope": "Board",
+    "item": "piece_bb",
+    "kind": "function",
+    "decl": "pub fn piece_bb(&self, color: Color, role: Role) -> u64 {",
+    "contract": "Bitboard of all pieces of `role` belonging to `color`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 437,
+    "scope": "Board",
+    "item": "piece_at",
+    "kind": "function",
+    "decl": "pub fn piece_at(&self, sq: Square) -> Option<Piece> {",
+    "contract": "Piece standing on `sq`, if any.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 628,
+    "scope": "Board",
+    "item": "king_square",
+    "kind": "function",
+    "decl": "pub fn king_square(&self, color: Color) -> Square {",
+    "contract": "King square of `color`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 634,
+    "scope": "Board",
+    "item": "castling_rights",
+    "kind": "function",
+    "decl": "pub fn castling_rights(&self) -> u8 {",
+    "contract": "Castling rights bitmask (bits 0..3 = WK, WQ, BK, BQ).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 641,
+    "scope": "Board",
+    "item": "castling_rook_square",
+    "kind": "function",
+    "decl": "pub fn castling_rook_square(&self, right_bit: u8) -> Square {",
+    "contract": "The rook square backing castling right `right_bit` (0..3 = WK, WQ, BK,\nBQ). Chess960-aware: standard rights map to files a/h.",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 647,
+    "scope": "Board",
+    "item": "en_passant",
+    "kind": "function",
+    "decl": "pub fn en_passant(&self) -> Option<Square> {",
+    "contract": "En-passant target square, if any.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 659,
+    "scope": "Board",
+    "item": "legal_en_passant",
+    "kind": "function",
+    "decl": "pub fn legal_en_passant(&self) -> Option<Square> {",
+    "contract": "The en-passant target only when the side to move has a legal EP\ncapture. Unlike Polyglot relevance, this checks king safety, including\ndiscovered checks caused by removing both pawns. No full move generation.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 674,
+    "scope": "Board",
+    "item": "halfmove_clock",
+    "kind": "function",
+    "decl": "pub fn halfmove_clock(&self) -> u16 {",
+    "contract": "Halfmove clock (plies since the last pawn move or capture).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 680,
+    "scope": "Board",
+    "item": "fullmove_number",
+    "kind": "function",
+    "decl": "pub fn fullmove_number(&self) -> u16 {",
+    "contract": "Fullmove number.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 686,
+    "scope": "Board",
+    "item": "zobrist",
+    "kind": "function",
+    "decl": "pub fn zobrist(&self) -> u64 {",
+    "contract": "Incrementally-maintained Polyglot zobrist hash of the position.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 699,
+    "scope": "Board",
+    "item": "repetition_key",
+    "kind": "function",
+    "decl": "pub fn repetition_key(&self) -> u64 {",
+    "contract": "FIDE repetition-equivalence key. Unlike Polyglot `zobrist()`, an\nen-passant square contributes only if at least one EP capture is LEGAL.\nStandard and Chess960 use the same king-to-rook castling representation\nand rook-file castling keys as the TypeScript implementation.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 714,
+    "scope": "Board",
+    "item": "checkers_bb",
+    "kind": "function",
+    "decl": "pub fn checkers_bb(&self) -> u64 {",
+    "contract": "Cached checkers bitboard (attackers to the side-to-move king).\n`in_check()` is `checkers != 0`; `0.34ns` hash load is `zobrist()`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 847,
+    "scope": "Board",
+    "item": "attackers_to",
+    "kind": "function",
+    "decl": "pub fn attackers_to(&self, sq: u8, by: Color, occ: u64) -> u64 {",
+    "contract": "",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 972,
+    "scope": "Board",
+    "item": "king_attacked",
+    "kind": "function",
+    "decl": "pub fn king_attacked(&self, color: Color) -> bool {",
+    "contract": "True when the king of `color` is attacked (full scan; used by\n`king_attacked` callers that need a color-specific check, e.g. `play`\nlegality after `make_move_unchecked` for the mover).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 984,
+    "scope": "Board",
+    "item": "in_check",
+    "kind": "function",
+    "decl": "pub fn in_check(&self) -> bool {",
+    "contract": "True when the side to move is in check \u2014 branch-free `checkers != 0`\n(0.32ns both states, D3). `checkers` is refreshed in `make`/`unmake`\nvia `attackers_to` (+2ns/make) and restored from `Undo`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 997,
+    "scope": "Board",
+    "item": "zobrist_full",
+    "kind": "function",
+    "decl": "pub fn zobrist_full(&self) -> u64 {",
+    "contract": "Recomputes the Polyglot zobrist hash from scratch (verification aid;\nthe incremental hash in `self.hash` must always agree with this).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1062,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Board {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1066,
+    "scope": "Board",
+    "item": "legal_moves",
+    "kind": "function",
+    "decl": "pub fn legal_moves(&self) -> ArrayVec<Move, MAX_MOVES> {",
+    "contract": "Generates every strictly legal move into a stack-allocated\n`ArrayVec<Move, 256>` (zero heap allocations).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1076,
+    "scope": "Board",
+    "item": "legal_moves_uci_sorted",
+    "kind": "function",
+    "decl": "pub fn legal_moves_uci_sorted(&self) -> Vec<String> {",
+    "contract": "Legal UCI moves in lexical order. Standard castling uses king\ndestinations, Chess960 uses the canonical king-to-rook encoding.\nSort compact numeric keys before allocating output strings.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1122,
+    "scope": "Board",
+    "item": "generate_visitor",
+    "kind": "function",
+    "decl": "pub fn generate_visitor<V: crate::movegen::MoveVisitor>(&self, visitor: &mut V) {",
+    "contract": "Generic move generation into any [`MoveVisitor`](crate::movegen::MoveVisitor)\n(D1: visitor pattern, no `Move` materialisation). Shares the\n`generate_moves_into` body verbatim \u2014 `compute_pinned_split` + bulk\npawn shifts \u2014 through `VisitorAdapter` (monomorphised, `LTO=fat`).",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1130,
+    "scope": "Board",
+    "item": "count_legal_moves",
+    "kind": "function",
+    "decl": "pub fn count_legal_moves(&self) -> u32 {",
+    "contract": "Alloc-free count of strictly legal moves via [`MoveCounter`] bulk path\n(`count+=popcount` without `pop_lsb`) \u2014 the `geomean 1.23\u00d7 vs cozy` win.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1142,
+    "scope": "Board",
+    "item": "generate_moves_into",
+    "kind": "function",
+    "decl": "pub fn generate_moves_into<S: MoveSink>(&self, sink: &mut S) {",
+    "contract": "Generic move generation into any `MoveSink` (D2: `generate_moves_into<S:MoveSink>`).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1895,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Board {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1905,
+    "scope": "Board",
+    "item": "pseudo_legal_moves",
+    "kind": "function",
+    "decl": "pub fn pseudo_legal_moves(&self) -> ArrayVec<Move, MAX_MOVES> {",
+    "contract": "Generates every pseudo-legal move into a stack-allocated\n`ArrayVec<Move, 256>` (zero heap allocations): piece moves without\nking-safety filtering, for engines that apply their own legality\nhandling (ADR-003, decision D6).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 1973,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Board {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2539,
+    "scope": "Board",
+    "item": "make_move_unchecked",
+    "kind": "function",
+    "decl": "pub fn make_move_unchecked(&mut self, mv: Move) -> Undo {",
+    "contract": "Applies `mv` without legality validation, maintaining the incremental\nPolyglot hash and the cached `checkers`. The default for callers that read\nboth.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2557,
+    "scope": "Board",
+    "item": "make_move_hashed",
+    "kind": "function",
+    "decl": "pub fn make_move_hashed(&mut self, mv: Move) -> Undo {",
+    "contract": "Applies `mv` without legality validation, maintaining the incremental\nPolyglot hash but **not** the cached `checkers` \u2014 for a caller that\nindexes positions and never asks `in_check()`. Skips the `attackers_to`\nrefresh the caching make pays.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2574,
+    "scope": "Board",
+    "item": "make_move_checkered",
+    "kind": "function",
+    "decl": "pub fn make_move_checkered(&mut self, mv: Move) -> Undo {",
+    "contract": "Applies `mv` without legality validation, maintaining the cached\n`checkers` but **not** the incremental Polyglot hash \u2014 for a caller that\nrenders SAN and never indexes a position.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2672,
+    "scope": "Board",
+    "item": "make_null_move",
+    "kind": "function",
+    "decl": "pub fn make_null_move(&mut self) -> Result<Undo, IllegalMove> {",
+    "contract": "Plays a null move, maintaining the hash and the cached `checkers`.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2679,
+    "scope": "Board",
+    "item": "make_null_move_hashed",
+    "kind": "function",
+    "decl": "pub fn make_null_move_hashed(&mut self) -> Result<Undo, IllegalMove> {",
+    "contract": "Plays a null move maintaining the hash but not the cached `checkers`; the\nkeyed-conversion counterpart of [`Board::make_move_hashed`].",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2686,
+    "scope": "Board",
+    "item": "make_null_move_checkered",
+    "kind": "function",
+    "decl": "pub fn make_null_move_checkered(&mut self) -> Result<Undo, IllegalMove> {",
+    "contract": "Plays a null move maintaining the cached `checkers` but not the hash; the\nSAN counterpart of [`Board::make_move_checkered`].",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2699,
+    "scope": "Board",
+    "item": "make_null_move_fast",
+    "kind": "function",
+    "decl": "pub fn make_null_move_fast(&mut self) -> Result<Undo, IllegalMove> {",
+    "contract": "Plays a null move maintaining neither the hash nor the cached `checkers` \u2014\nthe null-move counterpart of [`Board::play_fast`], for a walker that keeps\nneither cache current.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2710,
+    "scope": "Board",
+    "item": "unmake_null_move",
+    "kind": "function",
+    "decl": "pub fn unmake_null_move(&mut self, undo: Undo) {",
+    "contract": "Reverts the most recent null move, restoring the exact prior position.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2727,
+    "scope": "Board",
+    "item": "make_move_perft",
+    "kind": "function",
+    "decl": "pub fn make_move_perft(&mut self, mv: Move) -> Undo {",
+    "contract": "Slim perft path \u2014 like `ultrachess/position.rs:389` `Safe only for perft`.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 2930,
+    "scope": "Board",
+    "item": "unmake_move_perft",
+    "kind": "function",
+    "decl": "pub fn unmake_move_perft(&mut self, mv: Move, undo: Undo) {",
+    "contract": "Reverts a perft slim move (paired with `make_move_perft`).",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3054,
+    "scope": "Board",
+    "item": "unmake_move",
+    "kind": "function",
+    "decl": "pub fn unmake_move(&mut self, mv: Move, undo: Undo) {",
+    "contract": "Reverts the most recent move, restoring the exact prior position.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3182,
+    "scope": "Board",
+    "item": "play",
+    "kind": "function",
+    "decl": "pub fn play(&mut self, mv: Move) -> Result<Undo, IllegalMove> {",
+    "contract": "Validates `mv` against pseudo-legal geometry, applies it, and then\nconfirms the mover's king is safe; rolls back and reports\n[`IllegalMove`] otherwise. This is the safe public entry point.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3230,
+    "scope": "Board",
+    "item": "make_move_fast",
+    "kind": "function",
+    "decl": "pub fn make_move_fast(&mut self, mv: Move) -> Undo {",
+    "contract": "Applies `mv` without incremental Zobrist hash updates or checkers calculation.\nClocks, turn, castling rights, en-passant, piece bitboards, and king safety\nvalidation are fully maintained.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3387,
+    "scope": "Board",
+    "item": "unmake_move_fast",
+    "kind": "function",
+    "decl": "pub fn unmake_move_fast(&mut self, mv: Move, undo: Undo) {",
+    "contract": "Reverts a fast move (paired with `make_move_fast`).",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3516,
+    "scope": "Board",
+    "item": "play_fast",
+    "kind": "function",
+    "decl": "pub fn play_fast(&mut self, mv: Move) -> Result<Undo, IllegalMove> {",
+    "contract": "Fast validation and application of `mv`: validates pseudo-legal geometry,\napplies via `make_move_fast`, and confirms king safety (rolling back via\n`unmake_move_fast` and returning [`IllegalMove`] on failure).",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3543,
+    "scope": "Board",
+    "item": "play_hashed",
+    "kind": "function",
+    "decl": "pub fn play_hashed(&mut self, mv: Move) -> Result<Undo, IllegalMove> {",
+    "contract": "Validates and applies `mv`, maintaining the incremental Polyglot hash but\n**not** the cached `checkers` \u2014 the shape a position indexer wants: it\nreads `zobrist()` on every ply and never asks `in_check()`.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3569,
+    "scope": "Board",
+    "item": "play_checkered",
+    "kind": "function",
+    "decl": "pub fn play_checkered(&mut self, mv: Move) -> Result<Undo, IllegalMove> {",
+    "contract": "Validates and applies `mv`, maintaining the cached `checkers` but **not**\nthe incremental Polyglot hash \u2014 the shape a SAN writer wants: it reads\n`in_check()` for the check/mate suffix and never indexes a position.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3595,
+    "scope": "Board",
+    "item": "is_legal",
+    "kind": "function",
+    "decl": "pub fn is_legal(&self, mv: Move) -> bool {",
+    "contract": "True when the move is legal in this position (without playing it).",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3699,
+    "scope": "Board",
+    "item": "square_attacked",
+    "kind": "function",
+    "decl": "pub fn square_attacked(&self, sq: u8, by: Color) -> bool {",
+    "contract": "True when `sq` is attacked by any piece of `by`.",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3711,
+    "scope": "Board",
+    "item": "is_pseudo_legal",
+    "kind": "function",
+    "decl": "pub fn is_pseudo_legal(&self, mv: Move) -> bool {",
+    "contract": "Structural (pseudo-legal) validation of `mv`: piece geometry,\ncapture/en-passant/castling preconditions. King safety is verified by\n`play` after applying.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3828,
+    "scope": "Board",
+    "item": "perft",
+    "kind": "function",
+    "decl": "pub fn perft(&self, depth: u32) -> u64 {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3862,
+    "scope": "Board",
+    "item": "visit_perft_leaves",
+    "kind": "function",
+    "decl": "pub fn visit_perft_leaves<F: FnMut(&Board)>(&self, depth: u32, visitor: &mut F) -> u64 {",
+    "contract": "Full traversal with an observable slim leaf (same state as repeated\nmake_move_perft). No bulk counting; callback runs for every leaf.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3895,
+    "scope": "Board",
+    "item": "perft_reuse",
+    "kind": "function",
+    "decl": "pub fn perft_reuse(&self, depth: u32) -> u64 {",
+    "contract": "Experimental depth-scoped reusable move buffers.",
+    "decision": "Benchmark/research surface. Establish a caller or distinct contract before stabilization."
+  },
+  {
+    "file": "src/board.rs",
+    "line": 3932,
+    "scope": "Board",
+    "item": "perft_visitor",
+    "kind": "function",
+    "decl": "pub fn perft_visitor(&self, depth: u32) -> u64 {",
+    "contract": "Visitor-pattern perft (D1): leaf `depth==1` counts via\n[`CountingVisitor`](crate::movegen::CountingVisitor) \u2014 `count +=\npopcount` **without materialising `Move` values and without\n`pop_lsb`** (Gigantua's visitor 2\u00d7 vs movelist; MIT-clean per D5).\nInterior nodes still materialise moves for `make_move_perft`\n(unavoidable \u2014 the visitor contract deliberately carries no board\nmutation), so the win is concentrated at the leaves.",
+    "decision": "Benchmark/research surface. Establish a caller or distinct contract before stabilization."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 7,
+    "scope": "",
+    "item": "BOARD96_VERSION",
+    "kind": "constant",
+    "decl": "pub const BOARD96_VERSION: u8 = 1;",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 8,
+    "scope": "",
+    "item": "BOARD96_SIZE",
+    "kind": "constant",
+    "decl": "pub const BOARD96_SIZE: usize = 96;",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 11,
+    "scope": "",
+    "item": "Board96Error",
+    "kind": "enum",
+    "decl": "pub enum Board96Error {",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 12,
+    "scope": "Board96Error",
+    "item": "Length",
+    "kind": "variant",
+    "decl": "Length,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 13,
+    "scope": "Board96Error",
+    "item": "Reserved",
+    "kind": "variant",
+    "decl": "Reserved,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 14,
+    "scope": "Board96Error",
+    "item": "Turn",
+    "kind": "variant",
+    "decl": "Turn,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 15,
+    "scope": "Board96Error",
+    "item": "Masks",
+    "kind": "variant",
+    "decl": "Masks,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 16,
+    "scope": "Board96Error",
+    "item": "Kings",
+    "kind": "variant",
+    "decl": "Kings,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 17,
+    "scope": "Board96Error",
+    "item": "Pawns",
+    "kind": "variant",
+    "decl": "Pawns,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 18,
+    "scope": "Board96Error",
+    "item": "Castling",
+    "kind": "variant",
+    "decl": "Castling,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 19,
+    "scope": "Board96Error",
+    "item": "EnPassant",
+    "kind": "variant",
+    "decl": "EnPassant,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 20,
+    "scope": "Board96Error",
+    "item": "Clocks",
+    "kind": "variant",
+    "decl": "Clocks,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 21,
+    "scope": "Board96Error",
+    "item": "Variant",
+    "kind": "variant",
+    "decl": "Variant,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 22,
+    "scope": "Board96Error",
+    "item": "Checkers",
+    "kind": "variant",
+    "decl": "Checkers,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 23,
+    "scope": "Board96Error",
+    "item": "Hash",
+    "kind": "variant",
+    "decl": "Hash,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 25,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl core::fmt::Display for Board96Error {",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 26,
+    "scope": "Board96Error as Display",
+    "item": "fmt",
+    "kind": "function",
+    "decl": "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 54,
+    "scope": "",
+    "item": "Board96Fields",
+    "kind": "struct",
+    "decl": "pub struct Board96Fields {",
+    "contract": "Uncached playable state for direct database/import boundaries. No\nredundant occupancy, history or intermediate FEN. Color order is\nBlack, White; roles P,N,B,R,Q,K; castling rook order WK,WQ,BK,BQ.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 55,
+    "scope": "Board96Fields",
+    "item": "roles",
+    "kind": "struct_field",
+    "decl": "pub roles: [u64; 6],",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 56,
+    "scope": "Board96Fields",
+    "item": "colors",
+    "kind": "struct_field",
+    "decl": "pub colors: [u64; 2],",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 57,
+    "scope": "Board96Fields",
+    "item": "kings",
+    "kind": "struct_field",
+    "decl": "pub kings: [u8; 2],",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 58,
+    "scope": "Board96Fields",
+    "item": "castling_rooks",
+    "kind": "struct_field",
+    "decl": "pub castling_rooks: [u8; 4],",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 59,
+    "scope": "Board96Fields",
+    "item": "turn",
+    "kind": "struct_field",
+    "decl": "pub turn: Color,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 60,
+    "scope": "Board96Fields",
+    "item": "rights",
+    "kind": "struct_field",
+    "decl": "pub rights: u8,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 61,
+    "scope": "Board96Fields",
+    "item": "ep",
+    "kind": "struct_field",
+    "decl": "pub ep: u8,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 62,
+    "scope": "Board96Fields",
+    "item": "halfmove",
+    "kind": "struct_field",
+    "decl": "pub halfmove: u16,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 63,
+    "scope": "Board96Fields",
+    "item": "fullmove",
+    "kind": "struct_field",
+    "decl": "pub fullmove: u16,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 64,
+    "scope": "Board96Fields",
+    "item": "chess960",
+    "kind": "struct_field",
+    "decl": "pub chess960: bool,",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 67,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Board {",
+    "contract": "",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 75,
+    "scope": "super::Board",
+    "item": "with_variant",
+    "kind": "function",
+    "decl": "pub fn with_variant(mut self, variant: crate::Variant) -> Result<Self, Board96Error> {",
+    "contract": "Explicitly identify the ruleset of this playable position.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 83,
+    "scope": "super::Board",
+    "item": "variant",
+    "kind": "function",
+    "decl": "pub fn variant(&self) -> crate::Variant {",
+    "contract": "Ruleset identity, independent of active castling rights.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 181,
+    "scope": "super::Board",
+    "item": "refresh_caches",
+    "kind": "function",
+    "decl": "pub fn refresh_caches(&mut self) -> Result<(), Board96Error> {",
+    "contract": "Recompute both derived caches at an explicit transition from a\ncache-skipping replay lane to a fully cached playable board.\nDoes not repair skipped clocks or malformed logical state.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 195,
+    "scope": "super::Board",
+    "item": "from_board96_fields",
+    "kind": "function",
+    "decl": "pub fn from_board96_fields(fields: Board96Fields) -> Result<Self, Board96Error> {",
+    "contract": "Build directly from a validated logical field representation.\nCaches are calculated here, never accepted from an untrusted\ncompressed storage record. Inactive rook coordinates are canonical.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 227,
+    "scope": "super::Board",
+    "item": "encode_board96_into",
+    "kind": "function",
+    "decl": "pub fn encode_board96_into(&self, out: &mut [u8]) -> Result<(), Board96Error> {",
+    "contract": "Encode a fully cached playable Board into exactly 96 portable bytes.\nOn error the caller's destination is untouched.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 257,
+    "scope": "super::Board",
+    "item": "to_board96",
+    "kind": "function",
+    "decl": "pub fn to_board96(&self) -> Result<[u8; BOARD96_SIZE], Board96Error> {",
+    "contract": "Owned portable snapshot; no raw memory dump or heap allocation.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/board96.rs",
+    "line": 265,
+    "scope": "super::Board",
+    "item": "from_board96",
+    "kind": "function",
+    "decl": "pub fn from_board96(bytes: &[u8]) -> Result<Self, Board96Error> {",
+    "contract": "Decode a Board96 v1 payload from any byte alignment. The result is\npublished only after all invariants and both cached keys are checked.",
+    "decision": "Keep checked wire boundary. Preserve canonical bytes and explicit variant, reject malformed fields before exposing Board."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 1,
+    "scope": "",
+    "item": "database",
+    "kind": "module",
+    "decl": "#![allow(clippy::chunks_exact_to_as_chunks)]",
+    "contract": "",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 23,
+    "scope": "",
+    "item": "CodecError",
+    "kind": "struct",
+    "decl": "pub struct CodecError {",
+    "contract": "Error from the movetext codecs: the ply at which parsing/playing failed\nand the offending token (empty for a replay legality failure).",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 24,
+    "scope": "CodecError",
+    "item": "ply",
+    "kind": "struct_field",
+    "decl": "pub ply: usize,",
+    "contract": "",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 25,
+    "scope": "CodecError",
+    "item": "token",
+    "kind": "struct_field",
+    "decl": "pub token: String,",
+    "contract": "",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 28,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl core::fmt::Display for CodecError {",
+    "contract": "",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 29,
+    "scope": "CodecError as Display",
+    "item": "fmt",
+    "kind": "function",
+    "decl": "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {",
+    "contract": "",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 51,
+    "scope": "",
+    "item": "parse_movetext_to_moves2",
+    "kind": "function",
+    "decl": "pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u8>, CodecError> {",
+    "contract": "Parses PGN movetext into a little-endian `moves2` byte stream (2 bytes per\nmove), starting from `start_fen`.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 158,
+    "scope": "",
+    "item": "moves2_to_san_movetext",
+    "kind": "function",
+    "decl": "pub fn moves2_to_san_movetext(",
+    "contract": "Renders a little-endian `moves2` byte stream as SAN movetext with move\nnumbers and a trailing result token, e.g. `1. e4 e5 2. Nf3 1-0`.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 206,
+    "scope": "",
+    "item": "replay_moves2_hashes",
+    "kind": "function",
+    "decl": "pub fn replay_moves2_hashes(start_fen: &str, words: &[u16]) -> Result<Vec<(u64, u32)>, CodecError> {",
+    "contract": "Replays a `moves2` word stream incrementally, yielding `(hash, ply)` for\nevery position from the start position (ply 0) through the final position\n(ply = number of moves played). Hashes are the incrementally-maintained\nPolyglot values (O(1) per ply, Pseudo en-passant condition) \u2014 never\nrecomputed. Returns the ply of the first illegal move on error.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 224,
+    "scope": "",
+    "item": "replay_movetext_hashes",
+    "kind": "function",
+    "decl": "pub fn replay_movetext_hashes(",
+    "contract": "[`replay_moves2_hashes`] over raw PGN movetext.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 238,
+    "scope": "",
+    "item": "MoveStats",
+    "kind": "struct",
+    "decl": "pub struct MoveStats {",
+    "contract": "Aggregated statistics for one position hash.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 240,
+    "scope": "MoveStats",
+    "item": "count",
+    "kind": "struct_field",
+    "decl": "pub count: u64,",
+    "contract": "Total number of times the position was reached.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 242,
+    "scope": "MoveStats",
+    "item": "sample_game",
+    "kind": "struct_field",
+    "decl": "pub sample_game: Option<u32>,",
+    "contract": "Smallest (game, ply) witness, ordered lexicographically.",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 243,
+    "scope": "MoveStats",
+    "item": "sample_ply",
+    "kind": "struct_field",
+    "decl": "pub sample_ply: u32,",
+    "contract": "",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/database.rs",
+    "line": 266,
+    "scope": "",
+    "item": "position_stats",
+    "kind": "function",
+    "decl": "pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveStats> {",
+    "contract": "Builds per-position statistics over a batch of games (all from\n`start_fen`), parallelized with the parallel feature, sequential otherwise.\nCounts per position include the start position (ply 0).",
+    "decision": "Retain convenience entry, add typed starts and specify error/partial-prefix and ownership contracts."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 9,
+    "scope": "",
+    "item": "fen",
+    "kind": "module",
+    "decl": "use crate::board::Board;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 14,
+    "scope": "",
+    "item": "FenError",
+    "kind": "struct",
+    "decl": "pub struct FenError(pub String);",
+    "contract": "FEN parse failure with a description of the offending field.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 14,
+    "scope": "FenError",
+    "item": "0",
+    "kind": "struct_field",
+    "decl": "pub struct FenError(pub String);",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 16,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl core::fmt::Display for FenError {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 17,
+    "scope": "FenError as Display",
+    "item": "fmt",
+    "kind": "function",
+    "decl": "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 57,
+    "scope": "",
+    "item": "parse_fen",
+    "kind": "function",
+    "decl": "pub fn parse_fen(fen: &str) -> Result<Board, FenError> {",
+    "contract": "Parses a FEN string into a validated [`Board`] \u2014 `split_ascii_whitespace`\n+ `chars` direct (no `Vec` alloc) like `ultrachess` `144ns` path.",
+    "decision": "Define construction tier and enforce active-right and EP invariants at entry."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 66,
+    "scope": "",
+    "item": "parse_fen_with_variant",
+    "kind": "function",
+    "decl": "pub fn parse_fen_with_variant(fen: &str, variant: crate::Variant) -> Result<Board, FenError> {",
+    "contract": "Parse FEN using an authoritative ruleset instead of inferring identity.\nThe resulting Board must satisfy the playable Board96 invariants.\nStandard rejects nonstandard active castling geometry; Chess960 permits\nstandard-looking and castling-free positions. Plain FEN serialization\ncannot preserve this identity; retain the variant separately or use Board96.",
+    "decision": "Define construction tier and enforce active-right and EP invariants at entry."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 75,
+    "scope": "",
+    "item": "parse_fen_allow_illegal",
+    "kind": "function",
+    "decl": "pub fn parse_fen_allow_illegal(fen: &str) -> Result<Board, FenError> {",
+    "contract": "Parse a syntactically valid but potentially unreachable analysis position.\nThe only omitted legal-position check is whether the *opponent* is already\nin check. For ordinary game states use [`parse_fen`], which enforces that\nrule, consistent with gigachess/TypeScript. This explicit escape hatch is\nused for adversarial null-move/checker-cache tests.",
+    "decision": "Define construction tier and enforce active-right and EP invariants at entry."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 326,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Board {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/fen.rs",
+    "line": 329,
+    "scope": "crate::board::Board",
+    "item": "to_fen",
+    "kind": "function",
+    "decl": "pub fn to_fen(&self) -> String {",
+    "contract": "Renders the position as a FEN string \u2014 branchless via `PIECE_CHAR` table\nand `ArrayVec<u8,128>` without `format!` (`ultrachess/src/fen.rs:189` 88ns).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 1,
+    "scope": "",
+    "item": "geometry",
+    "kind": "module",
+    "decl": "//! Composable geometric chess queries. No additional Board state.",
+    "contract": "Composable geometric chess queries. No additional Board state.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 9,
+    "scope": "",
+    "item": "ROLES",
+    "kind": "constant",
+    "decl": "pub const ROLES: [Role; 6] = [",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 21,
+    "scope": "",
+    "item": "attacks_from",
+    "kind": "function",
+    "decl": "pub fn attacks_from(square: Square, color: Color, role: Role, occupied: u64) -> u64 {",
+    "contract": "Attacks from a hypothetical piece, including the first occupied square.\nPawn diagonals are attacks regardless of occupancy; pins are ignored.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 34,
+    "scope": "",
+    "item": "geometric_attackers",
+    "kind": "function",
+    "decl": "pub fn geometric_attackers(board: &Board, target: Square, color: Color) -> u64 {",
+    "contract": "Geometric attackers or defenders of target, including pinned pieces.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 41,
+    "scope": "",
+    "item": "attackers_with_occupancy",
+    "kind": "function",
+    "decl": "pub fn attackers_with_occupancy(board: &Board, target: Square, color: Color, occupied: u64) -> u64 {",
+    "contract": "Same piece identities as board, but with removed pieces and/or added blockers.\nAdded occupancy bits do not create new piece identities.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 46,
+    "scope": "",
+    "item": "attacker_counts",
+    "kind": "function",
+    "decl": "pub fn attacker_counts(board: &Board, target: Square, color: Color) -> [u32; 6] {",
+    "contract": "Counts in Role discriminant order. Defenders use the defended piece's color.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 51,
+    "scope": "",
+    "item": "defenders",
+    "kind": "function",
+    "decl": "pub fn defenders(board: &Board, target: Square) -> u64 {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 60,
+    "scope": "",
+    "item": "legal_capture_origins",
+    "kind": "function",
+    "decl": "pub fn legal_capture_origins(board: &Board, target: Square) -> u64 {",
+    "contract": "Origins of actual legal captures to target for the side to move.\nIncludes en passant, excludes quiet moves, friendly defenders and castling.\nPromotion alternatives are represented by a single origin bit.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 88,
+    "scope": "",
+    "item": "between",
+    "kind": "function",
+    "decl": "pub fn between(a: Square, b: Square) -> u64 {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 92,
+    "scope": "",
+    "item": "line",
+    "kind": "function",
+    "decl": "pub fn line(a: Square, b: Square) -> u64 {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 97,
+    "scope": "",
+    "item": "absolute_pins",
+    "kind": "function",
+    "decl": "pub fn absolute_pins(board: &Board, color: Color) -> (u64, u64) {",
+    "contract": "Absolutely pinned pieces, returned as (orthogonal, diagonal) masks.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 115,
+    "scope": "",
+    "item": "xray_from",
+    "kind": "function",
+    "decl": "pub fn xray_from(square: Square, color: Color, role: Role, occupied: u64, removed: u64) -> u64 {",
+    "contract": "Newly visible attack squares after selected blockers disappear.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 121,
+    "scope": "",
+    "item": "xray_attackers",
+    "kind": "function",
+    "decl": "pub fn xray_attackers(board: &Board, target: Square, color: Color, removed: u64) -> u64 {",
+    "contract": "Enemy slider origins revealed by removing selected blockers.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 129,
+    "scope": "",
+    "item": "LineRelation",
+    "kind": "struct",
+    "decl": "pub struct LineRelation {",
+    "contract": "A slider and exactly one intervening occupied square between it and target.\nNo value, ownership or tactical classification is imposed.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 130,
+    "scope": "LineRelation",
+    "item": "slider",
+    "kind": "struct_field",
+    "decl": "pub slider: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 131,
+    "scope": "LineRelation",
+    "item": "blocker",
+    "kind": "struct_field",
+    "decl": "pub blocker: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 132,
+    "scope": "LineRelation",
+    "item": "target",
+    "kind": "struct_field",
+    "decl": "pub target: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 137,
+    "scope": "",
+    "item": "single_blocker_lines",
+    "kind": "function",
+    "decl": "pub fn single_blocker_lines(",
+    "contract": "All single-blocker slider lines toward target. Use ownership and role of\nblocker/target to construct relative pins, skewers or discovered attacks.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 169,
+    "scope": "",
+    "item": "newly_uncovered_attackers",
+    "kind": "function",
+    "decl": "pub fn newly_uncovered_attackers(",
+    "contract": "Attackers newly present on the same square with the same color/role before\nand after a transition. Excludes relocated attackers; includes discoveries\ncaused by a move or en passant. Works independently of side to move.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/geometry.rs",
+    "line": 185,
+    "scope": "",
+    "item": "newly_uncovered_checkers",
+    "kind": "function",
+    "decl": "pub fn newly_uncovered_checkers(before: &Board, after: &Board, checked: Color) -> u64 {",
+    "contract": "Newly uncovered checkers of the specified king in the after-position.\nCompare against the same target square, including after a king relocation.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 6,
+    "scope": "",
+    "item": "gigachess",
+    "kind": "module",
+    "decl": "pub mod attacks;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "Board",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "Board96Error",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "Board96Fields",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "IllegalMove",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "Undo",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "BOARD96_SIZE",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 24,
+    "scope": "",
+    "item": "BOARD96_VERSION",
+    "kind": "use",
+    "decl": "Board, Board96Error, Board96Fields, IllegalMove, Undo, BOARD96_SIZE, BOARD96_VERSION,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 27,
+    "scope": "",
+    "item": "Move",
+    "kind": "use",
+    "decl": "pub use moves::Move;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 28,
+    "scope": "",
+    "item": "ReachSignature",
+    "kind": "use",
+    "decl": "pub use reach::ReachSignature;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 29,
+    "scope": "",
+    "item": "replay_moves2_trusted",
+    "kind": "use",
+    "decl": "pub use replay::{replay_moves2_trusted, Flow};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 29,
+    "scope": "",
+    "item": "Flow",
+    "kind": "use",
+    "decl": "pub use replay::{replay_moves2_trusted, Flow};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 30,
+    "scope": "",
+    "item": "Color",
+    "kind": "use",
+    "decl": "pub use types::{Color, Piece, Role, Square, Variant};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 30,
+    "scope": "",
+    "item": "Piece",
+    "kind": "use",
+    "decl": "pub use types::{Color, Piece, Role, Square, Variant};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 30,
+    "scope": "",
+    "item": "Role",
+    "kind": "use",
+    "decl": "pub use types::{Color, Piece, Role, Square, Variant};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 30,
+    "scope": "",
+    "item": "Square",
+    "kind": "use",
+    "decl": "pub use types::{Color, Piece, Role, Square, Variant};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/lib.rs",
+    "line": 30,
+    "scope": "",
+    "item": "Variant",
+    "kind": "use",
+    "decl": "pub use types::{Color, Piece, Role, Square, Variant};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 1,
+    "scope": "",
+    "item": "move_event",
+    "kind": "module",
+    "decl": "//! General-purpose move facts, derived from the pre-move board.",
+    "contract": "General-purpose move facts, derived from the pre-move board.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 7,
+    "scope": "",
+    "item": "CapturedPiece",
+    "kind": "struct",
+    "decl": "pub struct CapturedPiece {",
+    "contract": "Captured piece and its original square (off-destination for en passant).",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 8,
+    "scope": "CapturedPiece",
+    "item": "square",
+    "kind": "struct_field",
+    "decl": "pub square: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 9,
+    "scope": "CapturedPiece",
+    "item": "piece",
+    "kind": "struct_field",
+    "decl": "pub piece: Piece,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 14,
+    "scope": "",
+    "item": "RookMove",
+    "kind": "struct",
+    "decl": "pub struct RookMove {",
+    "contract": "Actual rook relocation during castling, including a stationary rook.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 15,
+    "scope": "RookMove",
+    "item": "from",
+    "kind": "struct_field",
+    "decl": "pub from: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 16,
+    "scope": "RookMove",
+    "item": "to",
+    "kind": "struct_field",
+    "decl": "pub to: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 20,
+    "scope": "",
+    "item": "MoveAction",
+    "kind": "enum",
+    "decl": "pub enum MoveAction {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 22,
+    "scope": "MoveAction",
+    "item": "Null",
+    "kind": "variant",
+    "decl": "Null,",
+    "contract": "Analysis pass. No source, destination, captured piece or promotion.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 23,
+    "scope": "MoveAction",
+    "item": "Piece",
+    "kind": "variant",
+    "decl": "Piece {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 24,
+    "scope": "Piece",
+    "item": "mover",
+    "kind": "struct_field",
+    "decl": "mover: Piece,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 25,
+    "scope": "Piece",
+    "item": "from",
+    "kind": "struct_field",
+    "decl": "from: Square,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 27,
+    "scope": "Piece",
+    "item": "to",
+    "kind": "struct_field",
+    "decl": "to: Square,",
+    "contract": "Actual destination, not the encoded rook origin for castling.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 29,
+    "scope": "Piece",
+    "item": "resulting_role",
+    "kind": "struct_field",
+    "decl": "resulting_role: Role,",
+    "contract": "Role on destination after the action.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 30,
+    "scope": "Piece",
+    "item": "captured",
+    "kind": "struct_field",
+    "decl": "captured: Option<CapturedPiece>,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 31,
+    "scope": "Piece",
+    "item": "castle_rook",
+    "kind": "struct_field",
+    "decl": "castle_rook: Option<RookMove>,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 37,
+    "scope": "",
+    "item": "MoveEvent",
+    "kind": "struct",
+    "decl": "pub struct MoveEvent {",
+    "contract": "Local facts for one moves2 word and its pre-move position.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 38,
+    "scope": "MoveEvent",
+    "item": "side",
+    "kind": "struct_field",
+    "decl": "pub side: Color,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 40,
+    "scope": "MoveEvent",
+    "item": "encoded",
+    "kind": "struct_field",
+    "decl": "pub encoded: Move,",
+    "contract": "Original canonical moves2 word, including king-to-rook castling.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 41,
+    "scope": "MoveEvent",
+    "item": "action",
+    "kind": "struct_field",
+    "decl": "pub action: MoveAction,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 80,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveEvent {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 82,
+    "scope": "MoveEvent",
+    "item": "legal",
+    "kind": "function",
+    "decl": "pub fn legal(board: &Board, mv: Move) -> Option<Self> {",
+    "contract": "Describe a legal action (including legal analysis passes).",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 92,
+    "scope": "MoveEvent",
+    "item": "pseudo_legal",
+    "kind": "function",
+    "decl": "pub fn pseudo_legal(board: &Board, mv: Move) -> Option<Self> {",
+    "contract": "Describe a pseudo-legal action. Non-king-safety constraints follow\nBoard::is_pseudo_legal; castling retains that API's path safety check.\nNull passes in check are structurally allowed here, not legally.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/move_event.rs",
+    "line": 103,
+    "scope": "MoveEvent",
+    "item": "from_validated",
+    "kind": "function",
+    "decl": "pub fn from_validated(board: &Board, mv: Move) -> Option<Self> {",
+    "contract": "Fast local facts for an already validated canonical move on this board.\nNo move generation, board copy, replay or king-safety recheck.\nReturns None for some malformed inputs, but is NOT a legality validator.\nFor untrusted moves use legal or pseudo_legal.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 14,
+    "scope": "",
+    "item": "movegen",
+    "kind": "module",
+    "decl": "use core::mem::MaybeUninit;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 20,
+    "scope": "",
+    "item": "MAX_MOVES",
+    "kind": "constant",
+    "decl": "pub const MAX_MOVES: usize = 256;",
+    "contract": "Maximum legal moves in any position (hard bound for stack buffer).",
+    "decision": "One authoritative bound/table. Preserve useful public aliases only with documented meaning."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 24,
+    "scope": "",
+    "item": "MoveSink",
+    "kind": "trait",
+    "decl": "pub trait MoveSink {",
+    "contract": "Generic sink for generated moves \u2014 materialising (`MoveList`) or counting\n(`MoveCounter`) without branching on the hot path (monomorphised \u00d72, LTO fat).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 26,
+    "scope": "MoveSink",
+    "item": "push_targets",
+    "kind": "function",
+    "decl": "fn push_targets(&mut self, from: u8, targets: u64);",
+    "contract": "Push all `targets` from `from` (one square \u2192 bitboard of destinations).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 29,
+    "scope": "MoveSink",
+    "item": "push_pawn_targets_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_targets_offset(&mut self, targets: u64, offset: i8);",
+    "contract": "Bulk-pawn push: `targets` are destination squares, `offset = to - from`\n(white +8/+7/+9/+16, black \u22128/\u22127/\u22129/\u221216). Generates one move per target.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 31,
+    "scope": "MoveSink",
+    "item": "push_pawn_promotions_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_promotions_offset(&mut self, targets: u64, offset: i8);",
+    "contract": "Bulk-pawn promotion: each target yields 4 moves (N,B,R,Q) with same offset.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 33,
+    "scope": "MoveSink",
+    "item": "push_one",
+    "kind": "function",
+    "decl": "fn push_one(&mut self, mv: Move);",
+    "contract": "Push a single fully-formed move (king, castling, en-passant, pinned pawn).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 39,
+    "scope": "MoveSink",
+    "item": "push_pawn_batch",
+    "kind": "function",
+    "decl": "fn push_pawn_batch(",
+    "contract": "Four masks produced by ordinary pawn generation: single and double\npush targets are disjoint and empty; capture targets are occupied.\nThe two capture masks may overlap and count separately.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 76,
+    "scope": "",
+    "item": "MoveList",
+    "kind": "struct",
+    "decl": "pub struct MoveList {",
+    "contract": "Stack buffer for materialised movegen: `MaybeUninit<Move,256>` avoids the\n`memset` that `ArrayVec::new()` would otherwise pay (512B, plain data).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 81,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Default for MoveList {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 83,
+    "scope": "MoveList as Default",
+    "item": "default",
+    "kind": "function",
+    "decl": "fn default() -> Self {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 88,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveList {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 90,
+    "scope": "MoveList",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub fn new() -> Self {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 99,
+    "scope": "MoveList",
+    "item": "clear",
+    "kind": "function",
+    "decl": "pub fn clear(&mut self) {",
+    "contract": "Discard the initialized prefix while retaining the stack buffer.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 105,
+    "scope": "MoveList",
+    "item": "into_arrayvec",
+    "kind": "function",
+    "decl": "pub fn into_arrayvec(self) -> arrayvec::ArrayVec<Move, MAX_MOVES> {",
+    "contract": "Drains the buffer into an `ArrayVec` for the public `legal_moves()` API.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 120,
+    "scope": "MoveList",
+    "item": "as_slice",
+    "kind": "function",
+    "decl": "pub fn as_slice(&self) -> &[Move] {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 125,
+    "scope": "MoveList",
+    "item": "len",
+    "kind": "function",
+    "decl": "pub fn len(&self) -> usize {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 130,
+    "scope": "MoveList",
+    "item": "is_empty",
+    "kind": "function",
+    "decl": "pub fn is_empty(&self) -> bool {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 135,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveSink for MoveList {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 137,
+    "scope": "MoveList as MoveSink",
+    "item": "push_targets",
+    "kind": "function",
+    "decl": "fn push_targets(&mut self, from: u8, mut targets: u64) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 148,
+    "scope": "MoveList as MoveSink",
+    "item": "push_pawn_targets_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_targets_offset(&mut self, mut targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 160,
+    "scope": "MoveList as MoveSink",
+    "item": "push_pawn_promotions_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_promotions_offset(&mut self, mut targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 175,
+    "scope": "MoveList as MoveSink",
+    "item": "push_one",
+    "kind": "function",
+    "decl": "fn push_one(&mut self, mv: Move) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 223,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 225,
+    "scope": "arrayvec::ArrayVec as MoveSink",
+    "item": "push_targets",
+    "kind": "function",
+    "decl": "fn push_targets(&mut self, from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 230,
+    "scope": "arrayvec::ArrayVec as MoveSink",
+    "item": "push_pawn_targets_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_targets_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 237,
+    "scope": "arrayvec::ArrayVec as MoveSink",
+    "item": "push_pawn_promotions_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_promotions_offset(&mut self, mut targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 254,
+    "scope": "arrayvec::ArrayVec as MoveSink",
+    "item": "push_one",
+    "kind": "function",
+    "decl": "fn push_one(&mut self, mv: Move) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 263,
+    "scope": "",
+    "item": "MoveCounter",
+    "kind": "struct",
+    "decl": "pub struct MoveCounter {",
+    "contract": "Counting sink for `perft depth==1` and `count_legal_moves()` \u2014",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 264,
+    "scope": "MoveCounter",
+    "item": "count",
+    "kind": "struct_field",
+    "decl": "pub count: u32,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 267,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveCounter {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 269,
+    "scope": "MoveCounter",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub fn new() -> Self {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 274,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveSink for MoveCounter {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 276,
+    "scope": "MoveCounter as MoveSink",
+    "item": "push_pawn_batch",
+    "kind": "function",
+    "decl": "fn push_pawn_batch(",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 303,
+    "scope": "MoveCounter as MoveSink",
+    "item": "push_targets",
+    "kind": "function",
+    "decl": "fn push_targets(&mut self, _from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 308,
+    "scope": "MoveCounter as MoveSink",
+    "item": "push_pawn_targets_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_targets_offset(&mut self, targets: u64, _offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 313,
+    "scope": "MoveCounter as MoveSink",
+    "item": "push_pawn_promotions_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_promotions_offset(&mut self, targets: u64, _offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 318,
+    "scope": "MoveCounter as MoveSink",
+    "item": "push_one",
+    "kind": "function",
+    "decl": "fn push_one(&mut self, _mv: Move) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 332,
+    "scope": "",
+    "item": "MoveVisitor",
+    "kind": "trait",
+    "decl": "pub trait MoveVisitor {",
+    "contract": "Visitor sink: processes generated moves **without materialising `Move`\nvalues** (Gigantua's visitor pattern \u2014 \"make/unmake and a movelist is not\nneeded and 2\u00d7 slower\"; D1, studied clean-room, MIT-clean per D5).",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 334,
+    "scope": "MoveVisitor",
+    "item": "visit_targets",
+    "kind": "function",
+    "decl": "fn visit_targets(&mut self, from: u8, targets: u64);",
+    "contract": "Visit all `targets` from `from` (one square \u2192 bitboard of destinations).",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 337,
+    "scope": "MoveVisitor",
+    "item": "visit_pawn_offset",
+    "kind": "function",
+    "decl": "fn visit_pawn_offset(&mut self, targets: u64, offset: i8);",
+    "contract": "Bulk-pawn push: `targets` are destination squares, `offset = to - from`\n(white +8/\u22128 black, captures \u00b17/\u00b19, double push \u00b116). One move per target.",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 339,
+    "scope": "MoveVisitor",
+    "item": "visit_promotion_offset",
+    "kind": "function",
+    "decl": "fn visit_promotion_offset(&mut self, targets: u64, offset: i8);",
+    "contract": "Bulk-pawn promotion: each target yields 4 moves (N,B,R,Q) with same offset.",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 341,
+    "scope": "MoveVisitor",
+    "item": "visit_one",
+    "kind": "function",
+    "decl": "fn visit_one(&mut self, mv: Move);",
+    "contract": "Visit a single fully-formed move (king, castling, en-passant, pinned pawn).",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 347,
+    "scope": "",
+    "item": "VisitorAdapter",
+    "kind": "struct",
+    "decl": "pub struct VisitorAdapter<V: MoveVisitor>(pub V);",
+    "contract": "Forwards [`MoveSink`] calls into any [`MoveVisitor`] \u2014 this is how\n`Board::generate_visitor` shares the `generate_moves_into` body\n(including `compute_pinned_split` and bulk pawn shifts) verbatim.",
+    "decision": "Benchmark/research surface. Establish a caller or distinct contract before stabilization."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 347,
+    "scope": "VisitorAdapter",
+    "item": "0",
+    "kind": "struct_field",
+    "decl": "pub struct VisitorAdapter<V: MoveVisitor>(pub V);",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 349,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl<V: MoveVisitor> VisitorAdapter<V> {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 351,
+    "scope": "VisitorAdapter",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub fn new(visitor: V) -> Self {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 356,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl<V: MoveVisitor> MoveSink for VisitorAdapter<V> {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 358,
+    "scope": "VisitorAdapter as MoveSink",
+    "item": "push_targets",
+    "kind": "function",
+    "decl": "fn push_targets(&mut self, from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 362,
+    "scope": "VisitorAdapter as MoveSink",
+    "item": "push_pawn_targets_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_targets_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 366,
+    "scope": "VisitorAdapter as MoveSink",
+    "item": "push_pawn_promotions_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_promotions_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 370,
+    "scope": "VisitorAdapter as MoveSink",
+    "item": "push_one",
+    "kind": "function",
+    "decl": "fn push_one(&mut self, mv: Move) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 378,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl<T: MoveSink + ?Sized> MoveSink for &mut T {",
+    "contract": "Forwarding impl so `&mut S` (the generator's sink parameter shape) is\nitself a `MoveSink` \u2014 lets callers pass `&mut adapter` without an extra\nderef layer (also handy for `&mut MoveList` style plumbing).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 380,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'T'}}} as MoveSink",
+    "item": "push_targets",
+    "kind": "function",
+    "decl": "fn push_targets(&mut self, from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 384,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'T'}}} as MoveSink",
+    "item": "push_pawn_targets_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_targets_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 388,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'T'}}} as MoveSink",
+    "item": "push_pawn_promotions_offset",
+    "kind": "function",
+    "decl": "fn push_pawn_promotions_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 392,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'T'}}} as MoveSink",
+    "item": "push_one",
+    "kind": "function",
+    "decl": "fn push_one(&mut self, mv: Move) {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 402,
+    "scope": "",
+    "item": "CountingVisitor",
+    "kind": "struct",
+    "decl": "pub struct CountingVisitor {",
+    "contract": "Leaf-counting visitor for `perft depth==1` / `count_legal_moves` \u2014\n`count += popcount` **without `Move` materialisation or `pop_lsb`**\n(goes one step further than [`MoveCounter`], which is already\n`popcount`-only but pays the `MoveSink` indirection; D1).",
+    "decision": "Benchmark/research surface. Establish a caller or distinct contract before stabilization."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 403,
+    "scope": "CountingVisitor",
+    "item": "count",
+    "kind": "struct_field",
+    "decl": "pub count: u32,",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 406,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl CountingVisitor {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 408,
+    "scope": "CountingVisitor",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub fn new() -> Self {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 413,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveVisitor for CountingVisitor {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 415,
+    "scope": "CountingVisitor as MoveVisitor",
+    "item": "visit_targets",
+    "kind": "function",
+    "decl": "fn visit_targets(&mut self, _from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 420,
+    "scope": "CountingVisitor as MoveVisitor",
+    "item": "visit_pawn_offset",
+    "kind": "function",
+    "decl": "fn visit_pawn_offset(&mut self, targets: u64, _offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 425,
+    "scope": "CountingVisitor as MoveVisitor",
+    "item": "visit_promotion_offset",
+    "kind": "function",
+    "decl": "fn visit_promotion_offset(&mut self, targets: u64, _offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 430,
+    "scope": "CountingVisitor as MoveVisitor",
+    "item": "visit_one",
+    "kind": "function",
+    "decl": "fn visit_one(&mut self, _mv: Move) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 438,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl<V: MoveVisitor + ?Sized> MoveVisitor for &mut V {",
+    "contract": "Forwarding impl so `&mut V` is itself a `MoveVisitor` \u2014 mirrors the\n`&mut T: MoveSink` impl above and lets `generate_visitor(&self, visitor:\n&mut V)` wrap the borrowed visitor in an adapter.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 440,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'V'}}} as MoveVisitor",
+    "item": "visit_targets",
+    "kind": "function",
+    "decl": "fn visit_targets(&mut self, from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 444,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'V'}}} as MoveVisitor",
+    "item": "visit_pawn_offset",
+    "kind": "function",
+    "decl": "fn visit_pawn_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 448,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'V'}}} as MoveVisitor",
+    "item": "visit_promotion_offset",
+    "kind": "function",
+    "decl": "fn visit_promotion_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 452,
+    "scope": "{'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'V'}}} as MoveVisitor",
+    "item": "visit_one",
+    "kind": "function",
+    "decl": "fn visit_one(&mut self, mv: Move) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 459,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveVisitor for MoveList {",
+    "contract": "`MoveVisitor` for `MoveList`: materialises every move (delegates to the\n[`MoveSink`] impl) \u2014 lets visitor-generic callers collect when needed.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 461,
+    "scope": "MoveList as MoveVisitor",
+    "item": "visit_targets",
+    "kind": "function",
+    "decl": "fn visit_targets(&mut self, from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 465,
+    "scope": "MoveList as MoveVisitor",
+    "item": "visit_pawn_offset",
+    "kind": "function",
+    "decl": "fn visit_pawn_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 469,
+    "scope": "MoveList as MoveVisitor",
+    "item": "visit_promotion_offset",
+    "kind": "function",
+    "decl": "fn visit_promotion_offset(&mut self, targets: u64, offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 473,
+    "scope": "MoveList as MoveVisitor",
+    "item": "visit_one",
+    "kind": "function",
+    "decl": "fn visit_one(&mut self, mv: Move) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 480,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MoveVisitor for MoveCounter {",
+    "contract": "`MoveVisitor` for `MoveCounter`: `count += popcount` (parity with its\n[`MoveSink`] impl \u2014 baseline for the visitor leaf benchmark).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 482,
+    "scope": "MoveCounter as MoveVisitor",
+    "item": "visit_targets",
+    "kind": "function",
+    "decl": "fn visit_targets(&mut self, _from: u8, targets: u64) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 486,
+    "scope": "MoveCounter as MoveVisitor",
+    "item": "visit_pawn_offset",
+    "kind": "function",
+    "decl": "fn visit_pawn_offset(&mut self, targets: u64, _offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 490,
+    "scope": "MoveCounter as MoveVisitor",
+    "item": "visit_promotion_offset",
+    "kind": "function",
+    "decl": "fn visit_promotion_offset(&mut self, targets: u64, _offset: i8) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 494,
+    "scope": "MoveCounter as MoveVisitor",
+    "item": "visit_one",
+    "kind": "function",
+    "decl": "fn visit_one(&mut self, _mv: Move) {",
+    "contract": "",
+    "decision": "Evaluate adapter consolidation. Preserve grouped targets, offsets and callback cost."
+  },
+  {
+    "file": "src/movegen.rs",
+    "line": 506,
+    "scope": "",
+    "item": "compute_pinned_split",
+    "kind": "function",
+    "decl": "pub fn compute_pinned_split(",
+    "contract": "Computes `pinned_hv` / `pinned_diag` (ultrachess `compute_pinned_split`).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 7,
+    "scope": "",
+    "item": "moves",
+    "kind": "module",
+    "decl": "use crate::types::{Role, Square};",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 12,
+    "scope": "",
+    "item": "Move",
+    "kind": "struct",
+    "decl": "pub struct Move(pub u16);",
+    "contract": "A chess move packed into 16 bits (the `moves2` binary database format).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 12,
+    "scope": "Move",
+    "item": "0",
+    "kind": "struct_field",
+    "decl": "pub struct Move(pub u16);",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 14,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Move {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 27,
+    "scope": "Move",
+    "item": "NULL",
+    "kind": "assoc_const",
+    "decl": "pub const NULL: Move = Move(0xffff);",
+    "contract": "The null move: a pass, changing nothing but the side to move.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 31,
+    "scope": "Move",
+    "item": "is_null",
+    "kind": "function",
+    "decl": "pub const fn is_null(self) -> bool {",
+    "contract": "True for [`Move::NULL`], the pass.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 37,
+    "scope": "Move",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub const fn new(from: Square, to: Square, promo: Option<Role>) -> Move {",
+    "contract": "Packs `from`, `to` and an optional promotion role into 16 bits.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 47,
+    "scope": "Move",
+    "item": "quiet",
+    "kind": "function",
+    "decl": "pub const fn quiet(from: Square, to: Square) -> Move {",
+    "contract": "Quiet (non-capturing, non-promoting) move.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 53,
+    "scope": "Move",
+    "item": "capture",
+    "kind": "function",
+    "decl": "pub const fn capture(from: Square, to: Square) -> Move {",
+    "contract": "Capture move without promotion.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 59,
+    "scope": "Move",
+    "item": "from",
+    "kind": "function",
+    "decl": "pub const fn from(self) -> Square {",
+    "contract": "Origin square.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 65,
+    "scope": "Move",
+    "item": "to",
+    "kind": "function",
+    "decl": "pub const fn to(self) -> Square {",
+    "contract": "Destination square.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 71,
+    "scope": "Move",
+    "item": "promotion",
+    "kind": "function",
+    "decl": "pub const fn promotion(self) -> Option<Role> {",
+    "contract": "Promotion role, if any.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 78,
+    "scope": "Move",
+    "item": "to_uci_string",
+    "kind": "function",
+    "decl": "pub fn to_uci_string(self) -> String {",
+    "contract": "Direct standard ASCII UCI rendering, with canonical king-to-rook castling.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 99,
+    "scope": "Move",
+    "item": "word",
+    "kind": "function",
+    "decl": "pub const fn word(self) -> u16 {",
+    "contract": "Raw 16-bit word for the `moves2` wire format.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 105,
+    "scope": "Move",
+    "item": "from_word",
+    "kind": "function",
+    "decl": "pub const fn from_word(w: u16) -> Move {",
+    "contract": "Reconstructs a move from its raw 16-bit `moves2` word.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 110,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl core::fmt::Display for Move {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/moves.rs",
+    "line": 114,
+    "scope": "Move as Display",
+    "item": "fmt",
+    "kind": "function",
+    "decl": "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {",
+    "contract": "Renders the move in UCI notation (e.g. `e2e4`, `e7e8q`).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 9,
+    "scope": "",
+    "item": "reach",
+    "kind": "module",
+    "decl": "use crate::board::Board;",
+    "contract": "",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 20,
+    "scope": "",
+    "item": "ReachSignature",
+    "kind": "struct",
+    "decl": "pub struct ReachSignature {",
+    "contract": "A reachability signature derived from a target chess position (design D1).",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 22,
+    "scope": "ReachSignature",
+    "item": "white_home_pawns",
+    "kind": "struct_field",
+    "decl": "pub white_home_pawns: u64,",
+    "contract": "White pawns on their home rank (Rank 2) in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 24,
+    "scope": "ReachSignature",
+    "item": "black_home_pawns",
+    "kind": "struct_field",
+    "decl": "pub black_home_pawns: u64,",
+    "contract": "Black pawns on their home rank (Rank 7) in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 26,
+    "scope": "ReachSignature",
+    "item": "white_men",
+    "kind": "struct_field",
+    "decl": "pub white_men: u8,",
+    "contract": "Total count of white men (pieces + pawns) in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 28,
+    "scope": "ReachSignature",
+    "item": "black_men",
+    "kind": "struct_field",
+    "decl": "pub black_men: u8,",
+    "contract": "Total count of black men (pieces + pawns) in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 30,
+    "scope": "ReachSignature",
+    "item": "white_pawns",
+    "kind": "struct_field",
+    "decl": "pub white_pawns: u8,",
+    "contract": "White pawn count in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 32,
+    "scope": "ReachSignature",
+    "item": "black_pawns",
+    "kind": "struct_field",
+    "decl": "pub black_pawns: u8,",
+    "contract": "Black pawn count in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 34,
+    "scope": "ReachSignature",
+    "item": "white_pieces",
+    "kind": "struct_field",
+    "decl": "pub white_pieces: [u8; 4],",
+    "contract": "White piece counts by role: [Knight, Bishop, Rook, Queen] in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 36,
+    "scope": "ReachSignature",
+    "item": "black_pieces",
+    "kind": "struct_field",
+    "decl": "pub black_pieces: [u8; 4],",
+    "contract": "Black piece counts by role: [Knight, Bishop, Rook, Queen] in the target position.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 39,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl ReachSignature {",
+    "contract": "",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 41,
+    "scope": "ReachSignature",
+    "item": "from_board",
+    "kind": "function",
+    "decl": "pub fn from_board(target: &Board) -> Self {",
+    "contract": "Computes the reachability signature from `target`.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/reach.rs",
+    "line": 83,
+    "scope": "ReachSignature",
+    "item": "unreachable_from",
+    "kind": "function",
+    "decl": "pub fn unreachable_from(&self, board: &Board) -> bool {",
+    "contract": "Evaluates rules (a), (b), and (c) to test if the target is unreachable from `board`.",
+    "decision": "Keep conservative negative filter; guarantee no false exclusions for signatures derived from a board."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 12,
+    "scope": "",
+    "item": "replay",
+    "kind": "module",
+    "decl": "use crate::board::Board;",
+    "contract": "",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 17,
+    "scope": "",
+    "item": "ReplayOutcome",
+    "kind": "struct",
+    "decl": "pub struct ReplayOutcome {",
+    "contract": "Outcome of replaying one game.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 19,
+    "scope": "ReplayOutcome",
+    "item": "hash",
+    "kind": "struct_field",
+    "decl": "pub hash: Option<u64>,",
+    "contract": "Final zobrist hash if every move was legal, `None` otherwise.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 21,
+    "scope": "ReplayOutcome",
+    "item": "moves_played",
+    "kind": "struct_field",
+    "decl": "pub moves_played: u32,",
+    "contract": "Number of moves successfully played before termination.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 24,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl ReplayOutcome {",
+    "contract": "",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 27,
+    "scope": "ReplayOutcome",
+    "item": "is_legal",
+    "kind": "function",
+    "decl": "pub fn is_legal(&self) -> bool {",
+    "contract": "True when the entire stream was legal.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 34,
+    "scope": "",
+    "item": "Flow",
+    "kind": "enum",
+    "decl": "pub enum Flow {",
+    "contract": "Execution control for replay callbacks.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 36,
+    "scope": "Flow",
+    "item": "Continue",
+    "kind": "variant",
+    "decl": "Continue,",
+    "contract": "Continue replaying the next move.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 38,
+    "scope": "Flow",
+    "item": "Break",
+    "kind": "variant",
+    "decl": "Break,",
+    "contract": "Stop replaying moves for this game immediately.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 50,
+    "scope": "",
+    "item": "replay_moves2_trusted",
+    "kind": "function",
+    "decl": "pub fn replay_moves2_trusted<F>(start: &Board, moves: &[u16], mut callback: F) -> Board",
+    "contract": "Replays a validated `moves2` stream using full-state unchecked makes.\nBoth incremental Polyglot and cached checkers remain valid at every callback.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 69,
+    "scope": "",
+    "item": "replay_moves2_stream",
+    "kind": "function",
+    "decl": "pub fn replay_moves2_stream(moves: &[u16]) -> ReplayOutcome {",
+    "contract": "Replays a single `moves2` stream from the starting position.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/replay.rs",
+    "line": 93,
+    "scope": "",
+    "item": "replay_moves2_batch",
+    "kind": "function",
+    "decl": "pub fn replay_moves2_batch(games: &[&[u16]]) -> Vec<ReplayOutcome> {",
+    "contract": "Replays a batch of games in parallel on Rayon's global work-stealing\nthread pool with the parallel feature; sequential otherwise.",
+    "decision": "Keep callback or owned batch as documented. Preserve initial callback, cancellation and input order."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 9,
+    "scope": "",
+    "item": "san",
+    "kind": "module",
+    "decl": "use crate::attacks;",
+    "contract": "",
+    "decision": "Keep split formatting; distinguish checked inputs from already validated words and require fresh checker cache."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 17,
+    "scope": "",
+    "item": "San",
+    "kind": "type_alias",
+    "decl": "pub type San = ArrayString<12>;",
+    "contract": "Maximum rendered SAN length (longest: \"Qh4xe1=Q+\" style strings).",
+    "decision": "Keep split formatting; distinguish checked inputs from already validated words and require fresh checker cache."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 34,
+    "scope": "",
+    "item": "move_to_san",
+    "kind": "function",
+    "decl": "pub fn move_to_san(board: &Board, mv: Move) -> Option<San> {",
+    "contract": "Renders `mv` (which must be legal in `board`) in SAN.",
+    "decision": "Keep split formatting; distinguish checked inputs from already validated words and require fresh checker cache."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 59,
+    "scope": "",
+    "item": "move_to_san_body",
+    "kind": "function",
+    "decl": "pub fn move_to_san_body(board: &Board, mv: Move) -> Option<San> {",
+    "contract": "Renders everything of `mv`'s SAN except the check/mate suffix: the piece\nletter, the minimal disambiguation, the capture `x`, the target squares and\nthe promotion \u2014 all of which need only the position the move is played from.",
+    "decision": "Keep split formatting; distinguish checked inputs from already validated words and require fresh checker cache."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 212,
+    "scope": "",
+    "item": "check_mate_suffix",
+    "kind": "function",
+    "decl": "pub fn check_mate_suffix(after: &Board) -> Option<char> {",
+    "contract": "The check/mate suffix of `after` \u2014 the position a move leads to, already\nreached: `Some('#')` when the side to move is checkmated, `Some('+')` when\nit is in check with a legal reply, `None` when it is not in check.",
+    "decision": "Keep split formatting; distinguish checked inputs from already validated words and require fresh checker cache."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 255,
+    "scope": "",
+    "item": "san_to_move",
+    "kind": "function",
+    "decl": "pub fn san_to_move(board: &Board, san: &str) -> Option<Move> {",
+    "contract": "Parses a SAN token against `board` and returns the legal move it denotes.",
+    "decision": "Keep split formatting; distinguish checked inputs from already validated words and require fresh checker cache."
+  },
+  {
+    "file": "src/san.rs",
+    "line": 436,
+    "scope": "",
+    "item": "play_san",
+    "kind": "function",
+    "decl": "pub fn play_san(board: &mut Board, sans: &[&str]) -> Result<(), usize> {",
+    "contract": "Convenience: play a sequence of SAN moves from `board`, returning the\nindex of the first illegal token on failure.",
+    "decision": "Keep lane-specific transition or predicate. State exact legality, cache and matching undo requirements."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 1,
+    "scope": "",
+    "item": "see",
+    "kind": "module",
+    "decl": "//! Static exchange evaluation on one target square.",
+    "contract": "Static exchange evaluation on one target square.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 12,
+    "scope": "",
+    "item": "MaterialValues",
+    "kind": "struct",
+    "decl": "pub struct MaterialValues {",
+    "contract": "Material units, indexed by role. King is never a capturable material item.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 13,
+    "scope": "MaterialValues",
+    "item": "pawn",
+    "kind": "struct_field",
+    "decl": "pub pawn: u16,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 14,
+    "scope": "MaterialValues",
+    "item": "knight",
+    "kind": "struct_field",
+    "decl": "pub knight: u16,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 15,
+    "scope": "MaterialValues",
+    "item": "bishop",
+    "kind": "struct_field",
+    "decl": "pub bishop: u16,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 16,
+    "scope": "MaterialValues",
+    "item": "rook",
+    "kind": "struct_field",
+    "decl": "pub rook: u16,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 17,
+    "scope": "MaterialValues",
+    "item": "queen",
+    "kind": "struct_field",
+    "decl": "pub queen: u16,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 19,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Default for MaterialValues {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 20,
+    "scope": "MaterialValues as Default",
+    "item": "default",
+    "kind": "function",
+    "decl": "fn default() -> Self {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 30,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl MaterialValues {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 31,
+    "scope": "MaterialValues",
+    "item": "value",
+    "kind": "function",
+    "decl": "pub fn value(self, role: Role) -> i32 {",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 46,
+    "scope": "",
+    "item": "ExchangeMode",
+    "kind": "enum",
+    "decl": "pub enum ExchangeMode {",
+    "contract": "Legal enforces king safety for all captures. Geometric ignores non-king\npins and check evasion, but kings must always land on unattacked squares.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 47,
+    "scope": "ExchangeMode",
+    "item": "Legal",
+    "kind": "variant",
+    "decl": "Legal,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 48,
+    "scope": "ExchangeMode",
+    "item": "Geometric",
+    "kind": "variant",
+    "decl": "Geometric,",
+    "contract": "",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 214,
+    "scope": "",
+    "item": "evaluate",
+    "kind": "function",
+    "decl": "pub fn evaluate(",
+    "contract": "Forced first capture by side to move, followed by optimal optional\nrecaptures on its destination. Returns net material gain for the mover.\nNone means the first move is not an admissible capture (null, quiet,\ncastling, malformed or disallowed by the chosen mode).\nBoth sides may stop the exchange even in check. No other moves, positional\nevaluation, mate or tactical consequences outside this square are modeled.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 238,
+    "scope": "",
+    "item": "evaluate_at_least",
+    "kind": "function",
+    "decl": "pub fn evaluate_at_least(",
+    "contract": "Tests the same score as evaluate against a threshold using a null window.\nNone means the initial capture is inadmissible, not a failed threshold.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 297,
+    "scope": "",
+    "item": "evaluate_square",
+    "kind": "function",
+    "decl": "pub fn evaluate_square(",
+    "contract": "Best forced initial capture to target by side to move, including promotion\nchoices and en passant. None if no admissible capture. May be negative.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/see.rs",
+    "line": 317,
+    "scope": "",
+    "item": "evaluate_square_at_least",
+    "kind": "function",
+    "decl": "pub fn evaluate_square_at_least(",
+    "contract": "Tests whether the best admissible initial capture to this square meets\nthe threshold. Equivalent to evaluate_square(...).map(|v| v >= threshold).\nNone means no admissible capture, not a failed threshold. Stops on the\nfirst successful capture and uses the bounded exchange search.",
+    "decision": "Keep local typed facts. Specify geometry, legal admission and cache prerequisites independently."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 5,
+    "scope": "",
+    "item": "types",
+    "kind": "module",
+    "decl": "/// En-passant square sentinel: \"no en-passant square\".",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 6,
+    "scope": "",
+    "item": "NO_EP",
+    "kind": "constant",
+    "decl": "pub const NO_EP: u8 = u8::MAX;",
+    "contract": "En-passant square sentinel: \"no en-passant square\".",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 9,
+    "scope": "",
+    "item": "CASTLE_WK",
+    "kind": "constant",
+    "decl": "pub const CASTLE_WK: u8 = 1 << 0;",
+    "contract": "Castling-right bit for White kingside (O-O).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 11,
+    "scope": "",
+    "item": "CASTLE_WQ",
+    "kind": "constant",
+    "decl": "pub const CASTLE_WQ: u8 = 1 << 1;",
+    "contract": "Castling-right bit for White queenside (O-O-O).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 13,
+    "scope": "",
+    "item": "CASTLE_BK",
+    "kind": "constant",
+    "decl": "pub const CASTLE_BK: u8 = 1 << 2;",
+    "contract": "Castling-right bit for Black kingside (O-O).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 15,
+    "scope": "",
+    "item": "CASTLE_BQ",
+    "kind": "constant",
+    "decl": "pub const CASTLE_BQ: u8 = 1 << 3;",
+    "contract": "Castling-right bit for Black queenside (O-O-O).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 21,
+    "scope": "",
+    "item": "castle_right_bit",
+    "kind": "function",
+    "decl": "pub const fn castle_right_bit(color: Color, kingside: bool) -> u8 {",
+    "contract": "The castling-right bit for `(color, kingside)`:\nWhite kingside = 0, White queenside = 1, Black kingside = 2,\nBlack queenside = 3.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 28,
+    "scope": "",
+    "item": "Square",
+    "kind": "struct",
+    "decl": "pub struct Square(pub(crate) u8);",
+    "contract": "A square on the board, `0..=63`, with `a1 = 0` and `h8 = 63`\n(little-endian rank-file mapping).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 30,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Square {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 33,
+    "scope": "Square",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub const fn new(i: u8) -> Self {",
+    "contract": "Constructs a square from its raw index (`0..=63`).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 40,
+    "scope": "Square",
+    "item": "try_new",
+    "kind": "function",
+    "decl": "pub const fn try_new(i: u8) -> Option<Self> {",
+    "contract": "Fallible construction from a raw square index.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 46,
+    "scope": "Square",
+    "item": "from_coords",
+    "kind": "function",
+    "decl": "pub const fn from_coords(file: u8, rank: u8) -> Self {",
+    "contract": "Constructs a square from file (0..8, 'a'..'h') and rank (0..8, '1'..'8').",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 53,
+    "scope": "Square",
+    "item": "index",
+    "kind": "function",
+    "decl": "pub const fn index(self) -> usize {",
+    "contract": "Raw square index.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 59,
+    "scope": "Square",
+    "item": "file",
+    "kind": "function",
+    "decl": "pub const fn file(self) -> u8 {",
+    "contract": "File index, 0 = 'a' .. 7 = 'h'.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 65,
+    "scope": "Square",
+    "item": "rank",
+    "kind": "function",
+    "decl": "pub const fn rank(self) -> u8 {",
+    "contract": "Rank index, 0 = '1' .. 7 = '8'.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 71,
+    "scope": "Square",
+    "item": "bit",
+    "kind": "function",
+    "decl": "pub const fn bit(self) -> u64 {",
+    "contract": "Single-bit bitboard for this square.",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 76,
+    "scope": "Square",
+    "item": "from_alg",
+    "kind": "function",
+    "decl": "pub fn from_alg(s: &str) -> Option<Square> {",
+    "contract": "Parses a square from algebraic coordinates such as `\"e4\"`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 90,
+    "scope": "Square",
+    "item": "to_alg",
+    "kind": "function",
+    "decl": "pub const fn to_alg(self) -> [u8; 2] {",
+    "contract": "Algebraic coordinates, e.g. `\"e4\"`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 95,
+    "scope": "Square",
+    "item": "distance",
+    "kind": "function",
+    "decl": "pub const fn distance(self, other: Square) -> u8 {",
+    "contract": "Chebyshev distance between two squares.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 102,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl core::fmt::Display for Square {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 103,
+    "scope": "Square as Display",
+    "item": "fmt",
+    "kind": "function",
+    "decl": "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 113,
+    "scope": "",
+    "item": "Color",
+    "kind": "enum",
+    "decl": "pub enum Color {",
+    "contract": "Side to move / piece color. `Black` maps to index 0 and `White` to index 1,\nmatching the Polyglot zobrist piece-key interleaving.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 114,
+    "scope": "Color",
+    "item": "Black",
+    "kind": "variant",
+    "decl": "Black = 0,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 115,
+    "scope": "Color",
+    "item": "White",
+    "kind": "variant",
+    "decl": "White = 1,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 118,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Color {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 121,
+    "scope": "Color",
+    "item": "index",
+    "kind": "function",
+    "decl": "pub const fn index(self) -> usize {",
+    "contract": "Array index for this color (Black = 0, White = 1).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 127,
+    "scope": "Color",
+    "item": "other",
+    "kind": "function",
+    "decl": "pub const fn other(self) -> Color {",
+    "contract": "The opposite color.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 136,
+    "scope": "Color",
+    "item": "from_char",
+    "kind": "function",
+    "decl": "pub fn from_char(c: char) -> Option<Color> {",
+    "contract": "Parses `'w'` / `'b'`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 148,
+    "scope": "",
+    "item": "Role",
+    "kind": "enum",
+    "decl": "pub enum Role {",
+    "contract": "A piece type. Discriminants match the `moves2` promotion encoding:\n`0 = none/pawn, 1 = knight, 2 = bishop, 3 = rook, 4 = queen` (king = 5).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 149,
+    "scope": "Role",
+    "item": "Pawn",
+    "kind": "variant",
+    "decl": "Pawn = 0,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 150,
+    "scope": "Role",
+    "item": "Knight",
+    "kind": "variant",
+    "decl": "Knight = 1,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 151,
+    "scope": "Role",
+    "item": "Bishop",
+    "kind": "variant",
+    "decl": "Bishop = 2,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 152,
+    "scope": "Role",
+    "item": "Rook",
+    "kind": "variant",
+    "decl": "Rook = 3,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 153,
+    "scope": "Role",
+    "item": "Queen",
+    "kind": "variant",
+    "decl": "Queen = 4,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 154,
+    "scope": "Role",
+    "item": "King",
+    "kind": "variant",
+    "decl": "King = 5,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 157,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Role {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 160,
+    "scope": "Role",
+    "item": "index",
+    "kind": "function",
+    "decl": "pub const fn index(self) -> usize {",
+    "contract": "Raw discriminant (also the `moves2` promotion nibble).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 166,
+    "scope": "Role",
+    "item": "from_promo_bits",
+    "kind": "function",
+    "decl": "pub const fn from_promo_bits(bits: u16) -> Option<Role> {",
+    "contract": "Decodes a `moves2` promotion nibble (0 = no promotion, 1..4 = N/B/R/Q).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 177,
+    "scope": "Role",
+    "item": "char_upper",
+    "kind": "function",
+    "decl": "pub const fn char_upper(self) -> char {",
+    "contract": "Uppercase FEN/SAN letter.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 191,
+    "scope": "",
+    "item": "Piece",
+    "kind": "struct",
+    "decl": "pub struct Piece {",
+    "contract": "A colored piece (`color` + `role`).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 192,
+    "scope": "Piece",
+    "item": "color",
+    "kind": "struct_field",
+    "decl": "pub color: Color,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 193,
+    "scope": "Piece",
+    "item": "role",
+    "kind": "struct_field",
+    "decl": "pub role: Role,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 196,
+    "scope": "",
+    "item": "impl",
+    "kind": "impl",
+    "decl": "impl Piece {",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 199,
+    "scope": "Piece",
+    "item": "new",
+    "kind": "function",
+    "decl": "pub const fn new(color: Color, role: Role) -> Piece {",
+    "contract": "Constructs a piece from color and role.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 205,
+    "scope": "Piece",
+    "item": "code",
+    "kind": "function",
+    "decl": "pub const fn code(self) -> u8 {",
+    "contract": "Mailbox code (`color_index * 6 + role`).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 210,
+    "scope": "Piece",
+    "item": "from_code",
+    "kind": "function",
+    "decl": "pub const fn from_code(code: u8) -> Option<Piece> {",
+    "contract": "Decodes a mailbox code; returns `None` for the empty sentinel.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 234,
+    "scope": "",
+    "item": "FILE_BB",
+    "kind": "constant",
+    "decl": "pub const FILE_BB: [u64; 8] = {",
+    "contract": "Bitmask of squares for each file (a..h).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 249,
+    "scope": "",
+    "item": "RANK_BB",
+    "kind": "constant",
+    "decl": "pub const RANK_BB: [u64; 8] = {",
+    "contract": "Bitmask of squares for each rank (1..8).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 319,
+    "scope": "",
+    "item": "Variant",
+    "kind": "enum",
+    "decl": "pub enum Variant {",
+    "contract": "Explicit ruleset identity. FEN alone does not encode it unambiguously.\nBoard96 v1 already stores this bit; neither position hash includes it.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 320,
+    "scope": "Variant",
+    "item": "Standard",
+    "kind": "variant",
+    "decl": "Standard,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/types.rs",
+    "line": 321,
+    "scope": "Variant",
+    "item": "Chess960",
+    "kind": "variant",
+    "decl": "Chess960,",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 24,
+    "scope": "",
+    "item": "zobrist",
+    "kind": "module",
+    "decl": "use crate::polyglot_keys::POLYGLOT_RANDOM_ARRAY;",
+    "contract": "",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 34,
+    "scope": "",
+    "item": "piece_key",
+    "kind": "function",
+    "decl": "pub fn piece_key(color: Color, role: Role, sq: Square) -> u64 {",
+    "contract": "Zobrist key for a piece of `color`/`role` standing on `sq`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 173,
+    "scope": "",
+    "item": "castle_key",
+    "kind": "function",
+    "decl": "pub fn castle_key(right_bit: u8) -> u64 {",
+    "contract": "Raw Polyglot castling key (bit 0..3 = WK, WQ, BK, BQ), i.e. entries\n`768..772` of the Polyglot table. Kept for reference/migration tooling;\nlive hashing uses [`castle_file_key`], keyed by rook file (ADR-003).",
+    "decision": "Keep raw inner primitive; type or document index/empty-mask preconditions at public boundary."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 180,
+    "scope": "",
+    "item": "ep_key",
+    "kind": "function",
+    "decl": "pub fn ep_key(sq: Square) -> u64 {",
+    "contract": "Zobrist key for the en-passant file of `sq`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 186,
+    "scope": "",
+    "item": "turn_key",
+    "kind": "function",
+    "decl": "pub fn turn_key() -> u64 {",
+    "contract": "Turn key (XORed when White is to move).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 195,
+    "scope": "",
+    "item": "CASTLE_KEY_SEED",
+    "kind": "constant",
+    "decl": "pub const CASTLE_KEY_SEED: u64 = 0x00C0_FFEE_DABA_D00D;",
+    "contract": "splitmix64 state seed for the 12 derived castling keys. Published so the\nkey set is fully reproducible (cozy-chess precedent: compile-time key\ngeneration from a documented seed).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 213,
+    "scope": "",
+    "item": "CASTLE_FILE_KEYS",
+    "kind": "constant",
+    "decl": "pub const CASTLE_FILE_KEYS: [u64; 16] = {",
+    "contract": "Castling keys indexed by `color.index() * 8 + file` (Black = 0, White = 1,\nfile 0 = a .. 7 = h).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 242,
+    "scope": "",
+    "item": "castle_file_key",
+    "kind": "function",
+    "decl": "pub fn castle_file_key(color: Color, file: u8) -> u64 {",
+    "contract": "Zobrist key for one castling right, keyed by the owning color and the\nfile of the castling rook (ADR-003).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 249,
+    "scope": "",
+    "item": "castle_keys_xor",
+    "kind": "function",
+    "decl": "pub fn castle_keys_xor(rights: u8) -> u64 {",
+    "contract": "XOR-fold of the Polyglot castle keys for a standard rights bitmask\n(WK, WQ, BK, BQ -> Polyglot 768..771). Reference/migration tooling.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 264,
+    "scope": "",
+    "item": "castle_file_keys_xor",
+    "kind": "function",
+    "decl": "pub fn castle_file_keys_xor(rights: u8, rook_sqs: &[u8; 4]) -> u64 {",
+    "contract": "XOR-fold of the rook-file castling keys for the rights in `rights`\n(bit 0..3 = WK, WQ, BK, BQ) whose rooks stand on `rook_sqs`.",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  },
+  {
+    "file": "src/zobrist.rs",
+    "line": 285,
+    "scope": "",
+    "item": "ep_contribution",
+    "kind": "function",
+    "decl": "pub fn ep_contribution(ep: u8, pawns_of_side: u64, pawn_attacks_of_other: u64) -> u64 {",
+    "contract": "En-passant key contribution for a position, or 0 when no capture is\npseudo-legally possible (mirrors the Polyglot hashing rule).",
+    "decision": "Retain in current layer; preserve representation and documented semantics."
+  }
+]

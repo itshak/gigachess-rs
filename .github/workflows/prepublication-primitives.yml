@@ -114,7 +114,10 @@ jobs:
           tar -xzf "$RUNNER_TEMP/verified/gigachess-0.5.0.crate" -C "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer/gigachess-0.5.0"
           test ! -f src/board.rs.bak
-          cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move
+          test ! -f examples/perft_workspace_experiment.rs
+          grep -Fq "Copyright (c) 2026 Yahor Barkouski" licenses/UltraChess-MIT.txt
+          test -f THIRD_PARTY_NOTICES.md
+          cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move --test independent_archive_positions --test independent_input_boundaries --test independent_cache_oracles
           cd ..
           cat > Cargo.toml <<'MANIFEST'
           [package]

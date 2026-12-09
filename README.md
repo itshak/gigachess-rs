@@ -265,7 +265,7 @@ Rayon batch processing:
 gigachess = { version = "0.5", features = ["parallel"] }
 ```
 
-Use both features if both are required. This is a std library, not a no_std
+Use both features if both are required. The candidate minimum supported Rust version is 1.88. This is a std library, not a no_std
 crate. The former std, simd and bitflags flags have been removed.
 
 ## Usage
@@ -355,7 +355,7 @@ Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for 
 
 ## License
 
-MIT — see [LICENSE](LICENSE). All table data (Zobrist keys, magic numbers)
+MIT — see [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). All table data (Zobrist keys, magic numbers)
 is either generated at runtime with fixed seeds or taken from public format
 specifications.
 

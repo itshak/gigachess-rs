@@ -297,12 +297,13 @@ impl MoveStats {
 pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveStats> {
     #[inline]
     fn observe(
-        start_fen: &str,
+        start: crate::Board,
         mut local: HashMap<u64, MoveStats>,
         (gi, game): (usize, &&[u16]),
     ) -> HashMap<u64, MoveStats> {
         let gi = gi as u32;
-        if let Ok(mut board) = crate::fen::parse_fen(start_fen) {
+        {
+            let mut board = start;
             local.entry(board.zobrist()).or_default().record(gi, 0);
             for (ply, &word) in game.iter().enumerate() {
                 if board.play(Move::from_word(word)).is_err() {
@@ -316,13 +317,16 @@ pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveSta
         }
         local
     }
+    let Ok(start) = crate::fen::parse_fen(start_fen) else {
+        return HashMap::new();
+    };
     #[cfg(feature = "parallel")]
     {
         use rayon::prelude::*;
         games
             .par_iter()
             .enumerate()
-            .fold(HashMap::new, |local, item| observe(start_fen, local, item))
+            .fold(HashMap::new, |local, item| observe(start, local, item))
             .reduce(HashMap::new, |mut a, b| {
                 for (h, stats) in b {
                     let entry = a.entry(h).or_default();
@@ -345,9 +349,7 @@ pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveSta
         games
             .iter()
             .enumerate()
-            .fold(HashMap::new(), |local, item| {
-                observe(start_fen, local, item)
-            })
+            .fold(HashMap::new(), |local, item| observe(start, local, item))
     }
 }
 
@@ -431,6 +433,26 @@ mod tests {
     fn hash_replay_rejects_illegal_moves() {
         let words = [Move::new(crate::types::Square(0), crate::types::Square(0), None).word()];
         assert!(replay_moves2_hashes(&start_fen(), &words).is_err());
+    }
+
+    #[test]
+    fn shared_start_preserves_empty_invalid_and_partial_prefix_statistics() {
+        let fen = start_fen();
+        let e4 = Move::quiet(crate::Square::new(12), crate::Square::new(28)).word();
+        let game = [e4, 0];
+        let empty = [];
+        let refs: &[&[u16]] = &[&game, &empty, &game[..1]];
+        let stats = position_stats(&fen, refs);
+        let mut board = Board::startpos();
+        assert_eq!(stats[&board.zobrist()].count, 3);
+        assert_eq!(stats[&board.zobrist()].sample_game, Some(0));
+        board.play(Move::from_word(e4)).unwrap();
+        assert_eq!(stats[&board.zobrist()].count, 2);
+        assert_eq!(stats[&board.zobrist()].sample_game, Some(0));
+        assert_eq!(stats[&board.zobrist()].sample_ply, 1);
+        assert_eq!(stats.len(), 2);
+        assert!(position_stats("bad FEN", refs).is_empty());
+        assert!(position_stats(&fen, &[]).is_empty());
     }
 
     #[test]
