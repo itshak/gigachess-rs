@@ -1,0 +1,108 @@
+name: GigaChess exact-source release assessment (no publication)
+on:
+  push:
+    branches: [experiment/050-release-assessment]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  SOURCE: 251be2479f586ce07c5610fd2e8c8f65f30ea809
+  QUALIFICATION_RUN: "48409712411"
+  GH_TOKEN: ${{ github.token }}
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  assessment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 251be2479f586ce07c5610fd2e8c8f65f30ea809
+          persist-credentials: false
+      - name: Recover exact qualification artifacts and independently assess every cell
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p "$RUNNER_TEMP/assessment/performance" "$RUNNER_TEMP/assessment/package"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" > "$RUNNER_TEMP/assessment/run.json"
+          jq -e --arg sha "$SOURCE" '.head_sha==$sha and .status=="completed" and .path==".github/workflows/prepublication-primitives.yml"' "$RUNNER_TEMP/assessment/run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN/jobs?per_page=100" > "$RUNNER_TEMP/assessment/jobs.json"
+          gh run download "$QUALIFICATION_RUN" -p 'prepublication-*' -D "$RUNNER_TEMP/assessment/performance"
+          gh run download "$QUALIFICATION_RUN" -n verified-crate-0.5.0 -D "$RUNNER_TEMP/assessment/package"
+          python3 - "$RUNNER_TEMP/assessment" <<'PY'
+          import pathlib,json,hashlib,os,sys
+          root=pathlib.Path(sys.argv[1])
+          source=os.environ["SOURCE"]
+          jobs={j["name"]:j for j in json.loads((root/"jobs.json").read_text())["jobs"]}
+          platforms={"ubuntu-24.04","ubuntu-24.04-arm","windows-2025","windows-11-arm","macos-26","macos-15-intel"}
+          expected={f"prepublication-{os}-{mode}" for os in platforms for mode in ("magic","pext")}
+          files=list((root/"performance").rglob("paired-gate.json"))
+          assert len(files)==12 and {f.parent.name for f in files}==expected
+          assert jobs["package"]["conclusion"]=="success"
+          rows=[]
+          for f in files:
+              d=f.parent
+              platform,mode=d.name.removeprefix("prepublication-").rsplit("-",1)
+              job=jobs[f"primitives ({platform}, {mode})"]
+              assert job["conclusion"] in ("success","failure")
+              # Explicitly inspect all steps before the timed comparison.
+              # Timing failure is not a waiver for any correctness failure.
+              steps={x["name"]:x["conclusion"] for x in job["steps"]}
+              for name in ("Independent EP, square SEE and move facts","Existing regression suites","Serial feature boundary"):
+                  assert steps[name]=="success",(job["name"],name,steps[name])
+              gate=json.loads(f.read_text())
+              assert gate["blocks"]==30 and len(gate["cells"])==23
+              assert (d/"candidate.txt").read_text().strip()==source
+              assert (d/"baseline.txt").read_text().strip()=="d7aa8387acf9ed6e838248e6b3607b377ce652af"
+              assert (d/"backend.txt").read_text().strip()==mode
+              witness=json.loads((d/"full-witness.json").read_text())
+              a=(d/"baseline-witness.txt").read_bytes()
+              b=(d/"candidate-witness.txt").read_bytes()
+              assert a==b and witness["exact"] is True and len(a.splitlines())==witness["lines"]==35445
+              assert hashlib.sha256(a).hexdigest()==witness["sha256"]
+              flags=[]
+              for cell in gate["cells"]:
+                  family,name=cell["key"]
+                  stats=cell["stats"]["B"]
+                  lo,hi=stats["ci95"]
+                  budget=0.05 if name in ("parse-fen","render-fen") else 0.02 if name in ("movegen","make-undo","trusted-replay","checked-replay") else 0.03
+                  if lo>1:flags.append([cell["key"],stats["ci95"]])
+                  rows.append({"platform":platform,"backend":mode,"family":family,"workload":name,"median":stats["ratio"],"ci95":[lo,hi],"proposed_budget":budget,"strict_flag":lo>1,"point_above_budget":stats["ratio"]>1+budget,"confirmed_above_budget":lo>1+budget,"aa":cell["stats"]["A2"]})
+              assert flags==gate["flags"],d
+              assert bool(flags)==(job["conclusion"]=="failure"),job["name"]
+              assert steps["Compare exact published 0.4.1 source and candidate"]==job["conclusion"]
+          assert len(rows)==276
+          report={"source":source,"qualification_run":os.environ["QUALIFICATION_RUN"],"publication_authorized":False,"policy":"assessment only; existing strict release gate unchanged","cells":rows,"strict_flags":[x for x in rows if x["strict_flag"]],"confirmed_above_proposed_budget":[x for x in rows if x["confirmed_above_budget"]]}
+          (root/"assessment.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("Exact correctness/witness receipts:",len(files))
+          print("Strict flags:",len(report["strict_flags"]))
+          print("Confirmed above proposed budget:",len(report["confirmed_above_proposed_budget"]))
+          PY
+          cd "$RUNNER_TEMP/assessment/package"
+          test "$(cat commit.txt)" = "$SOURCE"
+          sha256sum --check SHA256SUMS
+          tar -xOzf gigachess-0.5.0.crate gigachess-0.5.0/.cargo_vcs_info.json | jq -e --arg sha "$SOURCE" '.git.sha1==$sha and (.git.dirty // false)==false and .path_in_vcs==""'
+      - name: Reproduce archive and rehearse registry publication without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.97.1 --profile minimal
+          cargo +1.97.1 package --locked
+          cmp target/package/gigachess-0.5.0.crate "$RUNNER_TEMP/assessment/package/gigachess-0.5.0.crate"
+          cargo +1.97.1 publish --locked --dry-run 2>&1 | tee "$RUNNER_TEMP/assessment/dry-run.txt"
+          sha256sum target/package/gigachess-0.5.0.crate | tee "$RUNNER_TEMP/assessment/reproduced-sha256.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-source-release-assessment
+          path: |
+            ${{ runner.temp }}/assessment/assessment.json
+            ${{ runner.temp }}/assessment/run.json
+            ${{ runner.temp }}/assessment/jobs.json
+            ${{ runner.temp }}/assessment/package/SHA256SUMS
+            ${{ runner.temp }}/assessment/dry-run.txt
+            ${{ runner.temp }}/assessment/reproduced-sha256.txt
+          if-no-files-found: error
