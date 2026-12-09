@@ -1,0 +1,431 @@
+{
+  "exact_lines": 19854,
+  "sha256": "d0d1640d8d495c0c97b890bff1b573575919ba670c3f8095421066b96de05dcc",
+  "signatures": {
+    "hash-movetext": "71f7b03f5a083117",
+    "parse-movetext": "971bef397b051e81",
+    "position-stats": "17728:192540"
+  },
+  "results": {
+    "aa": {
+      "hash-movetext": [
+        0.9994482436607363,
+        0.9927919277509971,
+        1.001560819765421
+      ],
+      "parse-movetext": [
+        0.9991131184137536,
+        0.9903561021084526,
+        1.005370090739697
+      ],
+      "position-stats": [
+        1.0006382276379138,
+        0.994198014166382,
+        1.0064583457186693
+      ]
+    },
+    "candidate": {
+      "hash-movetext": [
+        0.7162823298335164,
+        0.7025724776558568,
+        0.7233495498785876
+      ],
+      "parse-movetext": [
+        0.9899787760283294,
+        0.9740827606212755,
+        0.9990819357477098
+      ],
+      "position-stats": [
+        0.981015038459607,
+        0.9773163050765691,
+        0.9858992774572857
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 37094214,
+          "parse-movetext": 25644024,
+          "position-stats": 14926574
+        },
+        "aa": {
+          "hash-movetext": 37147757,
+          "parse-movetext": 25696356,
+          "position-stats": 14468044
+        },
+        "candidate": {
+          "hash-movetext": 26832083,
+          "parse-movetext": 25487177,
+          "position-stats": 14206275
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "aa",
+        "control"
+      ],
+      "values": {
+        "candidate": {
+          "hash-movetext": 28073205,
+          "parse-movetext": 26528872,
+          "position-stats": 16048678
+        },
+        "aa": {
+          "hash-movetext": 37377591,
+          "parse-movetext": 25713204,
+          "position-stats": 14571952
+        },
+        "control": {
+          "hash-movetext": 37270380,
+          "parse-movetext": 25730581,
+          "position-stats": 14536009
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "candidate",
+        "control"
+      ],
+      "values": {
+        "aa": {
+          "hash-movetext": 37207305,
+          "parse-movetext": 25885482,
+          "position-stats": 14542529
+        },
+        "candidate": {
+          "hash-movetext": 26632506,
+          "parse-movetext": 25534660,
+          "position-stats": 14220781
+        },
+        "control": {
+          "hash-movetext": 37198189,
+          "parse-movetext": 25558124,
+          "position-stats": 14449211
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 37199359,
+          "parse-movetext": 25728892,
+          "position-stats": 14435772
+        },
+        "aa": {
+          "hash-movetext": 37370568,
+          "parse-movetext": 26276098,
+          "position-stats": 17448263
+        },
+        "candidate": {
+          "hash-movetext": 29891654,
+          "parse-movetext": 26920639,
+          "position-stats": 15615074
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "control",
+        "candidate"
+      ],
+      "values": {
+        "aa": {
+          "hash-movetext": 37275029,
+          "parse-movetext": 25653853,
+          "position-stats": 14524122
+        },
+        "control": {
+          "hash-movetext": 37078936,
+          "parse-movetext": 25731882,
+          "position-stats": 14471887
+        },
+        "candidate": {
+          "hash-movetext": 26570848,
+          "parse-movetext": 25496230,
+          "position-stats": 14150860
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "candidate",
+        "aa"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 52088100,
+          "parse-movetext": 25771006,
+          "position-stats": 14590382
+        },
+        "candidate": {
+          "hash-movetext": 26618482,
+          "parse-movetext": 25383800,
+          "position-stats": 14276070
+        },
+        "aa": {
+          "hash-movetext": 37121349,
+          "parse-movetext": 25759574,
+          "position-stats": 14538522
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "aa",
+        "control"
+      ],
+      "values": {
+        "candidate": {
+          "hash-movetext": 26398162,
+          "parse-movetext": 25502157,
+          "position-stats": 14177660
+        },
+        "aa": {
+          "hash-movetext": 37077551,
+          "parse-movetext": 25584582,
+          "position-stats": 14448646
+        },
+        "control": {
+          "hash-movetext": 37825012,
+          "parse-movetext": 27059347,
+          "position-stats": 16760248
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "control",
+        "aa"
+      ],
+      "values": {
+        "candidate": {
+          "hash-movetext": 26447625,
+          "parse-movetext": 25307997,
+          "position-stats": 14211316
+        },
+        "control": {
+          "hash-movetext": 37643981,
+          "parse-movetext": 27089422,
+          "position-stats": 14497706
+        },
+        "aa": {
+          "hash-movetext": 37420133,
+          "parse-movetext": 25931683,
+          "position-stats": 14547535
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "candidate",
+        "aa"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 39067999,
+          "parse-movetext": 25804522,
+          "position-stats": 14548059
+        },
+        "candidate": {
+          "hash-movetext": 26471614,
+          "parse-movetext": 25260098,
+          "position-stats": 14283055
+        },
+        "aa": {
+          "hash-movetext": 37875026,
+          "parse-movetext": 26225909,
+          "position-stats": 14675883
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "candidate",
+        "aa"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 37321008,
+          "parse-movetext": 25923440,
+          "position-stats": 14588849
+        },
+        "candidate": {
+          "hash-movetext": 26627807,
+          "parse-movetext": 25251576,
+          "position-stats": 14257920
+        },
+        "aa": {
+          "hash-movetext": 38208104,
+          "parse-movetext": 25546968,
+          "position-stats": 14743603
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 39008453,
+          "parse-movetext": 26235227,
+          "position-stats": 14835342
+        },
+        "aa": {
+          "hash-movetext": 38785968,
+          "parse-movetext": 26749238,
+          "position-stats": 14647054
+        },
+        "candidate": {
+          "hash-movetext": 26755387,
+          "parse-movetext": 25546983,
+          "position-stats": 14339468
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "candidate",
+        "control"
+      ],
+      "values": {
+        "aa": {
+          "hash-movetext": 37168332,
+          "parse-movetext": 25604546,
+          "position-stats": 14628588
+        },
+        "candidate": {
+          "hash-movetext": 26652757,
+          "parse-movetext": 25835916,
+          "position-stats": 14291127
+        },
+        "control": {
+          "hash-movetext": 37142704,
+          "parse-movetext": 25774472,
+          "position-stats": 14523643
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "control",
+        "aa"
+      ],
+      "values": {
+        "candidate": {
+          "hash-movetext": 27813387,
+          "parse-movetext": 25696706,
+          "position-stats": 14844694
+        },
+        "control": {
+          "hash-movetext": 37543194,
+          "parse-movetext": 25894820,
+          "position-stats": 14626480
+        },
+        "aa": {
+          "hash-movetext": 37129120,
+          "parse-movetext": 25645093,
+          "position-stats": 14418978
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "candidate",
+        "control"
+      ],
+      "values": {
+        "aa": {
+          "hash-movetext": 37097056,
+          "parse-movetext": 25635971,
+          "position-stats": 14379452
+        },
+        "candidate": {
+          "hash-movetext": 26698560,
+          "parse-movetext": 25977453,
+          "position-stats": 14340109
+        },
+        "control": {
+          "hash-movetext": 37106999,
+          "parse-movetext": 25664161,
+          "position-stats": 14444964
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 37199482,
+          "parse-movetext": 26205663,
+          "position-stats": 14550363
+        },
+        "aa": {
+          "hash-movetext": 37073492,
+          "parse-movetext": 25841388,
+          "position-stats": 14465942
+        },
+        "candidate": {
+          "hash-movetext": 27064896,
+          "parse-movetext": 25453442,
+          "position-stats": 14172200
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "hash-movetext": 37355882,
+          "parse-movetext": 25760831,
+          "position-stats": 14488832
+        },
+        "aa": {
+          "hash-movetext": 37324669,
+          "parse-movetext": 25899169,
+          "position-stats": 14471500
+        },
+        "candidate": {
+          "hash-movetext": 26676925,
+          "parse-movetext": 25480438,
+          "position-stats": 14284529
+        }
+      }
+    }
+  ]
+}
