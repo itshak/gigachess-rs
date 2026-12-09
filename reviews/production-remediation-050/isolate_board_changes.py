@@ -41,6 +41,50 @@ elif arm=="leaf-count":
     a="self.nodes += self.child.count_legal_moves() as u64;"
     assert s.count(a)==1
     s=s.replace(a,"self.nodes += self.child.perft_leaf_count();",1)
+elif arm in ("copy-child","grouped-child"):
+    # Perft only counts children. Never expose slim child state to callers.
+    # A separate disposable child avoids making and unmaking the parent
+    # and lets the compiler eliminate the unused Undo.
+    a="                child: *self,\n                nodes: 0,"
+    assert s.count(a)==1
+    s=s.replace(a,"                parent: self,\n                nodes: 0,",1)
+    a="struct PerftLeafSink {\n    child: Board,"
+    assert s.count(a)==1
+    s=s.replace(a,"struct PerftLeafSink<'a> {\n    parent: &'a Board,",1)
+    s=s.replace("impl MoveSink for PerftLeafSink {","impl MoveSink for PerftLeafSink<'_> {",1)
+    a="""        let undo = self.child.make_perft_internal(mv);
+        self.nodes += self.child.count_legal_moves() as u64;
+        self.child.unmake_move_perft(mv, undo);"""
+    assert s.count(a)==1
+    s=s.replace(a,"""        let mut child = *self.parent;
+        child.make_perft_internal(mv);
+        self.nodes += child.count_legal_moves() as u64;""",1)
+    if arm=="grouped-child":
+        a=s.index("    #[inline(always)]\n    fn push_targets(",s.index("impl MoveSink for PerftLeafSink"))
+        b=s.index("    #[inline(always)]\n    fn push_pawn_promotions_offset(",a)
+        # Reuse the existing ordinary child constructor, which already has
+        # exact fallback for castling/EP. Only generator-proven ordinary
+        # targets enter it; promotions retain the canonical perft path.
+        s=s[:a]+"""    #[inline(always)]
+    fn push_targets(&mut self, from: u8, mut targets: u64) {
+        if targets == 0 { return; }
+        let role = self.parent.role_at_occupied(from, self.parent.turn());
+        while targets != 0 {
+            let to = pop_lsb(&mut targets);
+            let child = self.parent.ordinary_perft_child(from, to, role);
+            self.nodes += child.count_legal_moves() as u64;
+        }
+    }
+    #[inline(always)]
+    fn push_pawn_targets_offset(&mut self, mut targets: u64, offset: i8) {
+        while targets != 0 {
+            let to = pop_lsb(&mut targets);
+            let from = (to as i16 - offset as i16) as u8;
+            let child = self.parent.ordinary_perft_child(from, to, 0);
+            self.nodes += child.count_legal_moves() as u64;
+        }
+    }
+"""+s[b:]
 else:
     raise ValueError(arm)
 p.write_text(s)
