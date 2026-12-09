@@ -13,7 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15, macos-15-intel]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-26, macos-15-intel]
+        backend: [magic, pext]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -71,12 +72,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compare exact published 0.4.1 source and candidate
+        env:
+          BACKEND: ${{ matrix.backend }}
         run: |
           set -euo pipefail
           git -C baseline rev-parse HEAD > evidence/baseline.txt
           cp examples/native_board_ab.rs examples/native_geometry_ab.rs baseline/examples/
-          cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab --example prepublication_ab
-          (cd baseline && cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab)
+          features=()
+          if [[ "$BACKEND" == pext ]]; then features=(--features pext); fi
+          printf '%s\n' "$BACKEND" > evidence/backend.txt
+          cargo +1.97.1 test --locked --release --no-default-features "${features[@]}" --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations
+          cargo +1.97.1 build --locked --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example prepublication_ab
+          (cd baseline && cargo +1.97.1 build --locked --release "${features[@]}" --example native_board_ab --example native_geometry_ab)
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
           python scripts/prepublication-paired-gate.py --baseline baseline/target/release/examples --candidate target/release/examples --ext "$ext" --evidence evidence
@@ -84,7 +91,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: prepublication-${{ matrix.os }}
+          name: prepublication-${{ matrix.os }}-${{ matrix.backend }}
           path: evidence/
   package:
     runs-on: ubuntu-24.04

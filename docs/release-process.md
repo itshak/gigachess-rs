@@ -11,7 +11,7 @@ tag-triggered/local-server procedures.
    and package qualification. Compare exact published baseline, retain
    raw samples, parity, A/A controls and every regression flag. A
    cancelled job is not success.
-3. Require the exact candidate six-platform prepublication workflow
+3. Require the exact candidate six-platform, dual-backend prepublication workflow
    and package job to succeed. Inspect raw timing evidence; no averaging
    away regressions. Verify archive filename, commit and SHA-256.
 4. Confirm the candidate incorporates current main history. Do not

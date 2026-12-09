@@ -47,3 +47,9 @@ GC050-007 are staged, including checked Chess960 castling, FEN metadata
 validation, malformed moves2 rejection and movetext delimiter handling.
 Tests retain the independent witnesses and exact cache/wire oracles.
 The default and PEXT comparisons remain required. No release claim.
+
+
+The final release gate now explicitly measures both default magic and
+PEXT-enabled builds on six platforms (including fallback on ARM).
+Apple Silicon uses the macos-26 runner. The release workflow requires
+all twelve matching timing receipts and the exact package job.
