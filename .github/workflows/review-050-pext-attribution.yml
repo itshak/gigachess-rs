@@ -1,0 +1,73 @@
+name: GigaChess runtime BMI2 boundary attribution
+on:
+  push:
+    branches: [experiment/050-pext-attribution]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15-intel]
+        arm: [lookup, guarded-instruction]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable Windows long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare isolated BMI2 boundaries
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          git rev-parse HEAD > receipts/head.txt
+          echo 7fd3fdc50b6efbe694a3715b50a0bd905536a750 > receipts/base.txt
+          scratch="$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
+          mkdir -p "$scratch/giga-pext"
+          git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$scratch/giga-pext"
+          (cd "$scratch/giga-pext" && python scripts/review-050-pext-arms.py "$ARM")
+          diff -ru src "$scratch/giga-pext/src" > receipts/experiment.diff || test "$?" -eq 1
+          cargo +1.97.1 build --locked --release --features pext --example native_board_ab --example native_geometry_ab --example active_backend
+          (cd "$scratch/giga-pext" && cargo +1.97.1 test --locked --release --features pext --lib --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations && cargo +1.97.1 build --locked --release --features pext --example native_board_ab --example native_geometry_ab --example active_backend)
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          "target/release/examples/active_backend$ext" > receipts/active-A.txt
+          "$scratch/giga-pext/target/release/examples/active_backend$ext" > receipts/active-B.txt
+          cmp receipts/active-A.txt receipts/active-B.txt
+          cat receipts/active-A.txt
+          # Runtime detection must actually select BMI2 for this study to
+          # characterize hardware execution; fallback remains correctness evidence.
+          if ! grep -Fxq 'hardware_pext=true' receipts/active-A.txt; then
+            echo 'BMI2 unavailable on this runner; no hardware timing acceptance' > receipts/hardware-unavailable.txt
+            exit 1
+          fi
+          python scripts/prepublication-paired-gate.py --baseline target/release/examples --candidate "$scratch/giga-pext/target/release/examples" --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pext-${{ matrix.os }}-${{ matrix.arm }}
+          path: receipts/
