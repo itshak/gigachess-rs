@@ -230,6 +230,12 @@ mod board96;
 pub use board96::{Board96Error, Board96Fields, BOARD96_SIZE, BOARD96_VERSION};
 
 impl Board {
+    /// Internal native exchange projection; no public layout dependency.
+    #[inline]
+    pub(crate) fn exchange_planes(&self) -> ([u64; 6], [u64; 2]) {
+        (self.roles, self.occ)
+    }
+
     /// Empty board with White to move.
     pub fn empty() -> Board {
         Board {

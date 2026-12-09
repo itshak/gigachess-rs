@@ -55,18 +55,8 @@ struct Position {
 }
 impl Position {
     fn from_board(board: &Board) -> Self {
-        let mut result = Self {
-            roles: [0; 6],
-            colors: [0; 2],
-        };
-        for color in [Color::White, Color::Black] {
-            for role in ROLES {
-                let bits = board.piece_bb(color, role);
-                result.roles[role.index()] |= bits;
-                result.colors[color.index()] |= bits;
-            }
-        }
-        result
+        let (roles, colors) = board.exchange_planes();
+        Self { roles, colors }
     }
     fn attackers(self, target: Square, color: Color) -> u64 {
         let p = self.roles;
@@ -180,6 +170,17 @@ fn prepare_capture(
     values: MaterialValues,
     mode: ExchangeMode,
 ) -> Option<InitialCapture> {
+    prepare_capture_in(board, mv, values, mode, || Position::from_board(board))
+}
+
+#[inline]
+fn prepare_capture_in(
+    board: &Board,
+    mv: Move,
+    values: MaterialValues,
+    mode: ExchangeMode,
+    position: impl FnOnce() -> Position,
+) -> Option<InitialCapture> {
     if mv.is_null() || !board.is_pseudo_legal(mv) {
         return None;
     }
@@ -191,7 +192,7 @@ fn prepare_capture(
     let captured = capture.square;
     let victim = capture.piece.role;
     let result = mv.promotion().unwrap_or(piece.role);
-    let pos = Position::from_board(board).capture(from, to, captured, piece, victim, result);
+    let pos = position().capture(from, to, captured, piece, victim, result);
     if (mode == ExchangeMode::Legal || piece.role == Role::King) && !pos.safe(side) {
         return None;
     }
@@ -218,19 +219,22 @@ pub fn evaluate(
     mode: ExchangeMode,
 ) -> Option<i32> {
     let c = prepare_capture(board, mv, values, mode)?;
-    Some(
-        c.gain
-            - reply(
-                c.position,
-                c.target,
-                c.side.other(),
-                c.result,
-                values,
-                mode,
-                -LIMIT,
-                LIMIT,
-            ),
-    )
+    Some(exact_capture(c, values, mode))
+}
+
+#[inline]
+fn exact_capture(c: InitialCapture, values: MaterialValues, mode: ExchangeMode) -> i32 {
+    c.gain
+        - reply(
+            c.position,
+            c.target,
+            c.side.other(),
+            c.result,
+            values,
+            mode,
+            -LIMIT,
+            LIMIT,
+        )
 }
 
 /// Tests the same score as evaluate against a threshold using a null window.
@@ -243,26 +247,34 @@ pub fn evaluate_at_least(
     threshold: i32,
 ) -> Option<bool> {
     let c = prepare_capture(board, mv, values, mode)?;
+    Some(threshold_capture(c, values, mode, threshold))
+}
+
+#[inline]
+fn threshold_capture(
+    c: InitialCapture,
+    values: MaterialValues,
+    mode: ExchangeMode,
+    threshold: i32,
+) -> bool {
     let bound = i64::from(c.gain) - i64::from(threshold);
     if bound < 0 {
-        return Some(false);
+        return false;
     }
     if bound >= i64::from(LIMIT) {
-        return Some(true);
+        return true;
     }
     let bound = bound as i32;
-    Some(
-        reply(
-            c.position,
-            c.target,
-            c.side.other(),
-            c.result,
-            values,
-            mode,
-            bound,
-            bound + 1,
-        ) <= bound,
-    )
+    reply(
+        c.position,
+        c.target,
+        c.side.other(),
+        c.result,
+        values,
+        mode,
+        bound,
+        bound + 1,
+    ) <= bound
 }
 
 // Shared initial-capture candidates for exact and threshold square evaluation.
@@ -301,8 +313,10 @@ pub fn evaluate_square(
     mode: ExchangeMode,
 ) -> Option<i32> {
     let mut best = None;
+    let position = Position::from_board(board);
     visit_square_moves(board, target, |mv| {
-        if let Some(value) = evaluate(board, mv, values, mode) {
+        if let Some(capture) = prepare_capture_in(board, mv, values, mode, || position) {
+            let value = exact_capture(capture, values, mode);
             best = Some(best.map_or(value, |previous: i32| previous.max(value)));
         }
         true
@@ -322,8 +336,11 @@ pub fn evaluate_square_at_least(
     threshold: i32,
 ) -> Option<bool> {
     let mut result = None;
+    let position = Position::from_board(board);
     visit_square_moves(board, target, |mv| {
-        match evaluate_at_least(board, mv, values, mode, threshold) {
+        match prepare_capture_in(board, mv, values, mode, || position)
+            .map(|capture| threshold_capture(capture, values, mode, threshold))
+        {
             Some(true) => {
                 result = Some(true);
                 false
