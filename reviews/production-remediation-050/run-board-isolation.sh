@@ -8,7 +8,7 @@ mkdir -p "$evidence"
 export CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 RUSTFLAGS=""
 unset CARGO_ENCODED_RUSTFLAGS || true
 cd "$root"
-for arm in hq dispatch; do
+for arm in ${ARMS:-hq dispatch}; do
     tree="$evidence/$arm-source"
     mkdir -p "$tree" "$evidence/$arm"
     git archive "$candidate" -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$tree"

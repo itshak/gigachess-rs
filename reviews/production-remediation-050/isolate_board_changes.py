@@ -16,7 +16,7 @@ elif arm=="dispatch":
     # Keep the new attack, SEE and database implementation intact.
     a=s.index("    /// Emit all legal moves into a caller-owned sink.")
     b=s.index("    /// Colour-templated generation core:",a)
-    oa=old.index("    /// Generic move generation into any")
+    oa=old.index("    /// Generic move generation into any "+chr(96)+"MoveSink")
     ob=old.index("    /// Colour-templated generation core:",oa)
     s=s[:a]+old[oa:ob]+s[b:]
     assert s.count("self.generate_moves_into(&mut out);")==1
