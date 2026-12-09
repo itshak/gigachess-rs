@@ -1,0 +1,65 @@
+name: GigaChess orthodox rights fast path attribution
+on:
+  push:
+    branches: [experiment/050-rights-fast-path]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare orthodox rights shortcut against exact corrected source
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          git rev-parse HEAD > receipts/head.txt
+          scratch="$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
+          mkdir -p "$scratch/giga-control"
+          git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$scratch/giga-control"
+          git show 7fd3fdc50b6efbe694a3715b50a0bd905536a750:src/board.rs > "$scratch/giga-control/src/board.rs"
+          echo 7fd3fdc50b6efbe694a3715b50a0bd905536a750 > receipts/base.txt
+          diff -ru "$scratch/giga-control/src" src > receipts/experiment.diff || test "$?" -eq 1
+          cargo +1.97.1 test --locked --release --lib --test chess960 --test board96 --test optimization_regression --test independent_input_boundaries --test independent_archive_positions --test independent_cache_oracles --test release_contract --test release_allocations
+          cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab --example native_board_witness
+          (cd "$scratch/giga-control" && cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab --example native_board_witness)
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          "$scratch/giga-control/target/release/examples/native_board_witness$ext" > receipts/A-witness.txt
+          "target/release/examples/native_board_witness$ext" > receipts/B-witness.txt
+          cmp receipts/A-witness.txt receipts/B-witness.txt
+          python scripts/prepublication-paired-gate.py --baseline "$scratch/giga-control/target/release/examples" --candidate target/release/examples --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rights-${{ matrix.os }}
+          path: receipts/

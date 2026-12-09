@@ -2121,7 +2121,7 @@ impl Board {
         }
         // For non-king moves neither standard nor Chess960 rights can
         // change away from the home ranks; retain the full fallback.
-        let touch = !cfg!(any()) || R == 5 || (f | t) & 0xff000000000000ff != 0;
+        let touch = R == 5 || (f | t) & 0xff000000000000ff != 0 || self.is_chess960();
         if touch && self.rights_raw() != 0 {
             let old = self.rights_raw();
             let cleared = old & !self.castle_rights_after(R as u8, us, from, to);
@@ -2265,9 +2265,9 @@ impl Board {
                     self.set_king_index(ui, to);
                 }
 
-                let touch = true;
+                let touch = role == 5 || (f | t) & 0xff000000000000ff != 0 || self.is_chess960();
 
-                if self.rights_raw() != 0 {
+                if touch && self.rights_raw() != 0 {
                     let old = self.rights_raw();
 
                     let cleared = old & !self.castle_rights_after(role, us, from, to);
