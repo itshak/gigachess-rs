@@ -1,0 +1,3938 @@
+{
+  "source": "251be2479f586ce07c5610fd2e8c8f65f30ea809",
+  "run": 48409712411,
+  "policy": "proposed budgets only; no release waiver",
+  "cells": [
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 0.9948192019421584,
+      "ci95": [
+        0.9898798380101056,
+        1.0009400453740387
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.9608508367575428,
+      "ci95": [
+        0.9562219412572033,
+        0.9650754107469223
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9738974705200145,
+      "ci95": [
+        0.9702866847030666,
+        0.9771340516887937
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 0.9332019446465986,
+      "ci95": [
+        0.9239181902316628,
+        0.9425174404315033
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.9725737862855903,
+      "ci95": [
+        0.9685257293218759,
+        0.9823232624304252
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.008014052077129,
+      "ci95": [
+        1.0056777737956875,
+        1.010393568682857
+      ],
+      "proposed_budget": 0.05,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.0190939887130375,
+      "ci95": [
+        1.017332112040601,
+        1.021212590545842
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8202669575635682,
+      "ci95": [
+        0.818247831670952,
+        0.8222285091879009
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8190303971625089,
+      "ci95": [
+        0.8173828545898261,
+        0.8208979400924157
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8609941781096375,
+      "ci95": [
+        0.859173129276424,
+        0.8635168186077322
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.8557492473028063,
+      "ci95": [
+        0.8541919778172498,
+        0.8577184166497724
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.777854045387441,
+      "ci95": [
+        0.7764056658199672,
+        0.7801114693129373
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8117410929125364,
+      "ci95": [
+        0.8093082862798291,
+        0.8125538143619769
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8832315608036914,
+      "ci95": [
+        0.8820303663865265,
+        0.8858228128773677
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.8463385045958145,
+      "ci95": [
+        0.8450781588550802,
+        0.8484287229885952
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9342475702310802,
+      "ci95": [
+        0.9324592090245385,
+        0.9366566918128549
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.8145304387392479,
+      "ci95": [
+        0.8129931237717176,
+        0.816364674105543
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.18823501828120945,
+      "ci95": [
+        0.18794146928911348,
+        0.18858465352681228
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.5327059623707835,
+      "ci95": [
+        0.5302788797896009,
+        0.5338107512884883
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.8704345060626093,
+      "ci95": [
+        0.8655803065988716,
+        0.8730277100369732
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.8721504112846811,
+      "ci95": [
+        0.8700318947759463,
+        0.8746386997711977
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.8755207213325333,
+      "ci95": [
+        0.8743082481421531,
+        0.8772549548808063
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.9989443895235273,
+      "ci95": [
+        0.9971382466160182,
+        1.0013147724398117
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.0040651565651635,
+      "ci95": [
+        0.9966812426248106,
+        1.0092264387339238
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.9968598794782398,
+      "ci95": [
+        0.9865656037625107,
+        1.0050828145227626
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9424333379359294,
+      "ci95": [
+        0.9329737421175097,
+        0.9518248274314329
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.0079129068371189,
+      "ci95": [
+        1.0016202423466312,
+        1.0152197887191425
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.9830093701532627,
+      "ci95": [
+        0.9733053907002758,
+        0.9878081337668937
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.0203217571318932,
+      "ci95": [
+        1.0045617550333832,
+        1.0501928790931006
+      ],
+      "proposed_budget": 0.05,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 0.9986799772188131,
+      "ci95": [
+        0.98743728456569,
+        1.0054279968243467
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8222946164791198,
+      "ci95": [
+        0.8159996406522025,
+        0.8254244513623702
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8244399449665303,
+      "ci95": [
+        0.8154305088509903,
+        0.8281664735028509
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.901217729751242,
+      "ci95": [
+        0.8901840584503944,
+        0.9074861827855316
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.9046792044047602,
+      "ci95": [
+        0.8984870415389747,
+        0.9180814653937617
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.8778803721093367,
+      "ci95": [
+        0.8710376528457109,
+        0.8831139846603364
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8830296706115287,
+      "ci95": [
+        0.8735970838790729,
+        0.8932258561046078
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.9087624704512576,
+      "ci95": [
+        0.9016737455087883,
+        0.9128232471340977
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.8894401953158759,
+      "ci95": [
+        0.8838553241941698,
+        0.8948322756119672
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.943779003958941,
+      "ci95": [
+        0.9393484518546993,
+        0.9514635230188657
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.9197618852019145,
+      "ci95": [
+        0.9115048113752168,
+        0.925487729215497
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.2356933046516934,
+      "ci95": [
+        0.23422651453164361,
+        0.23664801961067639
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.564502965562307,
+      "ci95": [
+        0.5623234326834232,
+        0.5697322749605094
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9148153377742083,
+      "ci95": [
+        0.9073195654261741,
+        0.9212827375517285
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9231953462630222,
+      "ci95": [
+        0.9167128043276677,
+        0.9332016656046563
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9253801887712956,
+      "ci95": [
+        0.9210571218348991,
+        0.9287678182590968
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.9988510420430942,
+      "ci95": [
+        0.9941992545302601,
+        1.0048770174842612
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.0034974456411543,
+      "ci95": [
+        0.9992542848530965,
+        1.0069401459954976
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.9930538084956275,
+      "ci95": [
+        0.9886273716787705,
+        0.9949677248217006
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9873517876741418,
+      "ci95": [
+        0.9859500668814135,
+        0.9886748019695997
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.000833610264033,
+      "ci95": [
+        0.9979999650498598,
+        1.003476917317627
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 1.0255437801069451,
+      "ci95": [
+        1.0031721317005702,
+        1.0415315801477478
+      ],
+      "proposed_budget": 0.05,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.0004653698434107,
+      "ci95": [
+        0.9874748015724693,
+        1.0115428531875872
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 0.9845143596366602,
+      "ci95": [
+        0.9825806263831289,
+        0.9876409433288202
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.932257720791042,
+      "ci95": [
+        0.9292087503963042,
+        0.9518430121215746
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.9004014721697906,
+      "ci95": [
+        0.8953727708608374,
+        0.9021429412697104
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.9352565875369883,
+      "ci95": [
+        0.9316526455415959,
+        0.9421204615963457
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.9470953713967966,
+      "ci95": [
+        0.9433012996100152,
+        0.9507480717348401
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 1.0170947575315772,
+      "ci95": [
+        1.01413330541273,
+        1.0198124697198385
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 1.006262444863801,
+      "ci95": [
+        0.9991032439914035,
+        1.0179950671890712
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 1.008669941686274,
+      "ci95": [
+        1.0031019085391937,
+        1.012209309548835
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.9995155563669875,
+      "ci95": [
+        0.9945605743330315,
+        1.004893687716797
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9053603005849018,
+      "ci95": [
+        0.9041238803103371,
+        0.9072850111294328
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.8926585502732199,
+      "ci95": [
+        0.8901665201739162,
+        0.8946459562517151
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.22972422721770122,
+      "ci95": [
+        0.2289874940326313,
+        0.23075990175524577
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.5741586318845115,
+      "ci95": [
+        0.5717317634695163,
+        0.5775250534849679
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9567931728942545,
+      "ci95": [
+        0.9533388026262701,
+        0.9598541103618378
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9666413359759508,
+      "ci95": [
+        0.9622342708871121,
+        0.9710234197324704
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9587258875938169,
+      "ci95": [
+        0.9562005464103716,
+        0.9611397742016219
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 1.0035937584073178,
+      "ci95": [
+        1.0016947821977653,
+        1.0048078638135998
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 0.9318823025716392,
+      "ci95": [
+        0.818021295004729,
+        0.9734215518050355
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.9560205503510607,
+      "ci95": [
+        0.8803113764610135,
+        1.0748164986637254
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.8627291720604748,
+      "ci95": [
+        0.8104982240907345,
+        0.9082065745579742
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 0.9820580694925244,
+      "ci95": [
+        0.8995761347333555,
+        1.0784615892695077
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 1.0187621024078235,
+      "ci95": [
+        0.9781128622749743,
+        1.0936311837183939
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.0235200869410832,
+      "ci95": [
+        0.9528315136293048,
+        1.0763061268012164
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.0091761293079442,
+      "ci95": [
+        0.9673068716668418,
+        1.0413452322556491
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8978495034788851,
+      "ci95": [
+        0.8844376557606275,
+        0.9241614039049665
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8916978866031199,
+      "ci95": [
+        0.8818797897270253,
+        0.9158920191080738
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.9741218167567527,
+      "ci95": [
+        0.9546149990805217,
+        1.004518112218808
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 1.0042689203262964,
+      "ci95": [
+        0.9854196189576445,
+        1.050500985155423
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.9151625943350826,
+      "ci95": [
+        0.8896299785036357,
+        0.9481410305241378
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.9309249259602359,
+      "ci95": [
+        0.9040493457291008,
+        0.975601002732684
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8937501790094431,
+      "ci95": [
+        0.8687832149202976,
+        0.9430082332863391
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.9307895737159746,
+      "ci95": [
+        0.9027636078282784,
+        0.9502609763586122
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9289407435821648,
+      "ci95": [
+        0.9104891803923298,
+        0.966498876264521
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.8333844946385073,
+      "ci95": [
+        0.7919169876129273,
+        0.8483869936570266
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.22664735381113815,
+      "ci95": [
+        0.21956947591115675,
+        0.2380665036434138
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.5048632855103098,
+      "ci95": [
+        0.485125222250547,
+        0.532740509880999
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9774414387026187,
+      "ci95": [
+        0.9328740770015241,
+        1.0008157546036065
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9642902425401926,
+      "ci95": [
+        0.9192483241592659,
+        0.9994334093533153
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9617146116107518,
+      "ci95": [
+        0.9404712027253402,
+        0.977323629660425
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.983709342662543,
+      "ci95": [
+        0.9599231762279103,
+        1.010105436383102
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.0065138426866607,
+      "ci95": [
+        1.0034772939706365,
+        1.0087213061554245
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 1.0024419564120413,
+      "ci95": [
+        1.001219290663287,
+        1.0034812525025099
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9506207794754136,
+      "ci95": [
+        0.9471737979594756,
+        0.9526949172145067
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.0232189666733595,
+      "ci95": [
+        1.0215334658073334,
+        1.0250329558913536
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": true
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.9897669357859711,
+      "ci95": [
+        0.9893043434005928,
+        0.9900342938794188
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 0.9683359935744158,
+      "ci95": [
+        0.9676641050314125,
+        0.9691546777045172
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.0008439231557924,
+      "ci95": [
+        1.0004692329253912,
+        1.0019015239046176
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8271519036627548,
+      "ci95": [
+        0.8263859246701145,
+        0.8300119760859945
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8131722494208916,
+      "ci95": [
+        0.8125417209927744,
+        0.8136454104241535
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8556706853843121,
+      "ci95": [
+        0.8521576681078842,
+        0.8571465737031064
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.8464594357567052,
+      "ci95": [
+        0.8448261859186819,
+        0.8480718014293116
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.8899248546518806,
+      "ci95": [
+        0.8865656555578263,
+        0.8908493206291863
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8884737930882041,
+      "ci95": [
+        0.8876642780241751,
+        0.8893283292843754
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8956928057429256,
+      "ci95": [
+        0.8933285729569922,
+        0.8973337271091705
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.8933185945753457,
+      "ci95": [
+        0.8926729906696138,
+        0.8957462503073518
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9459383478323475,
+      "ci95": [
+        0.9431502607770492,
+        0.9478444771317189
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.7263815266936755,
+      "ci95": [
+        0.7255780959886649,
+        0.7283473063114165
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.2078431703660836,
+      "ci95": [
+        0.2068231658746748,
+        0.20849184707768312
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.498962431322549,
+      "ci95": [
+        0.4981597736216802,
+        0.5003177055219575
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9300888564309907,
+      "ci95": [
+        0.9283571228631999,
+        0.9316905300281336
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9239087530370791,
+      "ci95": [
+        0.9225274536528061,
+        0.9256075695038937
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9257495500524273,
+      "ci95": [
+        0.9239612303923878,
+        0.9278983988102195
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.9936364256489834,
+      "ci95": [
+        0.9915080866074086,
+        0.9955876359528721
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.0015184273262079,
+      "ci95": [
+        0.9885021271549848,
+        1.0031139701115346
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 1.0145863965775723,
+      "ci95": [
+        1.0094455893139598,
+        1.0243778953284954
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9732477932921237,
+      "ci95": [
+        0.9651479506944985,
+        0.9786179823724959
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 0.9900253819975369,
+      "ci95": [
+        0.9875916137933837,
+        0.9930772436943607
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.9852613765974136,
+      "ci95": [
+        0.984300752446787,
+        0.9860852860161111
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 0.9928361446805736,
+      "ci95": [
+        0.9919000917408443,
+        0.9960597262546661
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 0.9914162313375922,
+      "ci95": [
+        0.9903526629161464,
+        0.9919573985840148
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8457025870100976,
+      "ci95": [
+        0.8447953385958806,
+        0.8472945296746188
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8074053071881032,
+      "ci95": [
+        0.8066348038081146,
+        0.8091064964755191
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8878065114624552,
+      "ci95": [
+        0.8867101851697881,
+        0.8894487618658556
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.867228301106999,
+      "ci95": [
+        0.8660257239679697,
+        0.8688033174778348
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.8983808993776022,
+      "ci95": [
+        0.8976458511917758,
+        0.8990534385795043
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8878472439957359,
+      "ci95": [
+        0.8865193999667378,
+        0.8888610371311074
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8926587993678926,
+      "ci95": [
+        0.891807174629424,
+        0.8941473259334006
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.895710679739246,
+      "ci95": [
+        0.8949205920914766,
+        0.8965848906033289
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9262145177463253,
+      "ci95": [
+        0.9255078808544531,
+        0.927517497551615
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.7745049193604885,
+      "ci95": [
+        0.7733493975279992,
+        0.7760121516620903
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.2103746338909161,
+      "ci95": [
+        0.20981287904820373,
+        0.21096724344947065
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.5138495365498481,
+      "ci95": [
+        0.5119975353620941,
+        0.5150133692316243
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.943170781653016,
+      "ci95": [
+        0.9414896342874045,
+        0.9461390949590495
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9301116366840279,
+      "ci95": [
+        0.9289163314242765,
+        0.9353031300170477
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9288178942175703,
+      "ci95": [
+        0.9266839080361952,
+        0.930220536175054
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.995372400325914,
+      "ci95": [
+        0.9885956880046616,
+        0.9990765543896016
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.0013382904033268,
+      "ci95": [
+        0.9997698545039557,
+        1.005900417340253
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.9913528811188603,
+      "ci95": [
+        0.9880763215729244,
+        0.9932619194607043
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9979134787551317,
+      "ci95": [
+        0.9953678822928398,
+        0.999575143348405
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 0.9835646777510773,
+      "ci95": [
+        0.9821478972622072,
+        0.9855745205542332
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 1.0663860201712034,
+      "ci95": [
+        1.0500224674127971,
+        1.0839266513077233
+      ],
+      "proposed_budget": 0.05,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": true
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.0013618112967761,
+      "ci95": [
+        0.9935857542506503,
+        1.0072526646907276
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.004033278799414,
+      "ci95": [
+        1.0011694745082216,
+        1.005841243501461
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8134065549546168,
+      "ci95": [
+        0.8095257266033329,
+        0.8162281836073132
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8337691687129063,
+      "ci95": [
+        0.831794180400954,
+        0.8356205905488383
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8332287299402614,
+      "ci95": [
+        0.8319955530850472,
+        0.835697719299
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.8128355753453167,
+      "ci95": [
+        0.8102084294951262,
+        0.8137970766990403
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.8251713262423217,
+      "ci95": [
+        0.818801347409944,
+        0.8424888223133163
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8295972676354563,
+      "ci95": [
+        0.8183974020998612,
+        0.8441602969113249
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8683705833726727,
+      "ci95": [
+        0.8636332221531897,
+        0.8747149179683251
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.8499273867812176,
+      "ci95": [
+        0.844121607668973,
+        0.8535260708829464
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9212023347663486,
+      "ci95": [
+        0.9184007228252892,
+        0.9228711148377402
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.8430336255044206,
+      "ci95": [
+        0.8420783824214892,
+        0.8454255421562877
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.21199179056725131,
+      "ci95": [
+        0.2116762811510174,
+        0.21275312944516628
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.541317732887642,
+      "ci95": [
+        0.5400157554029206,
+        0.5435561986907689
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.8649360691560242,
+      "ci95": [
+        0.8609565509150381,
+        0.8689555772382613
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.8670204391256803,
+      "ci95": [
+        0.8613044274004248,
+        0.8687029418280325
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.8742886827416867,
+      "ci95": [
+        0.8710984607744516,
+        0.8762483142864101
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 1.001244148700958,
+      "ci95": [
+        0.9969083229947246,
+        1.0054867606682154
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.003061397938656,
+      "ci95": [
+        0.9967714881584123,
+        1.0107162562146659
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 1.0115365590794605,
+      "ci95": [
+        1.0079179875273758,
+        1.0157556387019788
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9672909676120978,
+      "ci95": [
+        0.9599411381232101,
+        0.9766081281512456
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 0.9928977401238013,
+      "ci95": [
+        0.9892661023505351,
+        0.9954026788790342
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.9859255548431719,
+      "ci95": [
+        0.985440524440334,
+        0.9865353326278866
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.0184483301394203,
+      "ci95": [
+        1.0166644547018142,
+        1.0205763685766365
+      ],
+      "proposed_budget": 0.05,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 0.990598462601356,
+      "ci95": [
+        0.9902954558331931,
+        0.9916217327807546
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.847727337435811,
+      "ci95": [
+        0.8460670936084913,
+        0.849864385956165
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8069583067384224,
+      "ci95": [
+        0.8060349114557014,
+        0.8096324755660964
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8866687305958475,
+      "ci95": [
+        0.8856456667188821,
+        0.8893187233651318
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.8694229701435459,
+      "ci95": [
+        0.8681014276582144,
+        0.870474660859945
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.89658452696935,
+      "ci95": [
+        0.8959013555478577,
+        0.8984942825199937
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8871679384315684,
+      "ci95": [
+        0.8861298665376109,
+        0.889319930710331
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8930124766743619,
+      "ci95": [
+        0.8915189593143088,
+        0.8946943867684494
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.8983665380688904,
+      "ci95": [
+        0.8967754530711538,
+        0.899458796292975
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9262534915014318,
+      "ci95": [
+        0.9253047094452851,
+        0.9270811009587676
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.7806516715940454,
+      "ci95": [
+        0.7794202673490922,
+        0.7823515634149197
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.20974994299976052,
+      "ci95": [
+        0.20879711080195293,
+        0.2099851450538689
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.5144882426645592,
+      "ci95": [
+        0.5136852713138902,
+        0.5163837455012745
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9432008134381014,
+      "ci95": [
+        0.9401599590283239,
+        0.9452053996034624
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9359169287787339,
+      "ci95": [
+        0.9336129160176698,
+        0.9393238282740024
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9290117347878617,
+      "ci95": [
+        0.926959738594775,
+        0.9317599963843279
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.9954804426457785,
+      "ci95": [
+        0.99318090086989,
+        0.9992035579790881
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 1.0050685751873356,
+      "ci95": [
+        1.00253714225046,
+        1.0074196745329458
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 1.0029565937385598,
+      "ci95": [
+        1.001387915382207,
+        1.005296539515062
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 0.9508647783289776,
+      "ci95": [
+        0.9470127408734299,
+        0.9549431496056696
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.0246119590221476,
+      "ci95": [
+        1.0234103780731896,
+        1.0254913518014108
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": true
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.989044539169349,
+      "ci95": [
+        0.9884761231540131,
+        0.9893473408514203
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 0.9858583773165841,
+      "ci95": [
+        0.9852453070545621,
+        0.986875237888342
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.0014854072777641,
+      "ci95": [
+        1.0010909017640839,
+        1.0021999187320492
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8262836355364399,
+      "ci95": [
+        0.8254883586189251,
+        0.8295101574933366
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.812171573048557,
+      "ci95": [
+        0.8115166375517444,
+        0.8131214139130956
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8569568754767001,
+      "ci95": [
+        0.8528132010134485,
+        0.8592436976378135
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.8462114122078015,
+      "ci95": [
+        0.8445203130597341,
+        0.8497221970655856
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.8846165545173339,
+      "ci95": [
+        0.8838758170958068,
+        0.8857991374577692
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8865102821322717,
+      "ci95": [
+        0.8860426296866974,
+        0.887454633245891
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8866314459502183,
+      "ci95": [
+        0.8854961017542624,
+        0.8884028231058336
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.9070053909482017,
+      "ci95": [
+        0.9059503409336038,
+        0.908934529674633
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9429707506426541,
+      "ci95": [
+        0.9412210286836251,
+        0.9442717917558296
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.7264722479678947,
+      "ci95": [
+        0.7253207516953798,
+        0.727144694273322
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.2079715275519796,
+      "ci95": [
+        0.20751504365559637,
+        0.2084888089035053
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.49851194001530874,
+      "ci95": [
+        0.49671724770680814,
+        0.4995861443084705
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9292546211716359,
+      "ci95": [
+        0.9269321284489657,
+        0.9320082952351837
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9229990108990298,
+      "ci95": [
+        0.9212113308373435,
+        0.924949079048236
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9203830534664037,
+      "ci95": [
+        0.9178700416362306,
+        0.9229801060733992
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 0.972889304825084,
+      "ci95": [
+        0.9700128172142521,
+        0.9776069409506338
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 0.9689123536165113,
+      "ci95": [
+        0.912440893529479,
+        1.0206032275189347
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.9914394964851552,
+      "ci95": [
+        0.9491490772856127,
+        1.0147474113700024
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 1.0277755224959189,
+      "ci95": [
+        0.9944400371508706,
+        1.0579033041126258
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": true,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.0371253122949442,
+      "ci95": [
+        1.006066834078908,
+        1.0642084158852638
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 1.0490312578309666,
+      "ci95": [
+        1.0137037775283515,
+        1.0652452732944167
+      ],
+      "proposed_budget": 0.05,
+      "flag": true,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 0.9867944041162127,
+      "ci95": [
+        0.9525883763376612,
+        1.005807552424087
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.040383428522789,
+      "ci95": [
+        0.9893318913592225,
+        1.0861346825148814
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": true,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.8468573809661724,
+      "ci95": [
+        0.79055920783698,
+        0.8999731953713659
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.7489080503558297,
+      "ci95": [
+        0.6570470583688848,
+        0.831733945525893
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.8597521454489203,
+      "ci95": [
+        0.840160972616466,
+        0.9007868223166648
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.8760813414099835,
+      "ci95": [
+        0.8261265384301093,
+        0.9682117112188955
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.854269812915067,
+      "ci95": [
+        0.7962866128901414,
+        0.9024793010453757
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8316991538178917,
+      "ci95": [
+        0.7694782218740324,
+        0.8700145900100674
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.9706916180650385,
+      "ci95": [
+        0.9160139760457049,
+        1.0560606994151343
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.915530986692513,
+      "ci95": [
+        0.9033271712061338,
+        0.9677446407002609
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 1.1136045588624643,
+      "ci95": [
+        1.0335064085271262,
+        1.2345545531056397
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": true
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.966960589477499,
+      "ci95": [
+        0.9341886058870776,
+        1.0117036841257037
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.27051226187687605,
+      "ci95": [
+        0.22778468857888787,
+        0.29358967011334586
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.48243344726276305,
+      "ci95": [
+        0.4535818603053785,
+        0.49820699476471403
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9453206745661947,
+      "ci95": [
+        0.9218474658811754,
+        0.9584017474578683
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9533036461635309,
+      "ci95": [
+        0.9232757982355452,
+        0.9805216367190535
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9229452436394667,
+      "ci95": [
+        0.8552933680502393,
+        0.9495561555421973
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 1.0347042355753695,
+      "ci95": [
+        0.9847319233217213,
+        1.1022826061601154
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": true,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 0.993674401028245,
+      "ci95": [
+        0.980911311276442,
+        1.01529166773979
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 1.0176242257489871,
+      "ci95": [
+        0.9956575232420257,
+        1.027588967383208
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 1.0364096443130726,
+      "ci95": [
+        1.016671887365992,
+        1.0628146546085384
+      ],
+      "proposed_budget": 0.02,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.0094487066948128,
+      "ci95": [
+        0.9892335540182932,
+        1.016829248646438
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.9596142416155559,
+      "ci95": [
+        0.9332563715410274,
+        0.9706738340140464
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 1.0114312698331702,
+      "ci95": [
+        0.9763735848759879,
+        1.029088902846619
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.0125215052272156,
+      "ci95": [
+        0.9581975726314483,
+        1.0612693755198808
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.6577253825699074,
+      "ci95": [
+        0.614022530194335,
+        0.6834800051766533
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.6623461167102087,
+      "ci95": [
+        0.6173052316931702,
+        0.6819996528380489
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.7716799114613166,
+      "ci95": [
+        0.7333818729482202,
+        0.8023390626358656
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.7933079259476596,
+      "ci95": [
+        0.7556339433474413,
+        0.8092664243315846
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.839254534907465,
+      "ci95": [
+        0.7961935431326204,
+        0.8743362755051169
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.8184698306267775,
+      "ci95": [
+        0.7681930459865379,
+        0.8627424995798891
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.8275929061053962,
+      "ci95": [
+        0.8148259019537336,
+        0.8544845635599778
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.8101424092259777,
+      "ci95": [
+        0.7560243933914222,
+        0.8418460889285283
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.946061671406603,
+      "ci95": [
+        0.8728709865266593,
+        0.9884704602521792
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.8620251390468656,
+      "ci95": [
+        0.8031145594839512,
+        0.8821460493824416
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.1767513434498551,
+      "ci95": [
+        0.17366409948505407,
+        0.1864809076949568
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.4544978148283082,
+      "ci95": [
+        0.43873234530319183,
+        0.46322692793785325
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.8861210730449365,
+      "ci95": [
+        0.8480627348535611,
+        0.9109962572451797
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.8756149867793896,
+      "ci95": [
+        0.8484350515400148,
+        0.9201369555408778
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.8730513456318114,
+      "ci95": [
+        0.8581335150909392,
+        0.9200701395543953
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 1.031547754464766,
+      "ci95": [
+        1.0020382719151415,
+        1.1674291521766194
+      ],
+      "proposed_budget": 0.03,
+      "flag": true,
+      "above_budget_point": true,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "movegen",
+      "family": "core",
+      "ratio": 0.9769292297182892,
+      "ci95": [
+        0.8865013104977726,
+        1.041854152133705
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "make-undo",
+      "family": "core",
+      "ratio": 0.983606235665972,
+      "ci95": [
+        0.9074624958233101,
+        1.0616273517480304
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "trusted-replay",
+      "family": "core",
+      "ratio": 1.0108067934832186,
+      "ci95": [
+        0.9123552270164618,
+        1.0832922610069473
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "checked-replay",
+      "family": "core",
+      "ratio": 1.0083027590333598,
+      "ci95": [
+        0.9761798585824187,
+        1.070883208494879
+      ],
+      "proposed_budget": 0.02,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "parse-fen",
+      "family": "core",
+      "ratio": 0.999458068252919,
+      "ci95": [
+        0.9680854405279038,
+        1.0388760062311038
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "render-fen",
+      "family": "core",
+      "ratio": 0.9889924448277028,
+      "ci95": [
+        0.9232110216645981,
+        1.0886462591158241
+      ],
+      "proposed_budget": 0.05,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "perft",
+      "family": "core",
+      "ratio": 1.0088728266601692,
+      "ci95": [
+        0.9593798885378014,
+        1.050148765545972
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-square-ordinary",
+      "family": "geometry",
+      "ratio": 0.9063590101318989,
+      "ci95": [
+        0.8790822402641774,
+        0.9313491069433895
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-moves-ordinary",
+      "family": "geometry",
+      "ratio": 0.8990958331600857,
+      "ci95": [
+        0.8804843698518333,
+        0.9294801439991969
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-square-complex",
+      "family": "geometry",
+      "ratio": 0.9769932748446748,
+      "ci95": [
+        0.9469446539513119,
+        0.9935799747089912
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-moves-complex",
+      "family": "geometry",
+      "ratio": 0.97939956210553,
+      "ci95": [
+        0.9344655360049121,
+        1.003956814326682
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-square-promotion",
+      "family": "geometry",
+      "ratio": 0.9229729394594806,
+      "ci95": [
+        0.8831441788478267,
+        0.9539878147678443
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-moves-promotion",
+      "family": "geometry",
+      "ratio": 0.9143005218883502,
+      "ci95": [
+        0.8721817226963735,
+        0.9307750455553958
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-square-en-passant",
+      "family": "geometry",
+      "ratio": 0.9016196908771048,
+      "ci95": [
+        0.8701739576737051,
+        0.9185246352876411
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-moves-en-passant",
+      "family": "geometry",
+      "ratio": 0.9316807480004505,
+      "ci95": [
+        0.9161511694560838,
+        0.9520454388236872
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "attacker-enumeration-256",
+      "family": "geometry",
+      "ratio": 0.9140571432594049,
+      "ci95": [
+        0.9018685848651167,
+        0.9280733391967257
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "pin-pairs-256",
+      "family": "geometry",
+      "ratio": 0.805244012116409,
+      "ci95": [
+        0.7823194129428506,
+        0.8224479603471508
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "xray-lines-256",
+      "family": "geometry",
+      "ratio": 0.2288197252761583,
+      "ci95": [
+        0.22196651272568452,
+        0.23521198288417774
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-replay-sampled-256",
+      "family": "geometry",
+      "ratio": 0.5071162215154738,
+      "ci95": [
+        0.4843088608735191,
+        0.5177141860761545
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-replay-captures",
+      "family": "geometry",
+      "ratio": 0.9412674203621237,
+      "ci95": [
+        0.9250982736900254,
+        0.9684901466847743
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-replay-exact-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9480678683100061,
+      "ci95": [
+        0.9322665977273303,
+        0.9905436892692328
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "see-replay-threshold-ge-zero",
+      "family": "geometry",
+      "ratio": 0.9463601622147229,
+      "ci95": [
+        0.9386274136885913,
+        0.964091026198785
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    },
+    {
+      "job": "primitives (macos-26, pext)",
+      "workload": "move-event-validated-captures",
+      "family": "geometry",
+      "ratio": 1.006023348336869,
+      "ci95": [
+        0.9875988898481987,
+        1.035325512314655
+      ],
+      "proposed_budget": 0.03,
+      "flag": false,
+      "above_budget_point": false,
+      "above_budget_confirmed": false
+    }
+  ],
+  "jobs": [
+    {
+      "name": "package",
+      "conclusion": "success",
+      "id": 148681648380
+    },
+    {
+      "name": "primitives (ubuntu-24.04, pext)",
+      "conclusion": "failure",
+      "id": 148681648985
+    },
+    {
+      "name": "primitives (ubuntu-24.04, magic)",
+      "conclusion": "failure",
+      "id": 148681649044
+    },
+    {
+      "name": "primitives (windows-2025, magic)",
+      "conclusion": "failure",
+      "id": 148681649047
+    },
+    {
+      "name": "primitives (macos-26, magic)",
+      "conclusion": "success",
+      "id": 148681649137
+    },
+    {
+      "name": "primitives (ubuntu-24.04-arm, magic)",
+      "conclusion": "failure",
+      "id": 148681649139
+    },
+    {
+      "name": "primitives (windows-11-arm, pext)",
+      "conclusion": "failure",
+      "id": 148681649143
+    },
+    {
+      "name": "primitives (windows-2025, pext)",
+      "conclusion": "failure",
+      "id": 148681649174
+    },
+    {
+      "name": "primitives (windows-11-arm, magic)",
+      "conclusion": "failure",
+      "id": 148681649199
+    },
+    {
+      "name": "primitives (ubuntu-24.04-arm, pext)",
+      "conclusion": "failure",
+      "id": 148681649218
+    },
+    {
+      "name": "primitives (macos-15-intel, magic)",
+      "conclusion": "failure",
+      "id": 148681649221
+    },
+    {
+      "name": "primitives (macos-15-intel, pext)",
+      "conclusion": "failure",
+      "id": 148681649503
+    },
+    {
+      "name": "primitives (macos-26, pext)",
+      "conclusion": "success",
+      "id": 148681649633
+    }
+  ]
+}
