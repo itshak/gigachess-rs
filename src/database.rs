@@ -515,7 +515,7 @@ mod tests {
                 board.play(Move::from_word(w)).unwrap();
                 seq.entry(board.zobrist())
                     .or_default()
-                    .record(gi as u32, ply + 1);
+                    .record(gi, ply + 1);
             }
         }
         assert_eq!(par, seq);
