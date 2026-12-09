@@ -1,0 +1,287 @@
+{
+  "version": "0.5.0",
+  "source": "251be2479f586ce07c5610fd2e8c8f65f30ea809",
+  "qualification_run": "48409712411",
+  "assessment_run": "48419888680",
+  "archive_sha256": "5c203dc908a19451d351c1429373c31ba51517025138b068de6073cc17c7d9ed",
+  "decision": "Owner instructed proceed after explicit performance-exception recommendation; final protected environment approval remains required. One-release exception, not a change to future acceptance policy.",
+  "strict_flags": [
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.008014052077129,
+      "ci95": [
+        1.0056777737956875,
+        1.010393568682857
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "core",
+      "workload": "perft",
+      "ratio": 1.0190939887130375,
+      "ci95": [
+        1.017332112040601,
+        1.021212590545842
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.0079129068371189,
+      "ci95": [
+        1.0016202423466312,
+        1.0152197887191425
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.0203217571318932,
+      "ci95": [
+        1.0045617550333832,
+        1.0501928790931006
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "core",
+      "workload": "parse-fen",
+      "ratio": 1.0255437801069451,
+      "ci95": [
+        1.0031721317005702,
+        1.0415315801477478
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "geometry",
+      "workload": "see-square-promotion",
+      "ratio": 1.0170947575315772,
+      "ci95": [
+        1.01413330541273,
+        1.0198124697198385
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "geometry",
+      "workload": "see-square-en-passant",
+      "ratio": 1.008669941686274,
+      "ci95": [
+        1.0031019085391937,
+        1.012209309548835
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.0035937584073178,
+      "ci95": [
+        1.0016947821977653,
+        1.0048078638135998
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "core",
+      "workload": "movegen",
+      "ratio": 1.0065138426866607,
+      "ci95": [
+        1.0034772939706365,
+        1.0087213061554245
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.0024419564120413,
+      "ci95": [
+        1.001219290663287,
+        1.0034812525025099
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.0232189666733595,
+      "ci95": [
+        1.0215334658073334,
+        1.0250329558913536
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "core",
+      "workload": "perft",
+      "ratio": 1.0008439231557924,
+      "ci95": [
+        1.0004692329253912,
+        1.0019015239046176
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.0145863965775723,
+      "ci95": [
+        1.0094455893139598,
+        1.0243778953284954
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "family": "core",
+      "workload": "parse-fen",
+      "ratio": 1.0663860201712034,
+      "ci95": [
+        1.0500224674127971,
+        1.0839266513077233
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "family": "core",
+      "workload": "perft",
+      "ratio": 1.004033278799414,
+      "ci95": [
+        1.0011694745082216,
+        1.005841243501461
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.0115365590794605,
+      "ci95": [
+        1.0079179875273758,
+        1.0157556387019788
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.0184483301394203,
+      "ci95": [
+        1.0166644547018142,
+        1.0205763685766365
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "movegen",
+      "ratio": 1.0050685751873356,
+      "ci95": [
+        1.00253714225046,
+        1.0074196745329458
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.0029565937385598,
+      "ci95": [
+        1.001387915382207,
+        1.005296539515062
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.0246119590221476,
+      "ci95": [
+        1.0234103780731896,
+        1.0254913518014108
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "perft",
+      "ratio": 1.0014854072777641,
+      "ci95": [
+        1.0010909017640839,
+        1.0021999187320492
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.0371253122949442,
+      "ci95": [
+        1.006066834078908,
+        1.0642084158852638
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "core",
+      "workload": "parse-fen",
+      "ratio": 1.0490312578309666,
+      "ci95": [
+        1.0137037775283515,
+        1.0652452732944167
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "geometry",
+      "workload": "attacker-enumeration-256",
+      "ratio": 1.1136045588624643,
+      "ci95": [
+        1.0335064085271262,
+        1.2345545531056397
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "family": "core",
+      "workload": "trusted-replay",
+      "ratio": 1.0364096443130726,
+      "ci95": [
+        1.016671887365992,
+        1.0628146546085384
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.031547754464766,
+      "ci95": [
+        1.0020382719151415,
+        1.1674291521766194
+      ]
+    }
+  ],
+  "additional_database_exception": {
+    "platform": "macos-15-intel",
+    "backend": "pext",
+    "run": "48418060893",
+    "workload": "parse-movetext",
+    "one_worker": [
+      1.0953365994143853,
+      1.0568341703926616,
+      1.1958974960073956
+    ],
+    "four_workers": [
+      1.1202464234445098,
+      1.0769837766643744,
+      1.18664598311846
+    ],
+    "disposition": "Disclose for final owner approval; retain correctness and improved SAN hashing; target later optimization."
+  }
+}

@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       qualification_run:
-        description: Successful exact-source prepublication workflow run ID
+        description: Exact-source prepublication workflow run ID (success or explicitly approved version-specific exception)
         required: true
         type: string
 permissions:
@@ -50,29 +50,73 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
           [[ "$QUALIFICATION_RUN" =~ ^[0-9]+$ ]]
-          test "$SOURCE" = "$GITHUB_SHA"
-          test "$SOURCE" = "$(git rev-parse HEAD)"
+          test "$GITHUB_SHA" = "$(git rev-parse HEAD)"
+          # Normally the workflow revision is the qualified source. A
+          # one-version approval manifest may pin a different ancestor
+          # solely to keep the already reproduced archive byte-identical.
+          APPROVAL="$RUNNER_TEMP/release-approval.json"
+          if [[ "$SOURCE" != "$GITHUB_SHA" ]]; then
+            test -f "release-approvals/$VERSION.json"
+            cp "release-approvals/$VERSION.json" "$APPROVAL"
+            jq -e --arg v "$VERSION" --arg s "$SOURCE" --arg r "$QUALIFICATION_RUN" '.version==$v and .source==$s and .qualification_run==$r' "$APPROVAL"
+            git merge-base --is-ancestor "$SOURCE" "$GITHUB_SHA"
+          fi
           if [[ "$PUBLISH" == true ]]; then
             test "$GITHUB_REF" = refs/heads/main
             test "$SOURCE" = "$(git rev-parse "refs/tags/v$VERSION^{commit}")"
           fi
+          if [[ -f "$APPROVAL" ]]; then
+            # Never accept a generic tolerance or a new failure. The
+            # approved source, run and exact flags must match byte-for-byte
+            # numeric receipts below, and every correctness step must pass.
+            test "$VERSION" = 0.5.0
+            test "$SOURCE" = 251be2479f586ce07c5610fd2e8c8f65f30ea809
+            test "$QUALIFICATION_RUN" = 48409712411
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .status=="completed" and .path==".github/workflows/prepublication-primitives.yml"'
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/48419888680" | jq -e '.head_sha=="ba99886f7ccc739e5bee3f6f9fe8cdc51a0f8d88" and .conclusion=="success" and .path==".github/workflows/review-050-release-assessment.yml"'
+          else
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/prepublication-primitives.yml"'
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN/jobs?per_page=100" > "$RUNNER_TEMP/release-jobs.json"
+          git checkout --detach "$SOURCE"
+          test "$SOURCE" = "$(git rev-parse HEAD)"
           test "$VERSION" = "$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/prepublication-primitives.yml"'
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN/jobs?per_page=100" | jq -e '
-            [.jobs[] | select(.conclusion=="success") | .name] as $passed |
-            ([["ubuntu-24.04","ubuntu-24.04-arm","windows-2025","windows-11-arm","macos-26","macos-15-intel"][] as $os | ["magic","pext"][] | "primitives (\($os), \(.))"] + ["package"]) - $passed | length == 0'
           mkdir -p "$RUNNER_TEMP/performance"
           gh run download "$QUALIFICATION_RUN" -p 'prepublication-*' -D "$RUNNER_TEMP/performance"
           python3 - "$RUNNER_TEMP/performance" <<'PY'
-          import pathlib,sys,json
+          import pathlib,sys,json,os,hashlib
+          temp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          approval=temp/"release-approval.json"
+          approved=json.loads(approval.read_text()) if approval.exists() else None
+          jobs={j["name"]:j for j in json.loads((temp/"release-jobs.json").read_text())["jobs"]}
+          assert jobs["package"]["conclusion"]=="success"
+          actual_flags=[]
           files=list(pathlib.Path(sys.argv[1]).rglob("paired-gate.json"))
           platforms={"ubuntu-24.04","ubuntu-24.04-arm","windows-2025","windows-11-arm","macos-26","macos-15-intel"}
           expected={f"prepublication-{os}-{mode}" for os in platforms for mode in ("magic","pext")}
           assert len(files)==12 and {f.parent.name for f in files}==expected,files
           for file in files:
               gate=json.loads(file.read_text())
-              assert gate["blocks"]==30 and len(gate["cells"])==23 and not gate["flags"],file
-              import hashlib
+              assert gate["blocks"]==30 and len(gate["cells"])==23,file
+              platform,mode=file.parent.name.removeprefix("prepublication-").rsplit("-",1)
+              name=f"primitives ({platform}, {mode})"
+              job=jobs[name]
+              steps={x["name"]:x["conclusion"] for x in job["steps"]}
+              for step in ("Independent EP, square SEE and move facts","Existing regression suites","Serial feature boundary"):
+                  assert steps[step]=="success",(name,step)
+              flags=[]
+              for cell in gate["cells"]:
+                  family,workload=cell["key"]
+                  stats=cell["stats"]["B"]
+                  if stats["ci95"][0]>1:
+                      flags.append([cell["key"],stats["ci95"]])
+                      actual_flags.append({"job":name,"family":family,"workload":workload,"ratio":stats["ratio"],"ci95":stats["ci95"]})
+              assert flags==gate["flags"],file
+              conclusion="failure" if flags else "success"
+              assert job["conclusion"]==conclusion and steps["Compare exact published 0.4.1 source and candidate"]==conclusion
+              assert approved or not flags,file
+              assert (file.parent/"baseline.txt").read_text().strip()=="d7aa8387acf9ed6e838248e6b3607b377ce652af"
+
               witness=json.loads((file.parent/"full-witness.json").read_text())
               before=(file.parent/"baseline-witness.txt").read_bytes()
               after=(file.parent/"candidate-witness.txt").read_bytes()
@@ -80,12 +124,22 @@ jobs:
               assert hashlib.sha256(before).hexdigest()==witness["sha256"],file
               assert (file.parent/"candidate.txt").read_text().strip()==__import__("os").environ["SOURCE"],file
               assert (file.parent/"backend.txt").read_text().strip()==file.parent.name.rsplit("-",1)[1],file
+          if approved:
+              key=lambda x:(x["job"],x["family"],x["workload"])
+              assert len(actual_flags)==26
+              assert sorted(actual_flags,key=key)==sorted(approved["strict_flags"],key=key)
+              print("Exact version-specific approval: 26 documented timing flags; 12 correctness receipts verified")
+          else:
+              assert not actual_flags
           PY
           mkdir -p "$RUNNER_TEMP/verified"
           gh run download "$QUALIFICATION_RUN" -n "verified-crate-$VERSION" -D "$RUNNER_TEMP/verified"
           cd "$RUNNER_TEMP/verified"
           test "$(cat commit.txt)" = "$SOURCE"
           sha256sum --check SHA256SUMS
+          if [[ -f "$APPROVAL" ]]; then
+            test "$(sha256sum "gigachess-$VERSION.crate" | cut -d' ' -f1)" = "$(jq -r .archive_sha256 "$APPROVAL")"
+          fi
           tar -xOzf "gigachess-$VERSION.crate" "gigachess-$VERSION/.cargo_vcs_info.json" | jq -e --arg sha "$SOURCE" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
       - name: Reproduce and dry-run without registry credentials
         shell: bash
@@ -154,7 +208,12 @@ jobs:
                curl --fail --silent --show-error --location "https://static.crates.io/crates/gigachess/gigachess-$VERSION.crate" -o "$RUNNER_TEMP/published.crate"; then
               cmp "$archive" "$RUNNER_TEMP/published.crate"
               sha256sum "$RUNNER_TEMP/published.crate"
-              gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --generate-notes
+              if [[ "$VERSION" == 0.5.0 && "$SOURCE" == 251be2479f586ce07c5610fd2e8c8f65f30ea809 ]]; then
+                gh api "repos/$GITHUB_REPOSITORY/contents/release-approvals/0.5.0.md?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/release-notes.md"
+                gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
+              else
+                gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --generate-notes
+              fi
               exit 0
             fi
             sleep 5
