@@ -44,7 +44,7 @@ jobs:
           rustup toolchain install 1.97.1 --profile minimal
           rustc +1.97.1 -vV > receipts/compiler.txt
           git rev-parse HEAD > receipts/head.txt
-          echo d0ac150df8360c81812c1f6dbedd2770b28ab106 > receipts/base.txt
+          echo c27136871c9e1d681fe08a566675fd5b2a70d96c > receipts/base.txt
           scratch="$RUNNER_TEMP"
           if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
           mkdir -p "$scratch/giga-arm"
