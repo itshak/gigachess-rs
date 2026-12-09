@@ -1,0 +1,55 @@
+name: Independent real-game statistics
+on:
+  push:
+    branches: [review/independent-final-gigachess-050]
+    paths: ['.github/workflows/independent-050-corpus.yml','reviews/final-independent-050/corpus/**']
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15-intel, macos-15]
+        mode: [serial, parallel]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            src
+            benches
+            reviews/final-independent-050
+      - run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          tree="$RUNNER_TEMP/corpus-source"
+          out="$RUNNER_TEMP/corpus-bin"
+          mkdir -p "$tree" "$out"
+          ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          for arm in old rc exp; do
+            mkdir "$tree/$arm"
+            sha=35aa42701070e6fd1204f4983448d0771aa3e2f0
+            if [[ "$arm" == old ]]; then sha=d7aa8387acf9ed6e838248e6b3607b377ce652af; fi
+            git archive "$sha" -- Cargo.toml Cargo.lock build.rs scripts src examples tests benches | tar -x -C "$tree/$arm"
+            cp reviews/final-independent-050/corpus/main.rs "$tree/$arm/examples/review_corpus.rs"
+            script="$PWD/reviews/final-independent-050/probes/experiment.py"
+            if [[ "$arm" == exp ]]; then (cd "$tree/$arm" && python "$script"); fi
+            features=()
+            if [[ "$arm" != old && "${{ matrix.mode }}" == parallel ]]; then features+=(--features parallel); fi
+            (cd "$tree/$arm" && cargo +1.97.1 build --release --locked "${features[@]}" --example review_corpus)
+            cp "$tree/$arm/target/release/examples/review_corpus$ext" "$out/$arm$ext"
+          done
+          study="$PWD/reviews/final-independent-050/corpus/paired.py"
+          cd "$out"
+          export RAYON_NUM_THREADS=4
+          if [[ "${{ matrix.mode }}" == serial ]]; then export RAYON_NUM_THREADS=1; fi
+          python "$study"
+          cp corpus.json "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corpus-${{ matrix.os }}-${{ matrix.mode }}
+          path: corpus.json
