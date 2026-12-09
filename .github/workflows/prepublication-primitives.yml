@@ -81,7 +81,7 @@ jobs:
           features=(--locked)
           if [[ "$BACKEND" == pext ]]; then features+=(--features pext); fi
           printf '%s\n' "$BACKEND" > evidence/backend.txt
-          cargo +1.97.1 test --release --no-default-features "${features[@]}" --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations
+          cargo +1.97.1 test --release --no-default-features "${features[@]}" --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations --test perft_count_oracle
           cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness --example prepublication_ab
           (cd baseline && cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
           ext=""
@@ -132,7 +132,7 @@ jobs:
           RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links" cargo +1.97.1 doc --locked --no-deps --all-features
           cargo +1.97.1 test --locked --doc --all-features
           cargo +1.97.1 check --locked --all-targets --all-features
-          cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move --test independent_archive_positions --test independent_input_boundaries --test independent_cache_oracles
+          cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move --test independent_archive_positions --test independent_input_boundaries --test independent_cache_oracles --test perft_count_oracle
           cd ..
           cat > Cargo.toml <<'MANIFEST'
           [package]

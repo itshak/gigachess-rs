@@ -76,3 +76,15 @@ Before release the actual crate archive must additionally pass all-feature
 rustdoc with broken intra-doc links denied, all-feature doctests and
 all-target compilation. The existing archive reproduction, MSRV consumer
 and dependency graph checks are retained.
+
+
+The next integrated candidate restores the previously measured public/private
+move-generation dispatch boundaries while retaining the recovered geometry,
+SEE, singleton-slider, statistics and streaming-codec changes. The
+same-source hosted PEXT comparison (48403094231) established a 13.76%
+perft improvement and passed all 23 diagnostic cells; ARM64 improved perft
+11.28% but flagged checked replay. This is a candidate selection, not a
+claim of release acceptance. The full checked perft count oracle is now a
+permanent integration test, covering special moves and parent immutability.
+The alternative disposable-child implementations passed correctness but
+were slower locally and are not selected.

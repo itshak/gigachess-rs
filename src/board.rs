@@ -1010,7 +1010,7 @@ impl Board {
     #[inline(always)]
     pub fn legal_moves(&self) -> ArrayVec<Move, MAX_MOVES> {
         let mut out = ArrayVec::new();
-        self.generate_moves_into(&mut out);
+        self.generate_moves_cached(&mut out);
         out
     }
 
@@ -1078,10 +1078,35 @@ impl Board {
         counter.count
     }
 
-    /// Emit all legal moves into a caller-owned sink.
-    #[inline(always)]
+    /// Generic move generation into any `MoveSink` (D2: `generate_moves_into<S:MoveSink>`).
+    ///
+    /// Dispatch wrapper (close-gap D2, task 3.1): keeps the public API and
+    /// forwards to [`Board::generate_moves_templated`] with `WHITE`
+    /// const-folded so every `if white` pawn branch/shift specialises at
+    /// compile time (Gigantua's colour template expansion, clean-room).
     pub fn generate_moves_into<S: MoveSink>(&self, sink: &mut S) {
-        if self.turn() == Color::White {
+        if cfg!(any()) && !self.is_chess960() && self.rights_raw() == 0 && self.ep == NO_EP {
+            if self.turn() == Color::White {
+                self.generate_moves_templated::<true, false, S>(sink);
+            } else {
+                self.generate_moves_templated::<false, false, S>(sink);
+            }
+        } else if self.turn() == Color::White {
+            self.generate_moves_templated::<true, true, S>(sink);
+        } else {
+            self.generate_moves_templated::<false, true, S>(sink);
+        }
+    }
+
+    #[inline(always)]
+    fn generate_moves_cached<S: MoveSink>(&self, sink: &mut S) {
+        if cfg!(any()) && !self.is_chess960() && self.rights_raw() == 0 && self.ep == NO_EP {
+            if self.turn() == Color::White {
+                self.generate_moves_templated::<true, false, S>(sink);
+            } else {
+                self.generate_moves_templated::<false, false, S>(sink);
+            }
+        } else if self.turn() == Color::White {
             self.generate_moves_templated::<true, true, S>(sink);
         } else {
             self.generate_moves_templated::<false, true, S>(sink);
