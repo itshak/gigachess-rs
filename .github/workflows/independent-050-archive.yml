@@ -29,6 +29,7 @@ jobs:
         if: always()
         run: |
           cp reviews/final-independent-050/archive/exceptional.rs "$PACKAGE/tests/"
+          printf '\n[[test]]\nname = "exceptional"\npath = "tests/exceptional.rs"\n' >> "$PACKAGE/Cargo.toml"
           cd "$PACKAGE"
           cargo +1.97.1 test --release --locked --test exceptional
       - name: Verify castling correction in a disposable copy of the package
