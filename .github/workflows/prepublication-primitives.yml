@@ -77,15 +77,19 @@ jobs:
         run: |
           set -euo pipefail
           git -C baseline rev-parse HEAD > evidence/baseline.txt
-          cp examples/native_board_ab.rs examples/native_geometry_ab.rs baseline/examples/
+          cp examples/native_board_ab.rs examples/native_geometry_ab.rs examples/native_full_witness.rs baseline/examples/
           features=(--locked)
           if [[ "$BACKEND" == pext ]]; then features+=(--features pext); fi
           printf '%s\n' "$BACKEND" > evidence/backend.txt
           cargo +1.97.1 test --release --no-default-features "${features[@]}" --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations
-          cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example prepublication_ab
-          (cd baseline && cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab)
+          cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness --example prepublication_ab
+          (cd baseline && cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          "baseline/target/release/examples/native_full_witness$ext" > evidence/baseline-witness.txt
+          "target/release/examples/native_full_witness$ext" > evidence/candidate-witness.txt
+          cmp evidence/baseline-witness.txt evidence/candidate-witness.txt
+          python -c 'import hashlib,pathlib,json; a=pathlib.Path("evidence/baseline-witness.txt").read_bytes(); b=pathlib.Path("evidence/candidate-witness.txt").read_bytes(); assert a==b and len(a.splitlines())==35445; pathlib.Path("evidence/full-witness.json").write_text(json.dumps({"lines":len(a.splitlines()),"sha256":hashlib.sha256(a).hexdigest(),"exact":True}))'
           python scripts/prepublication-paired-gate.py --baseline baseline/target/release/examples --candidate target/release/examples --ext "$ext" --evidence evidence
           "target/release/examples/prepublication_ab$ext" | tee evidence/primitives.tsv
       - uses: actions/upload-artifact@v4

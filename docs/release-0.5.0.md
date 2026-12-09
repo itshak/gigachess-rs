@@ -53,3 +53,11 @@ The final release gate now explicitly measures both default magic and
 PEXT-enabled builds on six platforms (including fallback on ARM).
 Apple Silicon uses the macos-26 runner. The release workflow requires
 all twelve matching timing receipts and the exact package job.
+
+
+Full native output witness: independent [48358147080](https://github.com/itshak/gigachess-rs/actions/runs/48358147080)
+passed both Magic and PEXT on Linux x64 (35,445 exact output lines,
+including FEN, Board96, legal moves, geometry, SEE, move events and
+make/undo). The final workflow now requires this untimed comparison
+in every platform/backend job in addition to existing timed signatures
+and defect-specific tests. This is not a timing waiver.

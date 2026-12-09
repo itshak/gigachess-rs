@@ -72,6 +72,12 @@ jobs:
           for file in files:
               gate=json.loads(file.read_text())
               assert gate["blocks"]==30 and len(gate["cells"])==23 and not gate["flags"],file
+              import hashlib
+              witness=json.loads((file.parent/"full-witness.json").read_text())
+              before=(file.parent/"baseline-witness.txt").read_bytes()
+              after=(file.parent/"candidate-witness.txt").read_bytes()
+              assert before==after and witness["exact"] is True and len(before.splitlines())==witness["lines"]==35445,file
+              assert hashlib.sha256(before).hexdigest()==witness["sha256"],file
               assert (file.parent/"candidate.txt").read_text().strip()==__import__("os").environ["SOURCE"],file
               assert (file.parent/"backend.txt").read_text().strip()==file.parent.name.rsplit("-",1)[1],file
           PY

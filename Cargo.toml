@@ -12,7 +12,7 @@ keywords = ["chess", "movegen", "bitboard", "pext", "zobrist"]
 categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 # Publish code and tests, including the small CC0 regression corpus, not the historical CI archive.
-include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs", "/examples/board96_codec_ab.rs", "/examples/board96_oracle.rs", "/examples/corpus_null.rs", "/examples/dbg_codec.rs", "/examples/generate_samplefen.rs", "/examples/native_board_ab.rs", "/examples/native_geometry_ab.rs", "/examples/prepublication_ab.rs", "/examples/tc_probe.rs", "/scripts/own_magics.rs", "/build.rs", "/README.md", "/docs/native-geometry-see.md", "/docs/cache-contract.md", "/docs/release-0.5.0.md", "/docs/release-process.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/MIGRATION.md", "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/licenses/UltraChess-MIT.txt", "/assets/logo.png", "/Cargo.toml", "/Cargo.lock"]
+include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs", "/examples/board96_codec_ab.rs", "/examples/board96_oracle.rs", "/examples/corpus_null.rs", "/examples/dbg_codec.rs", "/examples/generate_samplefen.rs", "/examples/native_board_ab.rs", "/examples/native_geometry_ab.rs", "/examples/native_full_witness.rs", "/examples/prepublication_ab.rs", "/examples/tc_probe.rs", "/scripts/own_magics.rs", "/build.rs", "/README.md", "/docs/native-geometry-see.md", "/docs/cache-contract.md", "/docs/release-0.5.0.md", "/docs/release-process.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/MIGRATION.md", "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/licenses/UltraChess-MIT.txt", "/assets/logo.png", "/Cargo.toml", "/Cargo.lock"]
 
 [features]
 default = []
