@@ -144,7 +144,7 @@ impl std::error::Error for IllegalMove {}
 /// load). `history_hashes` is deliberately kept outside `Board` to preserve
 /// `Copy` (core spec `Board SHALL Be Copy`); perft uses the slim path that
 /// skips `zobrist`/`halfmove` maintenance (`position.rs:389` `Safe only for perft`).
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[derive(Copy, Clone, Debug)]
 #[repr(C)]
 #[repr(align(32))]
 
@@ -195,6 +195,26 @@ pub struct Board {
     // Layout shrinks toward the 128B `Copy` target while keeping Chess960
     // `rook_sq[4]` and `hash`/`checkers` for SAN/search.
 }
+
+// Equality is logical board state, including clocks and explicit ruleset,
+// not a comparison of derived caches. Repetition equivalence is separate.
+impl PartialEq for Board {
+    fn eq(&self, other: &Self) -> bool {
+        self.roles == other.roles
+            && self.occ == other.occ
+            && self.king_sq == other.king_sq
+            && self.turn == other.turn
+            && self.castling == other.castling
+            && self.ep == other.ep
+            && self.halfmove == other.halfmove
+            && self.fullmove == other.fullmove
+            && self.is_chess960 == other.is_chess960
+            && (0..4).all(|i| {
+                self.castling & (1 << i) == 0 || self.castle_rook_sq[i] == other.castle_rook_sq[i]
+            })
+    }
+}
+impl Eq for Board {}
 
 // Each color's raw rook metadata is either one/two absent-zero
 // coordinates, or two ordered nonzero squares on the same rank.
@@ -673,7 +693,7 @@ impl Board {
     /// and rook-file castling keys as the TypeScript implementation.
     ///
     /// This reads the incrementally maintained hash; after `play_fast` or
-    /// perft-only makes, use a fully state-maintaining make before reading it.
+    /// perft-only makes, call refresh_caches before reading it. A later incremental make\n    /// cannot repair a stale hash.
     /// Hashing for Polyglot opening books remains intentionally unchanged.
     #[inline]
     pub fn repetition_key(&self) -> u64 {

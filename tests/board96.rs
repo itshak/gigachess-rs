@@ -162,3 +162,19 @@ fn explicit_inner_rook_survives_fen_and_binary() {
         b.to_board96().unwrap()
     );
 }
+
+#[test]
+fn logical_board_equality_and_explicit_cache_transition() {
+    let mut full = Board::startpos();
+    let mut fast = full;
+    let mv = gigachess::Move::quiet(
+        gigachess::Square::from_coords(4, 1),
+        gigachess::Square::from_coords(4, 3),
+    );
+    full.play(mv).unwrap();
+    fast.play_fast(mv).unwrap();
+    assert_eq!(full, fast);
+    assert_ne!(fast.zobrist(), full.zobrist());
+    fast.refresh_caches().unwrap();
+    assert_eq!(full.to_board96().unwrap(), fast.to_board96().unwrap());
+}

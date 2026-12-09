@@ -81,7 +81,11 @@ impl Board {
     /// Ruleset identity, independent of active castling rights.
     #[inline]
     pub fn variant(&self) -> crate::Variant {
-        if self.is_chess960 { crate::Variant::Chess960 } else { crate::Variant::Standard }
+        if self.is_chess960 {
+            crate::Variant::Chess960
+        } else {
+            crate::Variant::Standard
+        }
     }
 
     fn validate_board96(&self, caches: bool) -> Result<(), Board96Error> {
@@ -168,6 +172,20 @@ impl Board {
         if self.hash != self.zobrist_full() {
             return Err(Board96Error::Hash);
         }
+        Ok(())
+    }
+
+    /// Recompute both derived caches at an explicit transition from a
+    /// cache-skipping replay lane to a fully cached playable board.
+    /// Does not repair skipped clocks or malformed logical state.
+    pub fn refresh_caches(&mut self) -> Result<(), Board96Error> {
+        self.validate_board96(false)?;
+        self.hash = self.zobrist_full();
+        self.checkers = self.attackers_to(
+            self.king_sq[self.turn.index()],
+            self.turn.other(),
+            self.occupied(),
+        );
         Ok(())
     }
 
