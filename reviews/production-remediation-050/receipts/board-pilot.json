@@ -1,0 +1,503 @@
+{
+  "reference": "published",
+  "seed": 7903,
+  "blocks": [
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate",
+        "published"
+      ],
+      "values": {
+        "control": {
+          "movegen": 87923693.0,
+          "make-undo": 64132734.0,
+          "trusted-replay": 37200734.0,
+          "checked-replay": 66718549.0,
+          "parse-fen": 47963353.0,
+          "render-fen": 21664501.0,
+          "perft": 15440945.0
+        },
+        "aa": {
+          "movegen": 87456197.0,
+          "make-undo": 63971492.0,
+          "trusted-replay": 36831124.0,
+          "checked-replay": 68103163.0,
+          "parse-fen": 48443107.0,
+          "render-fen": 21619963.0,
+          "perft": 15404261.0
+        },
+        "candidate": {
+          "movegen": 86435901.0,
+          "make-undo": 64105387.0,
+          "trusted-replay": 34302446.0,
+          "checked-replay": 65596072.0,
+          "parse-fen": 46964160.0,
+          "render-fen": 21699138.0,
+          "perft": 16363738.0
+        },
+        "published": {
+          "movegen": 86603116.0,
+          "make-undo": 63357702.0,
+          "trusted-replay": 36901863.0,
+          "checked-replay": 67650012.0,
+          "parse-fen": 49092992.0,
+          "render-fen": 21756476.0,
+          "perft": 15905451.0
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "published",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "movegen": 88365411.0,
+          "make-undo": 63845671.0,
+          "trusted-replay": 36700812.0,
+          "checked-replay": 65929360.0,
+          "parse-fen": 50124376.0,
+          "render-fen": 23640298.0,
+          "perft": 17935066.0
+        },
+        "published": {
+          "movegen": 86563071.0,
+          "make-undo": 63869148.0,
+          "trusted-replay": 36748013.0,
+          "checked-replay": 67563318.0,
+          "parse-fen": 48611592.0,
+          "render-fen": 21627196.0,
+          "perft": 15508424.0
+        },
+        "aa": {
+          "movegen": 86473000.0,
+          "make-undo": 63701734.0,
+          "trusted-replay": 36630657.0,
+          "checked-replay": 67229816.0,
+          "parse-fen": 48319725.0,
+          "render-fen": 21872771.0,
+          "perft": 15470510.0
+        },
+        "candidate": {
+          "movegen": 86215334.0,
+          "make-undo": 63756883.0,
+          "trusted-replay": 34159132.0,
+          "checked-replay": 65977256.0,
+          "parse-fen": 46936160.0,
+          "render-fen": 21829391.0,
+          "perft": 16547715.0
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "candidate",
+        "control",
+        "published"
+      ],
+      "values": {
+        "aa": {
+          "movegen": 87893142.0,
+          "make-undo": 63535955.0,
+          "trusted-replay": 36560397.0,
+          "checked-replay": 68432842.0,
+          "parse-fen": 48353245.0,
+          "render-fen": 21641073.0,
+          "perft": 15403216.0
+        },
+        "candidate": {
+          "movegen": 86209207.0,
+          "make-undo": 63320143.0,
+          "trusted-replay": 34434663.0,
+          "checked-replay": 65546934.0,
+          "parse-fen": 47024283.0,
+          "render-fen": 21754407.0,
+          "perft": 16368467.0
+        },
+        "control": {
+          "movegen": 88088623.0,
+          "make-undo": 63915694.0,
+          "trusted-replay": 36922366.0,
+          "checked-replay": 65711439.0,
+          "parse-fen": 47833188.0,
+          "render-fen": 21581826.0,
+          "perft": 15419937.0
+        },
+        "published": {
+          "movegen": 86280083.0,
+          "make-undo": 63592264.0,
+          "trusted-replay": 36583558.0,
+          "checked-replay": 67528915.0,
+          "parse-fen": 48327836.0,
+          "render-fen": 21591862.0,
+          "perft": 15388429.0
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "control",
+        "candidate",
+        "published"
+      ],
+      "values": {
+        "aa": {
+          "movegen": 87711744.0,
+          "make-undo": 64225519.0,
+          "trusted-replay": 36858580.0,
+          "checked-replay": 67483277.0,
+          "parse-fen": 48350872.0,
+          "render-fen": 21558013.0,
+          "perft": 15388759.0
+        },
+        "control": {
+          "movegen": 87628776.0,
+          "make-undo": 63828220.0,
+          "trusted-replay": 36811969.0,
+          "checked-replay": 65786866.0,
+          "parse-fen": 47839715.0,
+          "render-fen": 21670492.0,
+          "perft": 15562648.0
+        },
+        "candidate": {
+          "movegen": 86316562.0,
+          "make-undo": 63743965.0,
+          "trusted-replay": 34250031.0,
+          "checked-replay": 66072703.0,
+          "parse-fen": 47140731.0,
+          "render-fen": 22254285.0,
+          "perft": 16509494.0
+        },
+        "published": {
+          "movegen": 86986516.0,
+          "make-undo": 64014695.0,
+          "trusted-replay": 36954160.0,
+          "checked-replay": 68273867.0,
+          "parse-fen": 48521286.0,
+          "render-fen": 21594482.0,
+          "perft": 15385503.0
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "control",
+        "published",
+        "aa"
+      ],
+      "values": {
+        "candidate": {
+          "movegen": 85952745.0,
+          "make-undo": 63628337.0,
+          "trusted-replay": 34443116.0,
+          "checked-replay": 66927851.0,
+          "parse-fen": 46951765.0,
+          "render-fen": 21802140.0,
+          "perft": 16313202.0
+        },
+        "control": {
+          "movegen": 87234076.0,
+          "make-undo": 64092529.0,
+          "trusted-replay": 36766967.0,
+          "checked-replay": 65578912.0,
+          "parse-fen": 47895108.0,
+          "render-fen": 21598212.0,
+          "perft": 15480111.0
+        },
+        "published": {
+          "movegen": 86477677.0,
+          "make-undo": 63837348.0,
+          "trusted-replay": 36962396.0,
+          "checked-replay": 67868638.0,
+          "parse-fen": 49200561.0,
+          "render-fen": 24016317.0,
+          "perft": 16591255.0
+        },
+        "aa": {
+          "movegen": 100700288.0,
+          "make-undo": 64103235.0,
+          "trusted-replay": 36588535.0,
+          "checked-replay": 67522567.0,
+          "parse-fen": 48381791.0,
+          "render-fen": 21595213.0,
+          "perft": 15383025.0
+        }
+      }
+    },
+    {
+      "order": [
+        "published",
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "published": {
+          "movegen": 86872158.0,
+          "make-undo": 63728829.0,
+          "trusted-replay": 36808561.0,
+          "checked-replay": 69050261.0,
+          "parse-fen": 48519230.0,
+          "render-fen": 21632734.0,
+          "perft": 15569168.0
+        },
+        "control": {
+          "movegen": 87727961.0,
+          "make-undo": 64050331.0,
+          "trusted-replay": 36798734.0,
+          "checked-replay": 66261494.0,
+          "parse-fen": 48016524.0,
+          "render-fen": 21659727.0,
+          "perft": 16038954.0
+        },
+        "aa": {
+          "movegen": 87001906.0,
+          "make-undo": 63630445.0,
+          "trusted-replay": 37264484.0,
+          "checked-replay": 68573120.0,
+          "parse-fen": 48416260.0,
+          "render-fen": 21688256.0,
+          "perft": 15433013.0
+        },
+        "candidate": {
+          "movegen": 86303108.0,
+          "make-undo": 63388346.0,
+          "trusted-replay": 34491051.0,
+          "checked-replay": 66048121.0,
+          "parse-fen": 46926677.0,
+          "render-fen": 21873394.0,
+          "perft": 16428426.0
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "control",
+        "candidate",
+        "published"
+      ],
+      "values": {
+        "aa": {
+          "movegen": 86796162.0,
+          "make-undo": 63814863.0,
+          "trusted-replay": 36856378.0,
+          "checked-replay": 67439736.0,
+          "parse-fen": 48534118.0,
+          "render-fen": 22445410.0,
+          "perft": 15433633.0
+        },
+        "control": {
+          "movegen": 87703679.0,
+          "make-undo": 64466237.0,
+          "trusted-replay": 37079337.0,
+          "checked-replay": 66117001.0,
+          "parse-fen": 48060417.0,
+          "render-fen": 21720574.0,
+          "perft": 15469645.0
+        },
+        "candidate": {
+          "movegen": 85816336.0,
+          "make-undo": 63375813.0,
+          "trusted-replay": 34114733.0,
+          "checked-replay": 66178999.0,
+          "parse-fen": 47007812.0,
+          "render-fen": 21765867.0,
+          "perft": 16293714.0
+        },
+        "published": {
+          "movegen": 87402028.0,
+          "make-undo": 64092377.0,
+          "trusted-replay": 36573210.0,
+          "checked-replay": 67570115.0,
+          "parse-fen": 48298235.0,
+          "render-fen": 21599032.0,
+          "perft": 15357511.0
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "published",
+        "control",
+        "aa"
+      ],
+      "values": {
+        "candidate": {
+          "movegen": 85919715.0,
+          "make-undo": 63157976.0,
+          "trusted-replay": 34174400.0,
+          "checked-replay": 65611934.0,
+          "parse-fen": 47255900.0,
+          "render-fen": 21830130.0,
+          "perft": 16772927.0
+        },
+        "published": {
+          "movegen": 87567118.0,
+          "make-undo": 63966973.0,
+          "trusted-replay": 36585927.0,
+          "checked-replay": 67465068.0,
+          "parse-fen": 48294336.0,
+          "render-fen": 21596244.0,
+          "perft": 15378318.0
+        },
+        "control": {
+          "movegen": 87365782.0,
+          "make-undo": 64043274.0,
+          "trusted-replay": 36727269.0,
+          "checked-replay": 65826858.0,
+          "parse-fen": 47819505.0,
+          "render-fen": 21673450.0,
+          "perft": 15560524.0
+        },
+        "aa": {
+          "movegen": 87748189.0,
+          "make-undo": 63926779.0,
+          "trusted-replay": 36807926.0,
+          "checked-replay": 67393006.0,
+          "parse-fen": 50001519.0,
+          "render-fen": 23303155.0,
+          "perft": 17441065.0
+        }
+      }
+    }
+  ],
+  "results": {
+    "control": {
+      "movegen": [
+        1.0092990232176242,
+        1.003451304356462,
+        1.0208211189734708
+      ],
+      "make-undo": [
+        1.0045211030807937,
+        0.999632420335402,
+        1.0058331429960852
+      ],
+      "trusted-replay": [
+        1.0017981564047889,
+        0.9961522329285796,
+        1.0092612096395872
+      ],
+      "checked-replay": [
+        0.9744018073233693,
+        0.9635731633598548,
+        0.9784947235919311
+      ],
+      "parse-fen": [
+        0.9897018876074051,
+        0.976989811498961,
+        0.9950760519509667
+      ],
+      "render-fen": [
+        1.002383832817336,
+        0.995772523086919,
+        1.0056271966262191
+      ],
+      "perft": [
+        1.0094076672583894,
+        0.9707957982455198,
+        1.0301741236269015
+      ]
+    },
+    "candidate": {
+      "movegen": [
+        0.9936897126655158,
+        0.9867425767693186,
+        0.9980691803283384
+      ],
+      "make-undo": [
+        0.9957458311197157,
+        0.988819824859983,
+        0.998242265577114
+      ],
+      "trusted-replay": [
+        0.932310687357518,
+        0.9295504494351844,
+        0.9370388318087197
+      ],
+      "checked-replay": [
+        0.9715909195881511,
+        0.9677597872111154,
+        0.9794122593989961
+      ],
+      "parse-fen": [
+        0.9693621528873375,
+        0.9566367435906127,
+        0.9732821913678626
+      ],
+      "render-fen": [
+        1.0085366485801481,
+        0.9973645548111744,
+        1.011124807433032
+      ],
+      "perft": [
+        1.0623236387437451,
+        1.028813203724937,
+        1.0730552000802314
+      ]
+    },
+    "aa": {
+      "movegen": [
+        1.0052025214636982,
+        0.9989594754557634,
+        1.018695612520447
+      ],
+      "make-undo": [
+        0.999243087574812,
+        0.9973787970367164,
+        1.004165069639171
+      ],
+      "trusted-replay": [
+        0.9987249760472052,
+        0.9968064667877417,
+        1.0077424978556708
+      ],
+      "checked-replay": [
+        0.9965671617478827,
+        0.9930899464666759,
+        1.0066984614873387
+      ],
+      "parse-fen": [
+        0.9971827996959033,
+        0.9886772306697558,
+        1.004883884473211
+      ],
+      "render-fen": [
+        1.0024228595711508,
+        0.9937254084714823,
+        1.0391859227765392
+      ],
+      "perft": [
+        0.9988834459742522,
+        0.9684894191305861,
+        1.0049566625737725
+      ]
+    }
+  },
+  "signatures": {
+    "movegen": "101069500",
+    "make-undo": "16413339481056752152",
+    "trusted-replay": "4926427110099081776",
+    "checked-replay": "4926427110099081776",
+    "parse-fen": "17768942542825285128",
+    "render-fen": "41475000",
+    "perft": "34059263"
+  },
+  "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d",
+  "binary_bytes": {
+    "published": 1681016,
+    "control": 1685384,
+    "candidate": 1965608,
+    "aa": 1681016
+  }
+}

@@ -1,0 +1,935 @@
+{
+  "reference": "published",
+  "seed": 7903,
+  "blocks": [
+    {
+      "order": [
+        "control",
+        "aa",
+        "candidate",
+        "published"
+      ],
+      "values": {
+        "control": {
+          "see-square-ordinary": 333.28,
+          "see-moves-ordinary": 319.14,
+          "see-square-complex": 633.12,
+          "see-moves-complex": 598.35,
+          "see-square-promotion": 304.45,
+          "see-moves-promotion": 307.61,
+          "see-square-en-passant": 79.64,
+          "see-moves-en-passant": 66.83,
+          "attacker-enumeration-256": 1626.06,
+          "pin-pairs-256": 2648.59,
+          "xray-lines-256": 3332.34,
+          "see-replay-sampled-256": 15022.41,
+          "see-replay-captures": 141349.74,
+          "see-replay-exact-ge-zero": 141688.54,
+          "see-replay-threshold-ge-zero": 108857.83,
+          "move-event-validated-captures": 19234.81
+        },
+        "aa": {
+          "see-square-ordinary": 342.23,
+          "see-moves-ordinary": 321.92,
+          "see-square-complex": 621.11,
+          "see-moves-complex": 603.7,
+          "see-square-promotion": 297.09,
+          "see-moves-promotion": 278.18,
+          "see-square-en-passant": 78.55,
+          "see-moves-en-passant": 65.75,
+          "attacker-enumeration-256": 1627.41,
+          "pin-pairs-256": 2614.03,
+          "xray-lines-256": 3372.23,
+          "see-replay-sampled-256": 14798.37,
+          "see-replay-captures": 137725.7,
+          "see-replay-exact-ge-zero": 137730.06,
+          "see-replay-threshold-ge-zero": 105778.31,
+          "move-event-validated-captures": 19098.52
+        },
+        "candidate": {
+          "see-square-ordinary": 305.04,
+          "see-moves-ordinary": 290.59,
+          "see-square-complex": 536.97,
+          "see-moves-complex": 512.79,
+          "see-square-promotion": 259.84,
+          "see-moves-promotion": 248.24,
+          "see-square-en-passant": 72.64,
+          "see-moves-en-passant": 60.41,
+          "attacker-enumeration-256": 1615.26,
+          "pin-pairs-256": 2446.93,
+          "xray-lines-256": 842.48,
+          "see-replay-sampled-256": 7773.33,
+          "see-replay-captures": 136890.8,
+          "see-replay-exact-ge-zero": 135758.4,
+          "see-replay-threshold-ge-zero": 104274.02,
+          "move-event-validated-captures": 19262.14
+        },
+        "published": {
+          "see-square-ordinary": 353.72,
+          "see-moves-ordinary": 327.59,
+          "see-square-complex": 649.01,
+          "see-moves-complex": 613.98,
+          "see-square-promotion": 339.17,
+          "see-moves-promotion": 303.87,
+          "see-square-en-passant": 90.23,
+          "see-moves-en-passant": 76.17,
+          "attacker-enumeration-256": 1636.73,
+          "pin-pairs-256": 2606.88,
+          "xray-lines-256": 3363.12,
+          "see-replay-sampled-256": 15237.71,
+          "see-replay-captures": 143812.25,
+          "see-replay-exact-ge-zero": 143775.01,
+          "see-replay-threshold-ge-zero": 107984.42,
+          "move-event-validated-captures": 19303.44
+        }
+      }
+    },
+    {
+      "order": [
+        "control",
+        "published",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "control": {
+          "see-square-ordinary": 325.63,
+          "see-moves-ordinary": 314.98,
+          "see-square-complex": 628.65,
+          "see-moves-complex": 592.69,
+          "see-square-promotion": 304.65,
+          "see-moves-promotion": 282.88,
+          "see-square-en-passant": 79.9,
+          "see-moves-en-passant": 69.22,
+          "attacker-enumeration-256": 1616.1,
+          "pin-pairs-256": 2616.15,
+          "xray-lines-256": 3326.86,
+          "see-replay-sampled-256": 15113.68,
+          "see-replay-captures": 141973.41,
+          "see-replay-exact-ge-zero": 141383.71,
+          "see-replay-threshold-ge-zero": 112074.45,
+          "move-event-validated-captures": 19263.5
+        },
+        "published": {
+          "see-square-ordinary": 340.04,
+          "see-moves-ordinary": 307.04,
+          "see-square-complex": 629.53,
+          "see-moves-complex": 563.01,
+          "see-square-promotion": 292.54,
+          "see-moves-promotion": 279.68,
+          "see-square-en-passant": 78.45,
+          "see-moves-en-passant": 66.18,
+          "attacker-enumeration-256": 1642.02,
+          "pin-pairs-256": 2607.56,
+          "xray-lines-256": 3360.66,
+          "see-replay-sampled-256": 14787.0,
+          "see-replay-captures": 137924.8,
+          "see-replay-exact-ge-zero": 137511.22,
+          "see-replay-threshold-ge-zero": 108410.02,
+          "move-event-validated-captures": 20570.33
+        },
+        "aa": {
+          "see-square-ordinary": 341.48,
+          "see-moves-ordinary": 334.07,
+          "see-square-complex": 618.6,
+          "see-moves-complex": 603.84,
+          "see-square-promotion": 296.98,
+          "see-moves-promotion": 275.59,
+          "see-square-en-passant": 78.82,
+          "see-moves-en-passant": 65.64,
+          "attacker-enumeration-256": 1640.29,
+          "pin-pairs-256": 2610.24,
+          "xray-lines-256": 3367.14,
+          "see-replay-sampled-256": 14849.12,
+          "see-replay-captures": 139222.25,
+          "see-replay-exact-ge-zero": 138782.32,
+          "see-replay-threshold-ge-zero": 107020.68,
+          "move-event-validated-captures": 19177.96
+        },
+        "candidate": {
+          "see-square-ordinary": 300.05,
+          "see-moves-ordinary": 288.7,
+          "see-square-complex": 541.34,
+          "see-moves-complex": 512.54,
+          "see-square-promotion": 258.91,
+          "see-moves-promotion": 251.8,
+          "see-square-en-passant": 72.92,
+          "see-moves-en-passant": 60.41,
+          "attacker-enumeration-256": 1606.74,
+          "pin-pairs-256": 2429.7,
+          "xray-lines-256": 836.61,
+          "see-replay-sampled-256": 7778.0,
+          "see-replay-captures": 136108.76,
+          "see-replay-exact-ge-zero": 135999.9,
+          "see-replay-threshold-ge-zero": 104362.85,
+          "move-event-validated-captures": 19150.69
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "candidate",
+        "control",
+        "published"
+      ],
+      "values": {
+        "aa": {
+          "see-square-ordinary": 333.86,
+          "see-moves-ordinary": 312.21,
+          "see-square-complex": 626.44,
+          "see-moves-complex": 612.35,
+          "see-square-promotion": 293.65,
+          "see-moves-promotion": 279.34,
+          "see-square-en-passant": 78.56,
+          "see-moves-en-passant": 65.42,
+          "attacker-enumeration-256": 1596.91,
+          "pin-pairs-256": 2607.19,
+          "xray-lines-256": 3360.02,
+          "see-replay-sampled-256": 14777.28,
+          "see-replay-captures": 139262.0,
+          "see-replay-exact-ge-zero": 138363.75,
+          "see-replay-threshold-ge-zero": 106096.41,
+          "move-event-validated-captures": 19392.23
+        },
+        "candidate": {
+          "see-square-ordinary": 305.56,
+          "see-moves-ordinary": 295.64,
+          "see-square-complex": 541.82,
+          "see-moves-complex": 510.08,
+          "see-square-promotion": 267.27,
+          "see-moves-promotion": 247.95,
+          "see-square-en-passant": 72.3,
+          "see-moves-en-passant": 60.33,
+          "attacker-enumeration-256": 1612.15,
+          "pin-pairs-256": 2420.34,
+          "xray-lines-256": 844.0,
+          "see-replay-sampled-256": 7754.11,
+          "see-replay-captures": 137511.39,
+          "see-replay-exact-ge-zero": 136427.66,
+          "see-replay-threshold-ge-zero": 104553.28,
+          "move-event-validated-captures": 19218.7
+        },
+        "control": {
+          "see-square-ordinary": 338.21,
+          "see-moves-ordinary": 308.23,
+          "see-square-complex": 629.81,
+          "see-moves-complex": 588.64,
+          "see-square-promotion": 303.54,
+          "see-moves-promotion": 278.75,
+          "see-square-en-passant": 79.58,
+          "see-moves-en-passant": 67.7,
+          "attacker-enumeration-256": 1637.58,
+          "pin-pairs-256": 2622.5,
+          "xray-lines-256": 5099.82,
+          "see-replay-sampled-256": 15154.29,
+          "see-replay-captures": 141530.23,
+          "see-replay-exact-ge-zero": 141667.07,
+          "see-replay-threshold-ge-zero": 108445.6,
+          "move-event-validated-captures": 19344.09
+        },
+        "published": {
+          "see-square-ordinary": 341.87,
+          "see-moves-ordinary": 318.83,
+          "see-square-complex": 621.36,
+          "see-moves-complex": 584.1,
+          "see-square-promotion": 298.91,
+          "see-moves-promotion": 279.4,
+          "see-square-en-passant": 78.92,
+          "see-moves-en-passant": 65.42,
+          "attacker-enumeration-256": 1639.66,
+          "pin-pairs-256": 2622.92,
+          "xray-lines-256": 3368.34,
+          "see-replay-sampled-256": 14844.29,
+          "see-replay-captures": 140598.22,
+          "see-replay-exact-ge-zero": 138491.02,
+          "see-replay-threshold-ge-zero": 106435.44,
+          "move-event-validated-captures": 19186.71
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "control",
+        "candidate",
+        "published"
+      ],
+      "values": {
+        "aa": {
+          "see-square-ordinary": 341.14,
+          "see-moves-ordinary": 302.64,
+          "see-square-complex": 622.82,
+          "see-moves-complex": 605.29,
+          "see-square-promotion": 299.25,
+          "see-moves-promotion": 278.5,
+          "see-square-en-passant": 78.38,
+          "see-moves-en-passant": 65.31,
+          "attacker-enumeration-256": 1616.8,
+          "pin-pairs-256": 2597.44,
+          "xray-lines-256": 3362.84,
+          "see-replay-sampled-256": 14779.65,
+          "see-replay-captures": 138126.83,
+          "see-replay-exact-ge-zero": 137532.91,
+          "see-replay-threshold-ge-zero": 107047.65,
+          "move-event-validated-captures": 19212.48
+        },
+        "control": {
+          "see-square-ordinary": 327.68,
+          "see-moves-ordinary": 296.13,
+          "see-square-complex": 617.15,
+          "see-moves-complex": 597.32,
+          "see-square-promotion": 306.07,
+          "see-moves-promotion": 284.42,
+          "see-square-en-passant": 79.65,
+          "see-moves-en-passant": 67.61,
+          "attacker-enumeration-256": 1665.56,
+          "pin-pairs-256": 4638.6,
+          "xray-lines-256": 3359.93,
+          "see-replay-sampled-256": 15038.9,
+          "see-replay-captures": 141692.43,
+          "see-replay-exact-ge-zero": 141224.0,
+          "see-replay-threshold-ge-zero": 109115.88,
+          "move-event-validated-captures": 19159.68
+        },
+        "candidate": {
+          "see-square-ordinary": 310.24,
+          "see-moves-ordinary": 307.76,
+          "see-square-complex": 556.19,
+          "see-moves-complex": 515.32,
+          "see-square-promotion": 268.24,
+          "see-moves-promotion": 256.8,
+          "see-square-en-passant": 74.79,
+          "see-moves-en-passant": 60.46,
+          "attacker-enumeration-256": 2614.89,
+          "pin-pairs-256": 2427.38,
+          "xray-lines-256": 844.72,
+          "see-replay-sampled-256": 7726.23,
+          "see-replay-captures": 136474.69,
+          "see-replay-exact-ge-zero": 135486.0,
+          "see-replay-threshold-ge-zero": 103617.48,
+          "move-event-validated-captures": 19336.44
+        },
+        "published": {
+          "see-square-ordinary": 339.48,
+          "see-moves-ordinary": 315.35,
+          "see-square-complex": 622.69,
+          "see-moves-complex": 611.91,
+          "see-square-promotion": 295.5,
+          "see-moves-promotion": 279.99,
+          "see-square-en-passant": 78.24,
+          "see-moves-en-passant": 65.54,
+          "attacker-enumeration-256": 1638.37,
+          "pin-pairs-256": 2610.32,
+          "xray-lines-256": 3365.61,
+          "see-replay-sampled-256": 14806.88,
+          "see-replay-captures": 137555.93,
+          "see-replay-exact-ge-zero": 137885.22,
+          "see-replay-threshold-ge-zero": 105994.62,
+          "move-event-validated-captures": 19311.45
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "control",
+        "published",
+        "aa"
+      ],
+      "values": {
+        "candidate": {
+          "see-square-ordinary": 304.8,
+          "see-moves-ordinary": 289.35,
+          "see-square-complex": 541.17,
+          "see-moves-complex": 511.62,
+          "see-square-promotion": 258.42,
+          "see-moves-promotion": 254.19,
+          "see-square-en-passant": 71.9,
+          "see-moves-en-passant": 60.07,
+          "attacker-enumeration-256": 1606.51,
+          "pin-pairs-256": 2434.33,
+          "xray-lines-256": 837.58,
+          "see-replay-sampled-256": 7719.35,
+          "see-replay-captures": 136770.76,
+          "see-replay-exact-ge-zero": 135896.8,
+          "see-replay-threshold-ge-zero": 104617.03,
+          "move-event-validated-captures": 19105.48
+        },
+        "control": {
+          "see-square-ordinary": 334.08,
+          "see-moves-ordinary": 314.48,
+          "see-square-complex": 623.49,
+          "see-moves-complex": 595.02,
+          "see-square-promotion": 304.9,
+          "see-moves-promotion": 281.38,
+          "see-square-en-passant": 79.54,
+          "see-moves-en-passant": 66.76,
+          "attacker-enumeration-256": 1642.99,
+          "pin-pairs-256": 2603.42,
+          "xray-lines-256": 3336.91,
+          "see-replay-sampled-256": 15021.29,
+          "see-replay-captures": 142821.62,
+          "see-replay-exact-ge-zero": 141428.16,
+          "see-replay-threshold-ge-zero": 110160.34,
+          "move-event-validated-captures": 19285.53
+        },
+        "published": {
+          "see-square-ordinary": 358.67,
+          "see-moves-ordinary": 328.27,
+          "see-square-complex": 636.19,
+          "see-moves-complex": 601.91,
+          "see-square-promotion": 321.43,
+          "see-moves-promotion": 282.51,
+          "see-square-en-passant": 86.36,
+          "see-moves-en-passant": 65.23,
+          "attacker-enumeration-256": 1630.79,
+          "pin-pairs-256": 2608.59,
+          "xray-lines-256": 3358.34,
+          "see-replay-sampled-256": 14967.2,
+          "see-replay-captures": 143117.24,
+          "see-replay-exact-ge-zero": 137829.14,
+          "see-replay-threshold-ge-zero": 106135.33,
+          "move-event-validated-captures": 19298.97
+        },
+        "aa": {
+          "see-square-ordinary": 346.06,
+          "see-moves-ordinary": 318.25,
+          "see-square-complex": 623.05,
+          "see-moves-complex": 599.05,
+          "see-square-promotion": 301.84,
+          "see-moves-promotion": 278.72,
+          "see-square-en-passant": 79.87,
+          "see-moves-en-passant": 65.29,
+          "attacker-enumeration-256": 1622.63,
+          "pin-pairs-256": 2616.63,
+          "xray-lines-256": 3350.95,
+          "see-replay-sampled-256": 14867.79,
+          "see-replay-captures": 138469.44,
+          "see-replay-exact-ge-zero": 137669.56,
+          "see-replay-threshold-ge-zero": 106326.26,
+          "move-event-validated-captures": 19136.57
+        }
+      }
+    },
+    {
+      "order": [
+        "published",
+        "control",
+        "aa",
+        "candidate"
+      ],
+      "values": {
+        "published": {
+          "see-square-ordinary": 347.19,
+          "see-moves-ordinary": 333.32,
+          "see-square-complex": 624.75,
+          "see-moves-complex": 606.6,
+          "see-square-promotion": 302.8,
+          "see-moves-promotion": 282.01,
+          "see-square-en-passant": 78.92,
+          "see-moves-en-passant": 66.91,
+          "attacker-enumeration-256": 1614.43,
+          "pin-pairs-256": 2619.83,
+          "xray-lines-256": 3380.86,
+          "see-replay-sampled-256": 14876.24,
+          "see-replay-captures": 138308.53,
+          "see-replay-exact-ge-zero": 138082.55,
+          "see-replay-threshold-ge-zero": 106257.23,
+          "move-event-validated-captures": 19145.38
+        },
+        "control": {
+          "see-square-ordinary": 327.94,
+          "see-moves-ordinary": 315.17,
+          "see-square-complex": 632.37,
+          "see-moves-complex": 559.93,
+          "see-square-promotion": 303.22,
+          "see-moves-promotion": 281.37,
+          "see-square-en-passant": 79.81,
+          "see-moves-en-passant": 66.9,
+          "attacker-enumeration-256": 1636.21,
+          "pin-pairs-256": 2601.4,
+          "xray-lines-256": 3341.28,
+          "see-replay-sampled-256": 15039.82,
+          "see-replay-captures": 141906.32,
+          "see-replay-exact-ge-zero": 142010.08,
+          "see-replay-threshold-ge-zero": 108791.21,
+          "move-event-validated-captures": 19176.93
+        },
+        "aa": {
+          "see-square-ordinary": 347.01,
+          "see-moves-ordinary": 332.08,
+          "see-square-complex": 632.02,
+          "see-moves-complex": 601.3,
+          "see-square-promotion": 306.82,
+          "see-moves-promotion": 278.08,
+          "see-square-en-passant": 78.65,
+          "see-moves-en-passant": 65.4,
+          "attacker-enumeration-256": 1625.52,
+          "pin-pairs-256": 2615.65,
+          "xray-lines-256": 3352.81,
+          "see-replay-sampled-256": 14856.03,
+          "see-replay-captures": 140106.33,
+          "see-replay-exact-ge-zero": 138334.29,
+          "see-replay-threshold-ge-zero": 106266.22,
+          "move-event-validated-captures": 19212.92
+        },
+        "candidate": {
+          "see-square-ordinary": 312.42,
+          "see-moves-ordinary": 307.31,
+          "see-square-complex": 539.27,
+          "see-moves-complex": 515.4,
+          "see-square-promotion": 261.7,
+          "see-moves-promotion": 247.68,
+          "see-square-en-passant": 72.7,
+          "see-moves-en-passant": 60.58,
+          "attacker-enumeration-256": 1630.86,
+          "pin-pairs-256": 2426.04,
+          "xray-lines-256": 850.76,
+          "see-replay-sampled-256": 7777.86,
+          "see-replay-captures": 136538.07,
+          "see-replay-exact-ge-zero": 136380.19,
+          "see-replay-threshold-ge-zero": 103770.48,
+          "move-event-validated-captures": 19194.74
+        }
+      }
+    },
+    {
+      "order": [
+        "aa",
+        "control",
+        "candidate",
+        "published"
+      ],
+      "values": {
+        "aa": {
+          "see-square-ordinary": 348.41,
+          "see-moves-ordinary": 317.35,
+          "see-square-complex": 615.12,
+          "see-moves-complex": 593.48,
+          "see-square-promotion": 293.84,
+          "see-moves-promotion": 277.45,
+          "see-square-en-passant": 78.79,
+          "see-moves-en-passant": 65.34,
+          "attacker-enumeration-256": 1642.35,
+          "pin-pairs-256": 2708.98,
+          "xray-lines-256": 3362.93,
+          "see-replay-sampled-256": 14824.64,
+          "see-replay-captures": 139736.5,
+          "see-replay-exact-ge-zero": 138318.84,
+          "see-replay-threshold-ge-zero": 106425.54,
+          "move-event-validated-captures": 19389.02
+        },
+        "control": {
+          "see-square-ordinary": 347.12,
+          "see-moves-ordinary": 313.74,
+          "see-square-complex": 636.87,
+          "see-moves-complex": 583.79,
+          "see-square-promotion": 303.45,
+          "see-moves-promotion": 279.7,
+          "see-square-en-passant": 79.71,
+          "see-moves-en-passant": 66.79,
+          "attacker-enumeration-256": 1623.53,
+          "pin-pairs-256": 2603.62,
+          "xray-lines-256": 5082.15,
+          "see-replay-sampled-256": 15082.79,
+          "see-replay-captures": 142039.37,
+          "see-replay-exact-ge-zero": 142047.31,
+          "see-replay-threshold-ge-zero": 108637.51,
+          "move-event-validated-captures": 19411.96
+        },
+        "candidate": {
+          "see-square-ordinary": 296.21,
+          "see-moves-ordinary": 299.32,
+          "see-square-complex": 545.42,
+          "see-moves-complex": 515.95,
+          "see-square-promotion": 274.09,
+          "see-moves-promotion": 249.5,
+          "see-square-en-passant": 71.78,
+          "see-moves-en-passant": 60.41,
+          "attacker-enumeration-256": 1624.34,
+          "pin-pairs-256": 2428.21,
+          "xray-lines-256": 849.24,
+          "see-replay-sampled-256": 7777.2,
+          "see-replay-captures": 136648.75,
+          "see-replay-exact-ge-zero": 135990.06,
+          "see-replay-threshold-ge-zero": 104508.1,
+          "move-event-validated-captures": 19178.22
+        },
+        "published": {
+          "see-square-ordinary": 343.01,
+          "see-moves-ordinary": 309.1,
+          "see-square-complex": 636.48,
+          "see-moves-complex": 621.08,
+          "see-square-promotion": 302.97,
+          "see-moves-promotion": 276.65,
+          "see-square-en-passant": 78.72,
+          "see-moves-en-passant": 66.77,
+          "attacker-enumeration-256": 1606.35,
+          "pin-pairs-256": 2617.68,
+          "xray-lines-256": 3369.73,
+          "see-replay-sampled-256": 14833.53,
+          "see-replay-captures": 140344.16,
+          "see-replay-exact-ge-zero": 139767.24,
+          "see-replay-threshold-ge-zero": 106528.37,
+          "move-event-validated-captures": 19527.19
+        }
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "published",
+        "control",
+        "aa"
+      ],
+      "values": {
+        "candidate": {
+          "see-square-ordinary": 312.63,
+          "see-moves-ordinary": 306.36,
+          "see-square-complex": 543.21,
+          "see-moves-complex": 509.84,
+          "see-square-promotion": 264.4,
+          "see-moves-promotion": 249.11,
+          "see-square-en-passant": 72.86,
+          "see-moves-en-passant": 61.06,
+          "attacker-enumeration-256": 1633.38,
+          "pin-pairs-256": 2427.58,
+          "xray-lines-256": 832.71,
+          "see-replay-sampled-256": 9794.57,
+          "see-replay-captures": 137987.41,
+          "see-replay-exact-ge-zero": 136793.01,
+          "see-replay-threshold-ge-zero": 104945.27,
+          "move-event-validated-captures": 19093.16
+        },
+        "published": {
+          "see-square-ordinary": 337.26,
+          "see-moves-ordinary": 306.88,
+          "see-square-complex": 620.34,
+          "see-moves-complex": 604.79,
+          "see-square-promotion": 292.21,
+          "see-moves-promotion": 275.49,
+          "see-square-en-passant": 78.51,
+          "see-moves-en-passant": 65.79,
+          "attacker-enumeration-256": 1616.12,
+          "pin-pairs-256": 2617.47,
+          "xray-lines-256": 3354.19,
+          "see-replay-sampled-256": 14796.97,
+          "see-replay-captures": 138389.1,
+          "see-replay-exact-ge-zero": 137924.58,
+          "see-replay-threshold-ge-zero": 108346.81,
+          "move-event-validated-captures": 19333.57
+        },
+        "control": {
+          "see-square-ordinary": 336.05,
+          "see-moves-ordinary": 301.96,
+          "see-square-complex": 626.15,
+          "see-moves-complex": 599.26,
+          "see-square-promotion": 303.41,
+          "see-moves-promotion": 278.82,
+          "see-square-en-passant": 79.63,
+          "see-moves-en-passant": 67.03,
+          "attacker-enumeration-256": 1632.45,
+          "pin-pairs-256": 2594.17,
+          "xray-lines-256": 3329.2,
+          "see-replay-sampled-256": 15209.41,
+          "see-replay-captures": 141842.35,
+          "see-replay-exact-ge-zero": 141949.85,
+          "see-replay-threshold-ge-zero": 108775.6,
+          "move-event-validated-captures": 19243.74
+        },
+        "aa": {
+          "see-square-ordinary": 363.28,
+          "see-moves-ordinary": 329.15,
+          "see-square-complex": 642.38,
+          "see-moves-complex": 599.42,
+          "see-square-promotion": 319.81,
+          "see-moves-promotion": 273.71,
+          "see-square-en-passant": 86.18,
+          "see-moves-en-passant": 65.53,
+          "attacker-enumeration-256": 1630.13,
+          "pin-pairs-256": 2602.37,
+          "xray-lines-256": 3367.83,
+          "see-replay-sampled-256": 14997.64,
+          "see-replay-captures": 142647.07,
+          "see-replay-exact-ge-zero": 140512.85,
+          "see-replay-threshold-ge-zero": 106869.55,
+          "move-event-validated-captures": 19213.26
+        }
+      }
+    }
+  ],
+  "results": {
+    "control": {
+      "see-square-ordinary": [
+        0.9614317946944244,
+        0.9422141807079044,
+        0.9964122635355512
+      ],
+      "see-moves-ordinary": [
+        0.9704795020518243,
+        0.9455478219128766,
+        1.0049137487427464
+      ],
+      "see-square-complex": [
+        0.9996074384235609,
+        0.9833098365530742,
+        1.0121968787515006
+      ],
+      "see-moves-complex": [
+        0.9823548651431263,
+        0.9399594255168415,
+        1.0077726416709467
+      ],
+      "see-square-promotion": [
+        1.0085369637683053,
+        0.9485735618952804,
+        1.0383285992950277
+      ],
+      "see-moves-promotion": [
+        1.0112332040624983,
+        0.9976735862562635,
+        1.0123078948234443
+      ],
+      "see-square-en-passant": [
+        1.0119267311448457,
+        0.9454980848346167,
+        1.0180214723926382
+      ],
+      "see-moves-en-passant": [
+        1.0211516572469597,
+        0.9998505455088926,
+        1.0348517273005198
+      ],
+      "attacker-enumeration-256": [
+        1.008792742243822,
+        0.9934809039976049,
+        1.0134908295807188
+      ],
+      "pin-pairs-256": [
+        0.9989289797588374,
+        0.9929651923979801,
+        1.0159999693119746
+      ],
+      "xray-lines-256": [
+        0.9930842441370946,
+        0.9899424517803052,
+        1.5081772130111313
+      ],
+      "see-replay-sampled-256": [
+        1.0162367824328846,
+        1.0036139023999144,
+        1.022092378440522
+      ],
+      "see-replay-captures": [
+        1.018516071458253,
+        0.9979344207588129,
+        1.029353749289468
+      ],
+      "see-replay-exact-ge-zero": [
+        1.0251631914259336,
+        1.0163133363726722,
+        1.0284433478379418
+      ],
+      "see-replay-threshold-ge-zero": [
+        1.0218232290537856,
+        1.008088296441283,
+        1.033801580333626
+      ],
+      "move-event-validated-captures": [
+        0.9958991763565175,
+        0.9921409319341634,
+        1.0016479171476356
+      ]
+    },
+    "candidate": {
+      "see-square-ordinary": [
+        0.888093112916154,
+        0.8629689252515916,
+        0.9138682691174738
+      ],
+      "see-moves-ordinary": [
+        0.9337668413728759,
+        0.8870539393754387,
+        0.9759315046773426
+      ],
+      "see-square-complex": [
+        0.861544316676681,
+        0.8506421037740296,
+        0.8756649579262985
+      ],
+      "see-moves-complex": [
+        0.8463285823238805,
+        0.8351900713378285,
+        0.8732751241225817
+      ],
+      "see-square-promotion": [
+        0.8895950511442914,
+        0.8039697601343995,
+        0.9048287190719003
+      ],
+      "see-moves-promotion": [
+        0.9000352030834736,
+        0.8782667281302082,
+        0.9042433482159062
+      ],
+      "see-square-en-passant": [
+        0.9186517992904206,
+        0.832561371005095,
+        0.9295092415551306
+      ],
+      "see-moves-en-passant": [
+        0.9168544162050297,
+        0.9047476411562079,
+        0.922490082392432
+      ],
+      "attacker-enumeration-256": [
+        0.9985296739085195,
+        0.983222131417489,
+        1.0111993027671429
+      ],
+      "pin-pairs-256": [
+        0.9287678758404194,
+        0.9260295515357867,
+        0.9331976278372607
+      ],
+      "xray-lines-256": [
+        0.2505370061545569,
+        0.24894217207334274,
+        0.2516401152369515
+      ],
+      "see-replay-sampled-256": [
+        0.5226004522131227,
+        0.5157511090918809,
+        0.5260025698248462
+      ],
+      "see-replay-captures": [
+        0.9824390713691841,
+        0.9556553773675346,
+        0.992139633674826
+      ],
+      "see-replay-exact-ge-zero": [
+        0.9855406529616826,
+        0.9729752122171119,
+        0.9890094786447243
+      ],
+      "see-replay-threshold-ge-zero": [
+        0.9770849496493403,
+        0.9656394876223812,
+        0.9823164164116763
+      ],
+      "move-event-validated-captures": [
+        0.9939172806536354,
+        0.9821290211238792,
+        1.0016672999174951
+      ]
+    },
+    "aa": {
+      "see-square-ordinary": [
+        1.0018581738971897,
+        0.9675166798597761,
+        1.015742981254191
+      ],
+      "see-moves-ordinary": [
+        0.9894858152761961,
+        0.969476345691047,
+        1.0725690823774765
+      ],
+      "see-square-complex": [
+        0.9914233062744271,
+        0.9664404223227753,
+        1.0116366546618647
+      ],
+      "see-moves-complex": [
+        0.9911918305322558,
+        0.9832567836085866,
+        1.0338846867214624
+      ],
+      "see-square-promotion": [
+        0.9975465426243268,
+        0.9390536042062034,
+        1.0151774116360155
+      ],
+      "see-moves-promotion": [
+        0.9900616655583284,
+        0.9853761441647596,
+        0.9997852541159628
+      ],
+      "see-square-en-passant": [
+        0.9987340208155631,
+        0.9248494673459936,
+        1.0047163798597831
+      ],
+      "see-moves-en-passant": [
+        0.9939442333962687,
+        0.977432371842774,
+        1.0
+      ],
+      "attacker-enumeration-256": [
+        0.9969713548977144,
+        0.9868344757289257,
+        1.0086689107244513
+      ],
+      "pin-pairs-256": [
+        0.9997161286934518,
+        0.9942310704611705,
+        1.0030821248260555
+      ],
+      "xray-lines-256": [
+        0.9985795017870793,
+        0.9975299405641948,
+        1.0027087942148958
+      ],
+      "see-replay-sampled-256": [
+        0.9984012239069894,
+        0.9933581431396654,
+        1.0042009873537567
+      ],
+      "see-replay-captures": [
+        0.9999102635402908,
+        0.9675245274433745,
+        1.012998475220581
+      ],
+      "see-replay-exact-ge-zero": [
+        0.9989616065666521,
+        0.9896370565806408,
+        1.00924360935784
+      ],
+      "see-replay-threshold-ge-zero": [
+        0.9979247030111763,
+        0.9863654499841759,
+        1.0017989297249086
+      ],
+      "move-event-validated-captures": [
+        0.9933506851431866,
+        0.9893842755488141,
+        1.0035277440301522
+      ]
+    }
+  },
+  "signatures": {
+    "see-square-ordinary": "14000000",
+    "see-moves-ordinary": "28000000",
+    "see-square-complex": "14000000",
+    "see-moves-complex": "42000000",
+    "see-square-promotion": "182000000",
+    "see-moves-promotion": "511000000",
+    "see-square-en-passant": "14000000",
+    "see-moves-en-passant": "14000000",
+    "attacker-enumeration-256": "6832000",
+    "pin-pairs-256": "154000",
+    "xray-lines-256": "392000",
+    "see-replay-sampled-256": "539000",
+    "see-replay-captures": "41370000",
+    "see-replay-exact-ge-zero": "496300",
+    "see-replay-threshold-ge-zero": "496300",
+    "move-event-validated-captures": "47986400"
+  },
+  "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d",
+  "binary_bytes": {
+    "published": 1508888,
+    "control": 1512912,
+    "candidate": 1514640,
+    "aa": 1508888
+  }
+}
