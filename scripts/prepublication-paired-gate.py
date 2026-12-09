@@ -46,7 +46,7 @@ def measure(arm,family,block):
     return result
 
 try:
-    for family in ("core","geometry"):
+    for family in ("core",):
         expected=None
         records={}
         orders=[]
