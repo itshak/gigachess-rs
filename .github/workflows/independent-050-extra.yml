@@ -1,0 +1,108 @@
+name: Independent exact-source controls
+on:
+  push:
+    branches: [review/independent-final-gigachess-050]
+    paths: ['.github/workflows/independent-050-extra.yml','reviews/final-independent-050/extra/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  RAYON_NUM_THREADS: 1
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir evidence
+          rustup toolchain install nightly --profile minimal
+          cargo +nightly rustdoc --locked --all-features --lib -- -Z unstable-options --output-format json
+          cp target/doc/gigachess.json evidence/
+          cargo doc --locked --no-deps --all-features 2>&1 | tee evidence/rustdoc.txt
+          cp reviews/final-independent-050/extra/oracles.rs tests/independent_extra.rs
+      - run: cargo test --locked --test independent_extra
+      - if: always()
+        run: cargo test --release --locked --test independent_extra
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-api
+          path: evidence/
+  perf:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15-intel, macos-26]
+        config: [pext]
+        include:
+          - os: macos-26
+            config: magic
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            scripts
+            reviews/final-independent-050
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p old rc receipts
+          for tree in old rc; do
+            if [[ "$tree" == old ]]; then sha=d7aa8387acf9ed6e838248e6b3607b377ce652af; else sha=35aa42701070e6fd1204f4983448d0771aa3e2f0; fi
+            git archive "$sha" -- Cargo.toml Cargo.lock build.rs scripts src examples tests benches | tar -x -C "$tree"
+            echo "$sha" > "receipts/$tree.txt"
+          done
+          cp rc/examples/{native_board_ab,native_geometry_ab}.rs old/examples/
+          rustup toolchain install 1.97.1 --profile minimal
+          features=()
+          if [[ "${{ matrix.config }}" == pext ]]; then features+=(--features pext); fi
+          for tree in old rc; do (cd "$tree" && cargo +1.97.1 build --locked --release "${features[@]}" --example native_board_ab --example native_geometry_ab); done
+          ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          python scripts/prepublication-paired-gate.py --baseline old/target/release/examples --candidate rc/target/release/examples --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-${{ matrix.os }}-${{ matrix.config }}
+          path: receipts/
+  stats-retry:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm, macos-26]
+        config: [magic, pext]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout: reviews/final-independent-050
+      - run: |
+          mkdir -p old rc exp measurements
+          for tree in rc old exp; do
+            sha=35aa42701070e6fd1204f4983448d0771aa3e2f0
+            features=()
+            if [[ "$tree" == old ]]; then sha=d7aa8387acf9ed6e838248e6b3607b377ce652af; else features+=(--features parallel); fi
+            if [[ "${{ matrix.config }}" == pext ]]; then features+=(--features pext); fi
+            git archive "$sha" -- Cargo.toml Cargo.lock build.rs scripts src examples tests benches | tar -x -C "$tree"
+            if [[ "$tree" == exp ]]; then (cd exp && python ../reviews/final-independent-050/probes/experiment.py); fi
+            cp reviews/final-independent-050/probes/stats.rs "$tree/examples/review_stats.rs"
+            rustup toolchain install 1.97.1 --profile minimal
+            (cd "$tree" && cargo +1.97.1 build --release --locked "${features[@]}" --example review_stats)
+          done
+          python reviews/final-independent-050/probes/study.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retry-${{ matrix.os }}-${{ matrix.config }}
+          path: measurements/
