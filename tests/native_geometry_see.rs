@@ -52,7 +52,7 @@ fn oracle_attacks(from: Square, to: Square, p: Piece, occupied: u64) -> bool {
 }
 fn oracle_mask(board: &Board, target: Square, color: Color) -> u64 {
     (0..64)
-        .map(Square)
+        .map(Square::new)
         .filter(|&from| {
             board.piece_at(from).is_some_and(|p| {
                 p.color == color && oracle_attacks(from, target, p, board.occupied())
@@ -209,7 +209,7 @@ fn independent_replay_geometry_and_exchange() {
         for _ in 0..4 {
             let mut b = board(fen);
             for ply in 0..36 {
-                for sq in (0..64).map(Square) {
+                for sq in (0..64).map(Square::new) {
                     for color in [Color::White, Color::Black] {
                         assert_eq!(
                             g::geometric_attackers(&b, sq, color),
@@ -219,7 +219,7 @@ fn independent_replay_geometry_and_exchange() {
                     }
                     if let Some(piece) = b.piece_at(sq) {
                         let expected = (0..64)
-                            .map(Square)
+                            .map(Square::new)
                             .filter(|&t| oracle_attacks(sq, t, piece, b.occupied()))
                             .fold(0, |a, t| a | t.bit());
                         assert_eq!(
@@ -329,7 +329,7 @@ fn null_and_chess960_transitions() {
         after.piece_at(s("d1")),
         Some(Piece::new(Color::White, Role::Rook))
     );
-    for target in (0..64).map(Square) {
+    for target in (0..64).map(Square::new) {
         for color in [Color::White, Color::Black] {
             assert_eq!(
                 g::geometric_attackers(&after, target, color),
@@ -339,7 +339,7 @@ fn null_and_chess960_transitions() {
     }
     let mut passed = after;
     passed.make_null_move().unwrap();
-    for target in (0..64).map(Square) {
+    for target in (0..64).map(Square::new) {
         for color in [Color::White, Color::Black] {
             assert_eq!(
                 g::geometric_attackers(&after, target, color),
@@ -506,7 +506,7 @@ fn square_threshold_matches_exact_capture_selection() {
         let b = board(fen);
         for v in values {
             for mode in [Mode::Legal, Mode::Geometric] {
-                for target in (0..64).map(Square) {
+                for target in (0..64).map(Square::new) {
                     let exact = see::evaluate_square(&b, target, v, mode);
                     let score = exact.unwrap_or(0);
                     for threshold in [
@@ -660,7 +660,7 @@ fn independent_square_see_acceptance() {
     for b in &boards {
         for v in values {
             for mode in [Mode::Legal, Mode::Geometric] {
-                for target in (0..64).map(Square) {
+                for target in (0..64).map(Square::new) {
                     let expected = oracle_square_mailbox(b, target, v, mode);
                     assert_eq!(
                         see::evaluate_square(b, target, v, mode),

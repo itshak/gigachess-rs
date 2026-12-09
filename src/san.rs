@@ -275,7 +275,7 @@ pub fn san_to_move(board: &Board, san: &str) -> Option<Move> {
     // Castling (accept O-O, 0-0, O-O-O, 0-0-0 with or without dashes).
     // The move words are king-from → rook-square (ADR-003 D3); the side is
     // determined by the rook file relative to the king file.
-    let mut castle_chars = 0u8;
+    let mut castle_chars = 0usize;
     let mut is_castle = true;
     for &b in bytes {
         if b == b'O' || b == b'0' {

@@ -1172,7 +1172,8 @@ impl Board {
     /// so pawn push/capture shifts (`<<8/>>8/<<7/<<9/>>7/>>9`), offsets,
     /// promo/start ranks and the `PAWN_ATT` colour index all const-fold
     /// (monomorphised ×2 per sink, `LTO=fat`).
-    #[inline(always)]
+    #[cfg_attr(debug_assertions, inline(never))]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     fn generate_moves_templated<const WHITE: bool, const SPECIAL: bool, S: MoveSink>(
         &self,
         sink: &mut S,
@@ -2001,7 +2002,8 @@ impl Board {
         }
     }
 
-    #[inline(always)]
+    #[cfg_attr(debug_assertions, inline(never))]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     fn make_move_impl<
         const HASH: bool,
         const CHECKERS: bool,

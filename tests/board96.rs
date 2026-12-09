@@ -178,3 +178,20 @@ fn logical_board_equality_and_explicit_cache_transition() {
     fast.refresh_caches().unwrap();
     assert_eq!(full.to_board96().unwrap(), fast.to_board96().unwrap());
 }
+
+#[test]
+fn validated_square_construction_and_move_list_reuse() {
+    use gigachess::{Square, Move};
+    use gigachess::movegen::{MoveList, MoveSink};
+    assert_eq!(Square::try_new(63).unwrap().index(), 63);
+    assert!(Square::try_new(64).is_none());
+    assert!(Square::try_new(255).is_none());
+    let mv = Move::quiet(Square::new(12), Square::new(28));
+    let mut list = MoveList::new();
+    list.push_one(mv);
+    assert_eq!(list.as_slice(), &[mv]);
+    list.clear();
+    assert!(list.is_empty());
+    list.push_one(mv);
+    assert_eq!(list.into_arrayvec().as_slice(), &[mv]);
+}
