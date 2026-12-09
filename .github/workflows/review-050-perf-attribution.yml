@@ -1,0 +1,63 @@
+name: GigaChess isolated 0.5 performance attribution
+on:
+  push:
+    branches: [experiment/050-perf-attribution]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-11-arm, windows-2025, macos-15-intel, macos-26]
+        arm: [planes, events, list, hash]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Independent corrected-source comparison
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          git rev-parse HEAD > receipts/head.txt
+          echo d0ac150df8360c81812c1f6dbedd2770b28ab106 > receipts/base.txt
+          scratch="$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
+          mkdir -p "$scratch/giga-arm"
+          git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$scratch/giga-arm"
+          (cd "$scratch/giga-arm" && python scripts/review-050-perf-arms.py "$ARM")
+          diff -ru src "$scratch/giga-arm/src" > receipts/experiment.diff || test "$?" -eq 1
+          cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab
+          (cd "$scratch/giga-arm" && cargo +1.97.1 test --locked --release --test native_geometry_see --test native_variant_events --test independent_input_boundaries --test independent_archive_positions --test independent_cache_oracles --test release_contract --test release_allocations --test optimization_regression && cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab)
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          python scripts/prepublication-paired-gate.py --baseline target/release/examples --candidate "$scratch/giga-arm/target/release/examples" --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: attribution-${{ matrix.os }}-${{ matrix.arm }}
+          path: receipts/
