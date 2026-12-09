@@ -27,5 +27,9 @@ tag-triggered/local-server procedures.
    creating the GitHub release. Check fresh registry-only consumers and
    update downstream package pins only after verification.
 
-All builds, tests, benchmarks and packaging verification run on hosted
-GitHub Actions. No authorization is implied by this document.
+Local development, compilation, tests, profiling and diagnostic benchmarks
+are permitted on authorized development machines. Final release acceptance
+requires the exact hosted GitHub Actions qualification and packaged-consumer
+verification. Local measurements are supplementary and never replace the
+hosted platform/backend receipts. No publication authorization is implied
+by this document.

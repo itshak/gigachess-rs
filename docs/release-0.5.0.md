@@ -61,3 +61,18 @@ including FEN, Board96, legal moves, geometry, SEE, move events and
 make/undo). The final workflow now requires this untimed comparison
 in every platform/backend job in addition to existing timed signatures
 and defect-specific tests. This is not a timing waiver.
+
+
+Recovered original review implementation: exact source 7bc09498, hosted
+correctness [48398658538](https://github.com/itshak/gigachess-rs/actions/runs/48398658538)
+passed all three operating systems. The associated
+[48398661430](https://github.com/itshak/gigachess-rs/actions/runs/48398661430)
+performance matrix established substantial geometry and sampled-SEE gains,
+but perft and other core latency regressions remain unresolved. The final
+candidate is not approved for publication. Local diagnostic profiling is
+permitted; the complete hosted gate remains mandatory.
+
+Before release the actual crate archive must additionally pass all-feature
+rustdoc with broken intra-doc links denied, all-feature doctests and
+all-target compilation. The existing archive reproduction, MSRV consumer
+and dependency graph checks are retained.

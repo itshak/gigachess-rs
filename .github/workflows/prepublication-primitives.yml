@@ -128,6 +128,10 @@ jobs:
           test ! -f examples/perft_workspace_experiment.rs
           grep -Fq "Copyright (c) 2026 Yahor Barkouski" licenses/UltraChess-MIT.txt
           test -f THIRD_PARTY_NOTICES.md
+          # Check the actual archive, not only the repository's doc graph.
+          RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links" cargo +1.97.1 doc --locked --no-deps --all-features
+          cargo +1.97.1 test --locked --doc --all-features
+          cargo +1.97.1 check --locked --all-targets --all-features
           cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move --test independent_archive_positions --test independent_input_boundaries --test independent_cache_oracles
           cd ..
           cat > Cargo.toml <<'MANIFEST'
