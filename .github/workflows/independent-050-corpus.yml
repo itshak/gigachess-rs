@@ -26,8 +26,11 @@ jobs:
             reviews/final-independent-050
       - run: |
           rustup toolchain install 1.97.1 --profile minimal
-          tree="$RUNNER_TEMP/corpus-source"
-          out="$RUNNER_TEMP/corpus-bin"
+          workspace="$PWD"
+          scratch="$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
+          tree="$scratch/corpus-source"
+          out="$scratch/corpus-bin"
           mkdir -p "$tree" "$out"
           ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
           for arm in old rc exp; do
@@ -48,7 +51,7 @@ jobs:
           export RAYON_NUM_THREADS=4
           if [[ "${{ matrix.mode }}" == serial ]]; then export RAYON_NUM_THREADS=1; fi
           python "$study"
-          cp corpus.json "$GITHUB_WORKSPACE"
+          cp corpus.json "$workspace/corpus.json"
       - uses: actions/upload-artifact@v4
         with:
           name: corpus-${{ matrix.os }}-${{ matrix.mode }}
