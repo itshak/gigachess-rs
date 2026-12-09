@@ -73,12 +73,18 @@ impl Position {
         let occ = self.colors[0] | self.colors[1];
         let c = self.colors[color.index()];
         let k = target.index();
-        (PAWN_ATT[color.other().index()][k] & p[0]
-            | KNIGHT_ATT[k] & p[1]
-            | KING_ATT[k] & p[5]
-            | attacks::bishop_attacks(target.0, occ) & (p[2] | p[4])
-            | attacks::rook_attacks(target.0, occ) & (p[3] | p[4]))
-            & c
+        let mut origins =
+            (PAWN_ATT[color.other().index()][k] & p[0] | KNIGHT_ATT[k] & p[1] | KING_ATT[k] & p[5])
+                & c;
+        let diagonal = (p[2] | p[4]) & c & crate::bitboard::EMPTY_BISHOP_RAYS[k];
+        if diagonal != 0 {
+            origins |= attacks::bishop_attacks(target.0, occ) & diagonal;
+        }
+        let straight = (p[3] | p[4]) & c & crate::bitboard::EMPTY_ROOK_RAYS[k];
+        if straight != 0 {
+            origins |= attacks::rook_attacks(target.0, occ) & straight;
+        }
+        origins
     }
     fn capture(
         mut self,
@@ -273,7 +279,14 @@ fn visit_square_moves(
     target: Square,
     mut visit: impl FnMut(Move) -> bool,
 ) -> Option<()> {
-    let mut origins = crate::geometry::geometric_attackers(board, target, board.turn());
+    let side = board.turn();
+    let mut origins = if board.occ_color(side.other()) & target.bit() != 0 {
+        crate::geometry::geometric_attackers(board, target, side)
+    } else if board.en_passant() == Some(target) && board.occupied() & target.bit() == 0 {
+        PAWN_ATT[side.other().index()][target.index()] & board.piece_bb(side, Role::Pawn)
+    } else {
+        return None;
+    };
     while origins != 0 {
         let from = Square(pop_lsb(&mut origins));
         let role = board.piece_at(from)?.role;

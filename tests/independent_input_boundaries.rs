@@ -127,7 +127,7 @@ fn movetext_delimiters_and_castles_are_independent() {
             "{text}"
         );
     }
-    for text in ["e4{", "e4(", "e4)", "e4}", "e4$"] {
+    for text in ["e4{", "e4(", "e4)", "e4}", "e4$", "e4 (d4 })", "e4 (d4 $)"] {
         assert!(parse_movetext_to_moves2(&fen, text).is_err(), "{text}");
     }
     for (fen, a, b) in [

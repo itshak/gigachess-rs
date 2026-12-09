@@ -1,9 +1,8 @@
 // Board representation, make/unmake move, and fully-legal move generation
 // with check and pin masking (zero heap allocations in the movegen loop).
 //
-// Board layout: 12 piece bitboards + occupancy + mailbox for O(1) piece
-// lookup. The zobrist hash is maintained incrementally in `make_move` and
-// restored on `unmake`.
+// Six role planes intersect two color occupancies. The full transition
+// maintains the incremental position hash and checker mask.
 //
 // SPDX-License-Identifier: MIT
 
@@ -17,7 +16,7 @@ use crate::zobrist;
 use arrayvec::ArrayVec;
 
 /// Maximum legal moves in any position (hard bound for the stack buffer).
-pub const MAX_MOVES: usize = 256;
+pub use crate::movegen::MAX_MOVES;
 
 /// Mailbox sentinel: empty square.
 const EMPTY: u8 = u8::MAX;
@@ -846,91 +845,31 @@ impl Board {
 
     #[inline(always)]
     pub fn attackers_to(&self, sq: u8, by: Color, occ: u64) -> u64 {
-        {
-            let allowed = self.occ[by.index()];
-            let k = sq as usize;
-
-            let p = &self.roles;
-
-            let (pawns, knights) = (p[0], p[1]);
-
-            let (pawn_att, knight_att, king_att, bishop_ray, rook_ray) = (
-                PAWN_ATT[by.other().index()][k],
-                KNIGHT_ATT[k],
-                KING_ATT[k],
-                crate::bitboard::EMPTY_BISHOP_RAYS[k],
-                crate::bitboard::EMPTY_ROOK_RAYS[k],
-            );
-
-            let mut result = {
-                let king_hits = king_att & self.bb(by.index(), 5);
-
-                let mut result = (pawn_att & pawns) | (knight_att & knights) | king_hits;
-                result
-            };
-
-            let (bishops, rooks) = (
-                self.diagonal_sliders(by.index()) & bishop_ray,
-                self.orthogonal_sliders(by.index()) & rook_ray,
-            );
-            result &= allowed;
-
-            {
-                let mut candidates = bishops | rooks;
-
-                {
-                    if bishops != 0 {
-                        result |= attacks::hq_bishop(sq, occ) & bishops;
-                    }
-                    if rooks != 0 {
-                        result |= attacks::hq_rook(sq, occ) & rooks;
-                    }
-                    candidates = 0;
-                }
-
-                while candidates != 0 {
-                    {
-                        let a = pop_lsb(&mut candidates);
-                        if crate::bitboard::between_for_geometry(k, a as usize) & occ == 0 {
-                            result |= bit(a);
-                        }
-                    }
-                }
-            }
-
-            return result;
+        let own = self.occ[by.index()];
+        let k = sq as usize;
+        let leapers = (PAWN_ATT[by.other().index()][k] & self.roles[0]
+            | KNIGHT_ATT[k] & self.roles[1]
+            | KING_ATT[k] & self.roles[5]) & own;
+        let diagonal = self.diagonal_sliders(by.index()) & crate::bitboard::EMPTY_BISHOP_RAYS[k];
+        let straight = self.orthogonal_sliders(by.index()) & crate::bitboard::EMPTY_ROOK_RAYS[k];
+        let sliders = diagonal | straight;
+        if sliders == 0 {
+            return leapers;
         }
-
-        #[allow(unreachable_code)]
-        let bi = by.index();
-        let mut a = 0u64;
-        // Pawns of `by` attacking sq stand where a pawn of the other color
-        // placed on sq would attack.
-        a |= PAWN_ATT[by.other().index()][sq as usize] & self.bb(bi, Role::Pawn.index());
-        a |= KNIGHT_ATT[sq as usize] & self.bb(bi, Role::Knight.index());
-        a |= KING_ATT[sq as usize] & self.bb(bi, Role::King.index());
-        let bq = self.diagonal_sliders(bi);
-        let rq = self.orthogonal_sliders(bi);
-
-        {
-            let mut candidates = (bq & crate::bitboard::EMPTY_BISHOP_RAYS[sq as usize])
-                | (rq & crate::bitboard::EMPTY_ROOK_RAYS[sq as usize]);
-            while candidates != 0 {
-                let attacker = pop_lsb(&mut candidates);
-                if crate::bitboard::BETWEEN[sq as usize][attacker as usize] & occ == 0 {
-                    a |= bit(attacker);
-                }
-            }
-            return a;
+        // One aligned enemy slider needs only its intervening blockers.
+        // Multiple candidates share the arithmetic attack calculation below.
+        if sliders.is_power_of_two() {
+            let from = sliders.trailing_zeros() as usize;
+            return if BETWEEN[k][from] & occ == 0 { leapers | sliders } else { leapers };
         }
-        #[allow(unreachable_code)]
-        if !cfg!(all()) || bq & crate::bitboard::EMPTY_BISHOP_RAYS[sq as usize] != 0 {
-            a |= attacks::bishop_attacks(sq, occ) & bq;
+        let mut result = leapers;
+        if diagonal != 0 {
+            result |= attacks::hq_bishop(sq, occ) & diagonal;
         }
-        if !cfg!(all()) || rq & crate::bitboard::EMPTY_ROOK_RAYS[sq as usize] != 0 {
-            a |= attacks::rook_attacks(sq, occ) & rq;
+        if straight != 0 {
+            result |= attacks::hq_rook(sq, occ) & straight;
         }
-        a
+        result
     }
 
     #[inline(always)]
@@ -1066,7 +1005,7 @@ impl Board {
     #[inline(always)]
     pub fn legal_moves(&self) -> ArrayVec<Move, MAX_MOVES> {
         let mut out = ArrayVec::new();
-        self.generate_moves_cached(&mut out);
+        self.generate_moves_into(&mut out);
         out
     }
 
@@ -1134,35 +1073,10 @@ impl Board {
         counter.count
     }
 
-    /// Generic move generation into any `MoveSink` (D2: `generate_moves_into<S:MoveSink>`).
-    ///
-    /// Dispatch wrapper (close-gap D2, task 3.1): keeps the public API and
-    /// forwards to [`Board::generate_moves_templated`] with `WHITE`
-    /// const-folded so every `if white` pawn branch/shift specialises at
-    /// compile time (Gigantua's colour template expansion, clean-room).
-    pub fn generate_moves_into<S: MoveSink>(&self, sink: &mut S) {
-        if cfg!(any()) && !self.is_chess960() && self.rights_raw() == 0 && self.ep == NO_EP {
-            if self.turn() == Color::White {
-                self.generate_moves_templated::<true, false, S>(sink);
-            } else {
-                self.generate_moves_templated::<false, false, S>(sink);
-            }
-        } else if self.turn() == Color::White {
-            self.generate_moves_templated::<true, true, S>(sink);
-        } else {
-            self.generate_moves_templated::<false, true, S>(sink);
-        }
-    }
-
+    /// Emit all legal moves into a caller-owned sink.
     #[inline(always)]
-    fn generate_moves_cached<S: MoveSink>(&self, sink: &mut S) {
-        if cfg!(any()) && !self.is_chess960() && self.rights_raw() == 0 && self.ep == NO_EP {
-            if self.turn() == Color::White {
-                self.generate_moves_templated::<true, false, S>(sink);
-            } else {
-                self.generate_moves_templated::<false, false, S>(sink);
-            }
-        } else if self.turn() == Color::White {
+    pub fn generate_moves_into<S: MoveSink>(&self, sink: &mut S) {
+        if self.turn() == Color::White {
             self.generate_moves_templated::<true, true, S>(sink);
         } else {
             self.generate_moves_templated::<false, true, S>(sink);
@@ -1496,11 +1410,7 @@ impl Board {
             } else {
                 crate::types::RANK_BB[0]
             };
-            let start_rank_bb = if WHITE {
-                crate::types::RANK_BB[1]
-            } else {
-                crate::types::RANK_BB[6]
-            };
+
 
             // Single pushes: north(pawns) & empty
             let single = if WHITE { unpinned << 8 } else { unpinned >> 8 } & empty;
@@ -2121,8 +2031,7 @@ impl Board {
         }
         // For non-king moves neither standard nor Chess960 rights can
         // change away from the home ranks; retain the full fallback.
-        let touch = !cfg!(any()) || R == 5 || (f | t) & 0xff000000000000ff != 0;
-        if touch && self.rights_raw() != 0 {
+        if self.rights_raw() != 0 {
             let old = self.rights_raw();
             let cleared = old & !self.castle_rights_after(R as u8, us, from, to);
             if cleared != 0 {
@@ -2265,7 +2174,6 @@ impl Board {
                     self.set_king_index(ui, to);
                 }
 
-                let touch = true;
 
                 if self.rights_raw() != 0 {
                     let old = self.rights_raw();
@@ -2533,10 +2441,6 @@ impl Board {
         }
         undo
     }
-
-    // No intermediate caches or undo snapshot escape this private batch
-    // kernel. Ordinary moves never load a piece hash key. The uncommon
-    // transitions retain the canonical make implementation.
 
     /// Applies `mv` without legality validation, maintaining the incremental
     /// Polyglot hash and the cached `checkers`. The default for callers that read
@@ -3215,18 +3119,7 @@ impl Board {
             }
             return Ok(undo);
         }
-        #[allow(unreachable_code)]
-        if !self.is_pseudo_legal(mv) {
-            return Err(IllegalMove);
-        }
 
-        let undo = self.make_move_unchecked(mv);
-        let mover = self.turn().other();
-        if self.attackers_to(self.king_index(mover.index()), self.turn(), self.occupied()) != 0 {
-            self.unmake_move(mv, undo);
-            return Err(IllegalMove);
-        }
-        Ok(undo)
     }
     /// Applies `mv` without incremental Zobrist hash updates or checkers calculation.
     /// Clocks, turn, castling rights, en-passant, piece bitboards, and king safety
@@ -3605,30 +3498,16 @@ impl Board {
         if mv.is_null() {
             return self.pass_is_legal();
         }
-        if !self.is_pseudo_legal(mv) {
+        let code = self.piece_code_at_color(mv.from().0, self.turn());
+        if !self.is_pseudo_legal_with_code(mv, code) {
             return false;
         }
-
-        if let Some(safe) = self.king_safe_hypothetical(mv) {
+        if let Some(safe) = self.king_safe_hypothetical_role(mv, code % 6) {
             return safe;
         }
         let mut tmp = *self;
-        if cfg!(all()) {
-            tmp.make_move_fast(mv);
-            let mover = tmp.turn().other();
-            return tmp.attackers_to(tmp.king_index(mover.index()), tmp.turn(), tmp.occupied())
-                == 0;
-        }
-        let undo = tmp.make_move_unchecked(mv);
-        let mover = tmp.turn().other();
-        let safe = tmp.attackers_to(tmp.king_index(mover.index()), tmp.turn(), tmp.occupied()) == 0;
-        tmp.unmake_move(mv, undo);
-        safe
-    }
-
-    #[inline(always)]
-    fn king_safe_hypothetical(&self, mv: Move) -> Option<bool> {
-        self.king_safe_hypothetical_role(mv, self.piece_code_at_color(mv.from().0, self.turn()) % 6)
+        tmp.make_move_fast(mv);
+        !tmp.king_attacked(self.turn())
     }
 
     #[inline(always)]

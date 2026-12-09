@@ -24,6 +24,16 @@ mod static_sliders {
     include!(concat!(env!("OUT_DIR"), "/static_sliders.rs"));
 }
 
+// A mismatched build script and indexer can return plausible but incorrect attacks.
+const _: () = assert!(
+    static_sliders::STATIC_PEXT
+        == cfg!(all(
+            target_arch = "x86_64",
+            target_feature = "bmi2",
+            feature = "pext"
+        ))
+);
+
 #[inline(always)]
 fn static_index(sq: u8, occ: u64, desc: &[(u64, u64, u32, usize); 64]) -> usize {
     let (mask, magic, shift, base) = desc[sq as usize];

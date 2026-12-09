@@ -1,6 +1,17 @@
-// TurboChess-RS: ultra-high-performance, 100% MIT-licensed chess engine,
-// PEXT/Fancy Magic move generator, 16-bit moves2 replay engine.
-//
+//! Chess and Chess960 rules, compact replay, and portable Board96 positions.
+//!
+//! ```
+//! use gigachess::{Board, Move, Square};
+//!
+//! let mut board = Board::startpos();
+//! let mv = Move::quiet(Square::new(12), Square::new(28));
+//! board.play(mv)?;
+//! assert_eq!(board.zobrist(), 0x823c_9b50_fd11_4196);
+//! let restored = Board::from_board96(&board.to_board96()?)?;
+//! assert_eq!(restored.checkers_bb(), board.checkers_bb());
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
 // SPDX-License-Identifier: MIT
 
 pub mod attacks;

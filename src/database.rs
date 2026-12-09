@@ -50,11 +50,26 @@ fn is_result_token(tok: &[u8]) -> bool {
 /// position. Delimiters need not be separated by whitespace. Invalid SAN,
 /// unmatched braces/variations and malformed NAGs are errors.
 pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u8>, CodecError> {
-    let mut board = crate::fen::parse_fen(start_fen).map_err(|e| CodecError {
-        ply: 0,
-        token: format!("bad start FEN: {}", e),
-    })?;
+    let board = parse_start(start_fen)?;
     let mut out = Vec::with_capacity(movetext.len());
+    visit_movetext(board, movetext, |_, mv, _| {
+        out.extend_from_slice(&mv.word().to_le_bytes());
+    })?;
+    Ok(out)
+}
+
+fn parse_start(fen: &str) -> Result<crate::Board, CodecError> {
+    crate::fen::parse_fen(fen).map_err(|e| CodecError {
+        ply: 0,
+        token: format!("bad start FEN: {e}"),
+    })
+}
+
+fn visit_movetext(
+    mut board: crate::Board,
+    movetext: &str,
+    mut visit: impl FnMut(&crate::Board, Move, usize),
+) -> Result<(), CodecError> {
     let b = movetext.as_bytes();
     let mut i = 0usize;
     let mut ply = 0usize;
@@ -96,7 +111,6 @@ pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u
                 depth -= 1;
                 i += 1;
             }
-            _ if depth != 0 => i += 1,
             b'}' => {
                 return Err(CodecError {
                     ply,
@@ -116,6 +130,7 @@ pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u
                     });
                 }
             }
+            _ if depth != 0 => i += 1,
             b'.' | b'*' => i += 1,
             _ => {
                 // A numeric prefix is a move number only if followed by a
@@ -154,8 +169,8 @@ pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u
                     ply,
                     token: String::new(),
                 })?;
-                out.extend_from_slice(&mv.word().to_le_bytes());
                 ply += 1;
+                visit(&board, mv, ply);
             }
         }
     }
@@ -165,7 +180,7 @@ pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u
             token: "unclosed variation".into(),
         });
     }
-    Ok(out)
+    Ok(())
 }
 
 /// Renders a little-endian `moves2` byte stream as SAN movetext with move
@@ -259,12 +274,12 @@ pub fn replay_movetext_hashes(
     start_fen: &str,
     movetext: &str,
 ) -> Result<Vec<(u64, usize)>, CodecError> {
-    let bytes = parse_movetext_to_moves2(start_fen, movetext)?;
-    let words: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|p| u16::from_le_bytes([p[0], p[1]]))
-        .collect();
-    replay_moves2_hashes(start_fen, &words)
+    let board = parse_start(start_fen)?;
+    let mut hashes = vec![(board.zobrist(), 0)];
+    visit_movetext(board, movetext, |after, _, ply| {
+        hashes.push((after.zobrist(), ply));
+    })?;
+    Ok(hashes)
 }
 
 /// Aggregated statistics for one position hash.
@@ -272,20 +287,27 @@ pub fn replay_movetext_hashes(
 pub struct MoveStats {
     /// Total number of times the position was reached.
     pub count: u64,
-    /// Smallest (game, ply) witness, ordered lexicographically.
-    pub sample_game: Option<usize>,
+    // Nonzero one-based encoding leaves the empty witness in a single word.
+    sample_game_plus_one: Option<std::num::NonZeroUsize>,
+    /// Ply of the earliest game/ply witness, zero for an empty statistic.
     pub sample_ply: usize,
 }
 
 impl MoveStats {
+    /// Zero-based index of the earliest game containing this position.
+    pub fn sample_game(&self) -> Option<usize> {
+        self.sample_game_plus_one.map(|index| index.get() - 1)
+    }
+
     fn record(&mut self, game: usize, ply: usize) {
         self.count += 1;
-        let better = match (self.sample_game, self.sample_ply) {
+        let better = match (self.sample_game(), self.sample_ply) {
             (None, _) => true,
             (Some(g), p) => (game, ply) < (g, p),
         };
         if better {
-            self.sample_game = Some(game);
+            // game is an index into a slice, hence game < usize::MAX.
+            self.sample_game_plus_one = std::num::NonZeroUsize::new(game + 1);
             self.sample_ply = ply;
         }
     }
@@ -342,13 +364,13 @@ pub fn position_stats_from(start: &crate::Board, games: &[&[u16]]) -> HashMap<u6
                 for (h, stats) in b {
                     let entry = a.entry(h).or_default();
                     entry.count += stats.count;
-                    let better = match (entry.sample_game, stats.sample_game) {
+                    let better = match (entry.sample_game(), stats.sample_game()) {
                         (_, None) => false,
                         (None, Some(_)) => true,
                         (Some(g1), Some(g2)) => (g2, stats.sample_ply) < (g1, entry.sample_ply),
                     };
                     if better {
-                        entry.sample_game = stats.sample_game;
+                        entry.sample_game_plus_one = stats.sample_game_plus_one;
                         entry.sample_ply = stats.sample_ply;
                     }
                 }
@@ -429,6 +451,7 @@ mod tests {
         let bytes = parse_movetext_to_moves2(&start_fen(), OPERA).unwrap();
         let words = to_words(&bytes);
         let stream = replay_moves2_hashes(&start_fen(), &words).unwrap();
+        assert_eq!(replay_movetext_hashes(&start_fen(), OPERA).unwrap(), stream);
         assert_eq!(stream.len(), words.len() + 1);
         // From-scratch recompute at every ply.
         let mut board = Board::startpos();
@@ -450,11 +473,13 @@ mod tests {
     #[cfg(target_pointer_width = "64")]
     fn witness_indices_do_not_truncate_at_u32_boundary() {
         let hi = u32::MAX as usize + 1;
+        assert_eq!(std::mem::size_of::<MoveStats>(), 24);
         let mut stats = MoveStats::default();
+        assert_eq!(stats.sample_game(), None);
         stats.record(hi + 1, hi + 1);
         stats.record(hi, hi + 1);
         stats.record(hi, hi);
-        assert_eq!(stats.sample_game, Some(hi));
+        assert_eq!(stats.sample_game(), Some(hi));
         assert_eq!(stats.sample_ply, hi);
         assert_eq!(stats.count, 3);
     }
@@ -469,10 +494,10 @@ mod tests {
         let stats = position_stats(&fen, refs);
         let mut board = Board::startpos();
         assert_eq!(stats[&board.zobrist()].count, 3);
-        assert_eq!(stats[&board.zobrist()].sample_game, Some(0));
+        assert_eq!(stats[&board.zobrist()].sample_game(), Some(0));
         board.play(Move::from_word(e4)).unwrap();
         assert_eq!(stats[&board.zobrist()].count, 2);
-        assert_eq!(stats[&board.zobrist()].sample_game, Some(0));
+        assert_eq!(stats[&board.zobrist()].sample_game(), Some(0));
         assert_eq!(stats[&board.zobrist()].sample_ply, 1);
         assert_eq!(stats.len(), 2);
         assert_eq!(position_stats_from(&Board::startpos(), refs), stats);
@@ -513,9 +538,7 @@ mod tests {
             seq.entry(board.zobrist()).or_default().record(gi, 0);
             for (ply, &w) in game.iter().enumerate() {
                 board.play(Move::from_word(w)).unwrap();
-                seq.entry(board.zobrist())
-                    .or_default()
-                    .record(gi, ply + 1);
+                seq.entry(board.zobrist()).or_default().record(gi, ply + 1);
             }
         }
         assert_eq!(par, seq);

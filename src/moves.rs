@@ -21,9 +21,9 @@ impl Move {
     /// would decode as a knight promoting onto square 63, which no move generation
     /// path can produce. One `u16` compare is the whole test.
     ///
-    /// A pass is **not** in [`Board::legal_moves`], is illegal while the side to
-    /// move is in check, and pairs with [`Board::unmake_null_move`] — never with
-    /// [`Board::unmake_move`], which asserts on a null word.
+    /// A pass is **not** in [`crate::Board::legal_moves`], is illegal while the side to
+    /// move is in check, and pairs with [`crate::Board::unmake_null_move`] — never with
+    /// [`crate::Board::unmake_move`], which asserts on a null word.
     pub const NULL: Move = Move(0xffff);
 
     /// True for [`Move::NULL`], the pass.
@@ -128,16 +128,7 @@ impl core::fmt::Display for Move {
             };
             return f.write_str(core::str::from_utf8(&bytes[..len]).expect("UCI is ASCII"));
         }
-        #[allow(unreachable_code)]
-        write!(
-            f,
-            "{}{}{}{}",
-            ff as char, fr as char, tf as char, tr as char
-        )?;
-        if let Some(p) = self.promotion() {
-            write!(f, "{}", p.char_upper().to_ascii_lowercase())?;
-        }
-        Ok(())
+
     }
 }
 

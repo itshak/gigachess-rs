@@ -95,10 +95,8 @@ pub fn line(a: Square, b: Square) -> u64 {
 
 /// Absolutely pinned pieces, returned as (orthogonal, diagonal) masks.
 pub fn absolute_pins(board: &Board, color: Color) -> (u64, u64) {
-    let own = ROLES
-        .iter()
-        .fold(0, |acc, &r| acc | board.piece_bb(color, r));
-    let enemy = board.occupied() & !own;
+    let own = board.occ_color(color);
+    let enemy = board.occ_color(color.other());
     let other = color.other();
     let queens = board.piece_bb(other, Role::Queen);
     movegen::compute_pinned_split(
@@ -140,14 +138,12 @@ pub fn single_blocker_lines(
     color: Color,
 ) -> arrayvec::ArrayVec<LineRelation, 8> {
     let occ = board.occupied();
-    let mut sliders = xray_attackers(
-        board,
-        target,
-        color,
-        attacks::queen_attacks(target.0, occ) & occ,
-    );
-    // Only first blockers are removed above. Verify original between occupancy
-    // explicitly; no relation is returned through two or more blockers.
+    let queens = board.piece_bb(color, Role::Queen);
+    let diagonal = (board.piece_bb(color, Role::Bishop) | queens)
+        & crate::bitboard::EMPTY_BISHOP_RAYS[target.index()];
+    let straight = (board.piece_bb(color, Role::Rook) | queens)
+        & crate::bitboard::EMPTY_ROOK_RAYS[target.index()];
+    let mut sliders = diagonal | straight;
     let mut out = arrayvec::ArrayVec::new();
     while sliders != 0 {
         let slider = Square(pop_lsb(&mut sliders));

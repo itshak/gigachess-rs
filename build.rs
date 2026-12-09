@@ -84,17 +84,17 @@ fn main() {
     let path = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("static_sliders.rs");
     let mut w = BufWriter::new(File::create(path).unwrap());
     // Static PEXT is used only if BMI2 is a compile-time target feature.
-    let pext = env::var_os("CARGO_FEATURE_PEXT").is_some()
+    let x64_pext = env::var_os("CARGO_FEATURE_PEXT").is_some()
+        && env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64");
+    let pext = x64_pext
         && env::var("CARGO_CFG_TARGET_FEATURE")
             .unwrap_or_default()
             .split(',')
             .any(|x| x == "bmi2");
+    writeln!(w, "pub const STATIC_PEXT: bool = {pext};").unwrap();
     table(&mut w, "ROOK", false, &magic::ROOK_MAGICS, pext);
     table(&mut w, "BISHOP", true, &magic::BISHOP_MAGICS, pext);
-    if !pext
-        && env::var_os("CARGO_FEATURE_PEXT").is_some()
-        && env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default() == "x86_64"
-    {
+    if x64_pext && !pext {
         table(&mut w, "ROOK_PEXT", false, &magic::ROOK_MAGICS, true);
         table(&mut w, "BISHOP_PEXT", true, &magic::BISHOP_MAGICS, true);
     }
