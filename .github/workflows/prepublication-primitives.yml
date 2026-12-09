@@ -78,12 +78,12 @@ jobs:
           set -euo pipefail
           git -C baseline rev-parse HEAD > evidence/baseline.txt
           cp examples/native_board_ab.rs examples/native_geometry_ab.rs baseline/examples/
-          features=()
-          if [[ "$BACKEND" == pext ]]; then features=(--features pext); fi
+          features=(--locked)
+          if [[ "$BACKEND" == pext ]]; then features+=(--features pext); fi
           printf '%s\n' "$BACKEND" > evidence/backend.txt
-          cargo +1.97.1 test --locked --release --no-default-features "${features[@]}" --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations
-          cargo +1.97.1 build --locked --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example prepublication_ab
-          (cd baseline && cargo +1.97.1 build --locked --release "${features[@]}" --example native_board_ab --example native_geometry_ab)
+          cargo +1.97.1 test --release --no-default-features "${features[@]}" --test optimization_regression --test native_geometry_see --test independent_archive_positions --test release_allocations
+          cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab --example prepublication_ab
+          (cd baseline && cargo +1.97.1 build --release "${features[@]}" --example native_board_ab --example native_geometry_ab)
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
           python scripts/prepublication-paired-gate.py --baseline baseline/target/release/examples --candidate target/release/examples --ext "$ext" --evidence evidence
