@@ -1,7 +1,7 @@
 name: Prepublication chess primitive qualification
 on:
   push:
-    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, experiment/safety-review-050, experiment/final-release-050, main]
+    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, experiment/safety-review-050, experiment/final-release-050, experiment/050-remediation-integration, main]
   workflow_dispatch:
 permissions:
   contents: read

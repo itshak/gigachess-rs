@@ -21,7 +21,11 @@ See [cache contract](docs/cache-contract.md).
 
 Native replay lengths, position-statistics witness indices and hash-stream
 ply numbers now use usize instead of u32. Convert fallibly only at an
-external wire boundary. The Board96 and moves2 formats are unchanged.
+external wire boundary. The optional game witness is now read through
+MoveStats::sample_game() rather than a public field; its internal one-based
+nonzero index avoids the extra word required by Option<usize>. Construct
+empty statistics with Default; aggregation owns the witness invariant.
+The Board96 and moves2 formats are unchanged.
 New native start entry points replay_moves2_stream_from and
 position_stats_from avoid reconstructing FEN for typed starts.
 
@@ -236,8 +240,9 @@ parity.
   king (X-FEN, python-chess-compatible); Shredder file letters (`HAha`) are
   accepted for any rook file; output follows the X-FEN ambiguity rule.
 - Castling legality is path-based: emptiness between king and rook, king-path
-  safety in the post-castling occupancy (handles the 960 rank-pin / rook
-  removal cases), king and rook final squares g/f + c/d.
+  safety in original occupancy at the start, king-vacated occupancy in
+  transit, and final relocated occupancy at the destination. King and
+  rook final squares g/f + c/d.
 - Adjacent king+rook castling swaps the pieces; the moves2 word is still
   king→rook-square and decodes unambiguously.
 - Validated against python-chess: 23,907 positions (legal move sets, perft,

@@ -470,6 +470,37 @@ mod tests {
     }
 
     #[test]
+    fn compact_witness_preserves_largest_slice_index() {
+        let mut stats = MoveStats::default();
+        assert_eq!(stats.sample_game(), None);
+        stats.record(usize::MAX - 1, usize::MAX);
+        assert_eq!(stats.sample_game(), Some(usize::MAX - 1));
+        assert_eq!(stats.sample_ply, usize::MAX);
+        stats.record(usize::MAX - 2, 1);
+        assert_eq!(stats.sample_game(), Some(usize::MAX - 2));
+        assert_eq!(stats.sample_ply, 1);
+        assert_eq!(stats.count, 2);
+    }
+
+    #[test]
+    fn one_pass_movetext_hashing_preserves_error_and_prefix_contract() {
+        let fen = start_fen();
+        for text in ["1.e4$1{book}e5*", "e4 (d4 (c4) d5) e5", "", OPERA] {
+            let bytes = parse_movetext_to_moves2(&fen, text).unwrap();
+            let words = to_words(&bytes);
+            assert_eq!(
+                replay_movetext_hashes(&fen, text).unwrap(),
+                replay_moves2_hashes(&fen, &words).unwrap()
+            );
+        }
+        for text in ["e4 nonsense", "e4 (d4 })", "e4 (d4 $)", "e4 {", "e4 (d4"] {
+            let encode = parse_movetext_to_moves2(&fen, text).unwrap_err();
+            let hash = replay_movetext_hashes(&fen, text).unwrap_err();
+            assert_eq!((encode.ply, encode.token), (hash.ply, hash.token));
+        }
+    }
+
+    #[test]
     #[cfg(target_pointer_width = "64")]
     fn witness_indices_do_not_truncate_at_u32_boundary() {
         let hi = u32::MAX as usize + 1;

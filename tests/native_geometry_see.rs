@@ -709,3 +709,54 @@ fn independent_square_see_acceptance() {
     );
     eprintln!("Independent square oracle: {} positions, {checks} threshold checks; {admissible} admissible, {negative} negative, {absent} absent",boards.len());
 }
+
+#[test]
+fn hypothetical_occupancy_matches_coordinate_oracle() {
+    // The attacker identity remains on the board, even when supplied
+    // occupancy removes an attacker. The occupancy-aware geometry wrapper
+    // additionally masks removed identities. Exercise both semantics.
+    let mut seed = 0x5c42ba19d3e7f381u64;
+    let mut next = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+    for fen in [
+        "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+        "4k3/2b5/3r4/8/2Q5/8/8/4K3 w - - 0 1",
+        "4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1",
+    ] {
+        let b = board(fen);
+        for _ in 0..48 {
+            let occupied = match next() % 4 {
+                0 => b.occupied(),
+                1 => next(),
+                2 => b.occupied() & next(),
+                _ => b.occupied() | next(),
+            };
+            for color in [Color::White, Color::Black] {
+                for raw in 0..64 {
+                    let target = Square::new(raw);
+                    let expected = (0..64)
+                        .map(Square::new)
+                        .filter(|&from| {
+                            b.piece_at(from).is_some_and(|p| {
+                                p.color == color && oracle_attacks(from, target, p, occupied)
+                            })
+                        })
+                        .fold(0, |acc, from| acc | from.bit());
+                    assert_eq!(
+                        b.attackers_to(raw, color, occupied),
+                        expected,
+                        "{fen} {target} {occupied:#x}"
+                    );
+                    assert_eq!(
+                        g::attackers_with_occupancy(&b, target, color, occupied),
+                        expected & occupied
+                    );
+                }
+            }
+        }
+    }
+}

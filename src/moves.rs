@@ -128,7 +128,6 @@ impl core::fmt::Display for Move {
             };
             return f.write_str(core::str::from_utf8(&bytes[..len]).expect("UCI is ASCII"));
         }
-
     }
 }
 

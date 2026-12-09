@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   derived caches; use explicit cache checks for cached-state comparisons.
 
 - Native slice-index counts and witnesses use usize, without silently
-  narrowing to u32. Binary formats are unchanged.
+  narrowing to u32. Use MoveStats::sample_game() for the optional game
+  witness. Binary formats are unchanged.
 
 - Remove the unused runtime attack-table builder; expose allocation-free
   blocker masks and active-backend inspection instead.
@@ -29,7 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Checked public hash indexing and move-sink capacity.
-- Explicit BMI2 target-feature boundary.
+- Explicit BMI2 target-feature boundary and compile-time consistency
+  check between generated slider tables and the selected indexer.
 - Debug replay stack expansion.
 - Chess960 castling checks original, transit and final occupancy separately.
 - FEN rejects impossible en-passant metadata and active off-home-rank
@@ -46,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the native board per game. Preserve valid-prefix statistics and
   lexicographically smallest sample witnesses.
 - Native-start replay and statistics entry points avoid FEN conversion.
+- Aggregate optional witness fits a single native word (24-byte MoveStats
+  on 64-bit targets); preserve native-width indices and minimum witnesses.
+- Movetext hash replay consumes validated SAN once without an intermediate
+  moves2 byte/word collection or a second position replay.
+- Candidate attack/SEE kernels avoid irrelevant slider work; x-ray/pin
+  queries reuse native occupancy. Exact release qualification pending.
 
 ### Packaging
 

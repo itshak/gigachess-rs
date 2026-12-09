@@ -849,7 +849,8 @@ impl Board {
         let k = sq as usize;
         let leapers = (PAWN_ATT[by.other().index()][k] & self.roles[0]
             | KNIGHT_ATT[k] & self.roles[1]
-            | KING_ATT[k] & self.roles[5]) & own;
+            | KING_ATT[k] & self.roles[5])
+            & own;
         let diagonal = self.diagonal_sliders(by.index()) & crate::bitboard::EMPTY_BISHOP_RAYS[k];
         let straight = self.orthogonal_sliders(by.index()) & crate::bitboard::EMPTY_ROOK_RAYS[k];
         let sliders = diagonal | straight;
@@ -860,7 +861,11 @@ impl Board {
         // Multiple candidates share the arithmetic attack calculation below.
         if sliders.is_power_of_two() {
             let from = sliders.trailing_zeros() as usize;
-            return if BETWEEN[k][from] & occ == 0 { leapers | sliders } else { leapers };
+            return if BETWEEN[k][from] & occ == 0 {
+                leapers | sliders
+            } else {
+                leapers
+            };
         }
         let mut result = leapers;
         if diagonal != 0 {
@@ -1410,7 +1415,6 @@ impl Board {
             } else {
                 crate::types::RANK_BB[0]
             };
-
 
             // Single pushes: north(pawns) & empty
             let single = if WHITE { unpinned << 8 } else { unpinned >> 8 } & empty;
@@ -2173,7 +2177,6 @@ impl Board {
                 if role == 5 {
                     self.set_king_index(ui, to);
                 }
-
 
                 if self.rights_raw() != 0 {
                     let old = self.rights_raw();
@@ -3119,7 +3122,6 @@ impl Board {
             }
             return Ok(undo);
         }
-
     }
     /// Applies `mv` without incremental Zobrist hash updates or checkers calculation.
     /// Clocks, turn, castling rights, en-passant, piece bitboards, and king safety
