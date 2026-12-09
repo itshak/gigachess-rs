@@ -1,0 +1,3 @@
+control a4e5b5e7e33a4f63ed13910e25bde5fdeb7592b8
+candidate 7bc0949822d3726e234fad9ef0b421fd8237826b
+Rust 1.97.1; x86_64 Linux; separate Cargo target directories; actual crate allocation accounting

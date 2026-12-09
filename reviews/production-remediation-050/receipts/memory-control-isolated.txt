@@ -1,0 +1,2 @@
+entries=17728 capacity=28672 size=32 live_bytes=1343504
+entries=1000000 capacity=1835008 size=32 live_bytes=85983248
