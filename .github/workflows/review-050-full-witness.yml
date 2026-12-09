@@ -1,0 +1,60 @@
+name: GigaChess full native output witness qualification
+on:
+  push:
+    branches: [experiment/050-full-witness]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  witness:
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [magic, pext]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d7aa8387acf9ed6e838248e6b3607b377ce652af
+          path: baseline
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+      - name: Exact untimed parity on valid historical positions
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          rustup toolchain install 1.97.1 --profile minimal
+          cp examples/native_full_witness.rs baseline/examples/
+          args=(--locked)
+          if [[ "$BACKEND" == pext ]]; then args+=(--features pext); fi
+          cargo +1.97.1 build --release "${args[@]}" --example native_full_witness
+          (cd baseline && cargo +1.97.1 build --release "${args[@]}" --example native_full_witness)
+          baseline/target/release/examples/native_full_witness > evidence/baseline.txt
+          target/release/examples/native_full_witness > evidence/candidate.txt
+          cmp evidence/baseline.txt evidence/candidate.txt
+          sha256sum evidence/baseline.txt evidence/candidate.txt
+          wc -l evidence/baseline.txt evidence/candidate.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: witness-${{ matrix.backend }}
+          path: evidence/
