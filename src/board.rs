@@ -3886,7 +3886,7 @@ impl Board {
                 return board.count_legal_moves() as u64;
             }
             let (moves, remaining) = lists.split_first_mut().expect("depth-scoped perft buffer");
-            moves.len = 0;
+            moves.clear();
             board.generate_moves_into(moves);
             let len = moves.len();
             let mut nodes = 0u64;

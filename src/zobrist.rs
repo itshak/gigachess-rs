@@ -32,11 +32,8 @@ const TURN_KEY: usize = 780;
 /// Zobrist key for a piece of `color`/`role` standing on `sq`.
 #[inline(always)]
 pub fn piece_key(color: Color, role: Role, sq: Square) -> u64 {
-    #[allow(unreachable_code)]
-    unsafe {
-        *POLYGLOT_RANDOM_ARRAY
-            .get_unchecked(PIECE_BASE + 64 * (2 * role.index() + color.index()) + sq.index())
-    }
+    assert!(sq.index() < 64, "square out of range");
+    POLYGLOT_RANDOM_ARRAY[PIECE_BASE + 64 * (2 * role.index() + color.index()) + sq.index()]
 }
 
 /// Direct equivalent of piece_key for validated internal color/role indices.
@@ -174,19 +171,20 @@ fn fixed_pawn_hash_matches_reference() {
 /// live hashing uses [`castle_file_key`], keyed by rook file (ADR-003).
 #[inline(always)]
 pub fn castle_key(right_bit: u8) -> u64 {
-    unsafe { *POLYGLOT_RANDOM_ARRAY.get_unchecked(CASTLE_BASE + right_bit as usize) }
+    assert!(right_bit < 4, "castling right out of range");
+    POLYGLOT_RANDOM_ARRAY[CASTLE_BASE + right_bit as usize]
 }
 
 /// Zobrist key for the en-passant file of `sq`.
 #[inline(always)]
 pub fn ep_key(sq: Square) -> u64 {
-    unsafe { *POLYGLOT_RANDOM_ARRAY.get_unchecked(EP_BASE + sq.file() as usize) }
+    POLYGLOT_RANDOM_ARRAY[EP_BASE + sq.file() as usize]
 }
 
 /// Turn key (XORed when White is to move).
 #[inline(always)]
 pub fn turn_key() -> u64 {
-    unsafe { *POLYGLOT_RANDOM_ARRAY.get_unchecked(TURN_KEY) }
+    POLYGLOT_RANDOM_ARRAY[TURN_KEY]
 }
 
 // -- rook-file castling keys (ADR-003, decision D2) -------------------------

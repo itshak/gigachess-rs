@@ -74,8 +74,8 @@ pub trait MoveSink {
 /// Stack buffer for materialised movegen: `MaybeUninit<Move,256>` avoids the
 /// `memset` that `ArrayVec::new()` would otherwise pay (512B, plain data).
 pub struct MoveList {
-    pub buf: [MaybeUninit<Move>; MAX_MOVES],
-    pub len: usize,
+    buf: [MaybeUninit<Move>; MAX_MOVES],
+    len: usize,
 }
 
 impl Default for MoveList {
@@ -89,10 +89,15 @@ impl MoveList {
     #[inline]
     pub fn new() -> Self {
         Self {
-            // SAFETY: array of MaybeUninit need not be initialized.
-            buf: unsafe { MaybeUninit::uninit().assume_init() },
+            buf: [MaybeUninit::uninit(); MAX_MOVES],
             len: 0,
         }
+    }
+
+    /// Discard the initialized prefix while retaining the stack buffer.
+    #[inline]
+    pub fn clear(&mut self) {
+        self.len = 0;
     }
 
     /// Drains the buffer into an `ArrayVec` for the public `legal_moves()` API.
@@ -217,47 +222,29 @@ fn emit_pairs<F: Fn(u8) -> Move>(
 
 impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
     #[inline(always)]
-    fn push_targets(&mut self, from: u8, mut targets: u64) {
-        {
-            emit_pairs(self, targets, |to| Move(from as u16 | ((to as u16) << 6)));
-            return;
-        }
-
-        #[allow(unreachable_code)]
-        let from_bits = from as u16;
-        while targets != 0 {
-            let to = pop_lsb(&mut targets);
-            unsafe { self.push_unchecked(Move(from_bits | ((to as u16) << 6))) };
-        }
+    fn push_targets(&mut self, from: u8, targets: u64) {
+        emit_pairs(self, targets, |to| Move(from as u16 | ((to as u16) << 6)));
     }
 
     #[inline(always)]
-    fn push_pawn_targets_offset(&mut self, mut targets: u64, offset: i8) {
-        {
-            emit_pairs(self, targets, |to| {
-                Move(((to as i16 - offset as i16) as u16) | ((to as u16) << 6))
-            });
-            return;
-        }
-
-        #[allow(unreachable_code)]
-        let off = offset as i16;
-        while targets != 0 {
-            let to = pop_lsb(&mut targets);
-            let from = (to as i16 - off) as u16;
-            unsafe { self.push_unchecked(Move(from | ((to as u16) << 6))) };
-        }
+    fn push_pawn_targets_offset(&mut self, targets: u64, offset: i8) {
+        emit_pairs(self, targets, |to| {
+            Move(((to as i16 - offset as i16) as u16) | ((to as u16) << 6))
+        });
     }
 
     #[inline(always)]
     fn push_pawn_promotions_offset(&mut self, mut targets: u64, offset: i8) {
-        #[allow(unreachable_code)]
+        // Check capacity before any unchecked writes; all four promotions
+        // for every target are accounted for.
+        assert!(4 * targets.count_ones() as usize <= MAX_MOVES - self.len());
         let off = offset as i16;
         while targets != 0 {
             let to = pop_lsb(&mut targets);
             let from = (to as i16 - off) as u16;
             let base = from | ((to as u16) << 6);
             for r in 1..=4u16 {
+                // SAFETY: the complete batch capacity was checked above.
                 unsafe { self.push_unchecked(Move(base | (r << 12))) };
             }
         }
@@ -265,7 +252,7 @@ impl MoveSink for arrayvec::ArrayVec<Move, MAX_MOVES> {
 
     #[inline(always)]
     fn push_one(&mut self, mv: Move) {
-        unsafe { self.push_unchecked(mv) };
+        self.push(mv);
     }
 }
 

@@ -1,3 +1,17 @@
+# 0.5.0 candidate: safety and cache contracts
+
+The move-list backing buffer and initialized length are private. Use
+new(), clear(), as_slice(), len(), is_empty() and into_arrayvec().
+Public Zobrist access validates square/right bounds. Public move sinks
+check capacity. These changes preserve legal moves, Polyglot keys,
+Board96 and moves2 representations. Explicit BMI2 target feature
+annotation isolates hardware PEXT.
+
+This is an incomplete safety candidate, not an accepted release.
+Remaining public input and cache-validity audit, feature cleanup,
+semantic equality, downstream migration, performance and actual archive
+qualification must be completed before publication.
+
 # Upgrading from 0.4.0 to 0.4.1
 
 No Board96 or moves2 conversion, API removal, or re-index is required.

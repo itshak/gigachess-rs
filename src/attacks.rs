@@ -69,6 +69,7 @@ pub fn tables() -> &'static Tables {
 
 #[cfg(target_arch = "x86_64")]
 #[inline]
+#[target_feature(enable = "bmi2")]
 unsafe fn pext(x: u64, mask: u64) -> u64 {
     std::arch::x86_64::_pext_u64(x, mask)
 }
