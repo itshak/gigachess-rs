@@ -19,6 +19,12 @@ starting state. Explicitly refresh_caches when switching from a lean lane
 to a coherent full-state lane. It does not repair omitted perft clocks.
 See [cache contract](docs/cache-contract.md).
 
+Native replay lengths, position-statistics witness indices and hash-stream
+ply numbers now use usize instead of u32. Convert fallibly only at an
+external wire boundary. The Board96 and moves2 formats are unchanged.
+New native start entry points replay_moves2_stream_from and
+position_stats_from avoid reconstructing FEN for typed starts.
+
 Check crates.io for published versions; use version-matched documentation.
 
 # Upgrading from 0.4.0 to 0.4.1

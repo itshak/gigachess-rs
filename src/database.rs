@@ -234,7 +234,10 @@ pub fn moves2_to_san_movetext(
 /// (ply = number of moves played). Hashes are the incrementally-maintained
 /// Polyglot values (O(1) per ply, Pseudo en-passant condition) — never
 /// recomputed. Returns the ply of the first illegal move on error.
-pub fn replay_moves2_hashes(start_fen: &str, words: &[u16]) -> Result<Vec<(u64, u32)>, CodecError> {
+pub fn replay_moves2_hashes(
+    start_fen: &str,
+    words: &[u16],
+) -> Result<Vec<(u64, usize)>, CodecError> {
     let mut board = crate::fen::parse_fen(start_fen).map_err(|e| CodecError {
         ply: 0,
         token: format!("bad start FEN: {}", e),
@@ -246,7 +249,7 @@ pub fn replay_moves2_hashes(start_fen: &str, words: &[u16]) -> Result<Vec<(u64, 
             ply,
             token: String::new(),
         })?;
-        out.push((board.zobrist(), (ply + 1) as u32));
+        out.push((board.zobrist(), ply + 1));
     }
     Ok(out)
 }
@@ -255,7 +258,7 @@ pub fn replay_moves2_hashes(start_fen: &str, words: &[u16]) -> Result<Vec<(u64, 
 pub fn replay_movetext_hashes(
     start_fen: &str,
     movetext: &str,
-) -> Result<Vec<(u64, u32)>, CodecError> {
+) -> Result<Vec<(u64, usize)>, CodecError> {
     let bytes = parse_movetext_to_moves2(start_fen, movetext)?;
     let words: Vec<u16> = bytes
         .chunks_exact(2)
@@ -270,12 +273,12 @@ pub struct MoveStats {
     /// Total number of times the position was reached.
     pub count: u64,
     /// Smallest (game, ply) witness, ordered lexicographically.
-    pub sample_game: Option<u32>,
-    pub sample_ply: u32,
+    pub sample_game: Option<usize>,
+    pub sample_ply: usize,
 }
 
 impl MoveStats {
-    fn record(&mut self, game: u32, ply: u32) {
+    fn record(&mut self, game: usize, ply: usize) {
         self.count += 1;
         let better = match (self.sample_game, self.sample_ply) {
             (None, _) => true,
@@ -295,13 +298,23 @@ impl MoveStats {
 /// Results are identical to a sequential reference: counts sum over all
 /// games and samples are the lexicographically smallest (game, ply).
 pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveStats> {
+    let Ok(start) = crate::fen::parse_fen(start_fen) else {
+        return HashMap::new();
+    };
+    position_stats_from(&start, games)
+}
+
+/// Aggregate from a coherent native start, preserving its explicit variant.
+/// No FEN conversion. Invalid move suffixes contribute only their valid prefix.
+/// Game and ply witnesses use native slice-index width.
+pub fn position_stats_from(start: &crate::Board, games: &[&[u16]]) -> HashMap<u64, MoveStats> {
+    let start = *start;
     #[inline]
     fn observe(
         start: crate::Board,
         mut local: HashMap<u64, MoveStats>,
         (gi, game): (usize, &&[u16]),
     ) -> HashMap<u64, MoveStats> {
-        let gi = gi as u32;
         {
             let mut board = start;
             local.entry(board.zobrist()).or_default().record(gi, 0);
@@ -312,14 +325,12 @@ pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveSta
                 local
                     .entry(board.zobrist())
                     .or_default()
-                    .record(gi, (ply + 1) as u32);
+                    .record(gi, ply + 1);
             }
         }
         local
     }
-    let Ok(start) = crate::fen::parse_fen(start_fen) else {
-        return HashMap::new();
-    };
+
     #[cfg(feature = "parallel")]
     {
         use rayon::prelude::*;
@@ -424,7 +435,7 @@ mod tests {
         assert_eq!(stream[0], (board.zobrist(), 0));
         for (i, &w) in words.iter().enumerate() {
             board.play(Move::from_word(w)).unwrap();
-            assert_eq!(stream[i + 1], (board.zobrist(), (i + 1) as u32));
+            assert_eq!(stream[i + 1], (board.zobrist(), i + 1));
             assert_eq!(stream[i + 1].0, board.zobrist_full());
         }
     }
@@ -433,6 +444,19 @@ mod tests {
     fn hash_replay_rejects_illegal_moves() {
         let words = [Move::new(crate::types::Square(0), crate::types::Square(0), None).word()];
         assert!(replay_moves2_hashes(&start_fen(), &words).is_err());
+    }
+
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn witness_indices_do_not_truncate_at_u32_boundary() {
+        let hi = u32::MAX as usize + 1;
+        let mut stats = MoveStats::default();
+        stats.record(hi + 1, hi + 1);
+        stats.record(hi, hi + 1);
+        stats.record(hi, hi);
+        assert_eq!(stats.sample_game, Some(hi));
+        assert_eq!(stats.sample_ply, hi);
+        assert_eq!(stats.count, 3);
     }
 
     #[test]
@@ -451,6 +475,7 @@ mod tests {
         assert_eq!(stats[&board.zobrist()].sample_game, Some(0));
         assert_eq!(stats[&board.zobrist()].sample_ply, 1);
         assert_eq!(stats.len(), 2);
+        assert_eq!(position_stats_from(&Board::startpos(), refs), stats);
         assert!(position_stats("bad FEN", refs).is_empty());
         assert!(position_stats(&fen, &[]).is_empty());
     }
@@ -485,12 +510,12 @@ mod tests {
         let mut seq: HashMap<u64, MoveStats> = HashMap::new();
         for (gi, game) in refs.iter().enumerate() {
             let mut board = Board::startpos();
-            seq.entry(board.zobrist()).or_default().record(gi as u32, 0);
+            seq.entry(board.zobrist()).or_default().record(gi, 0);
             for (ply, &w) in game.iter().enumerate() {
                 board.play(Move::from_word(w)).unwrap();
                 seq.entry(board.zobrist())
                     .or_default()
-                    .record(gi as u32, (ply + 1) as u32);
+                    .record(gi as u32, ply + 1);
             }
         }
         assert_eq!(par, seq);

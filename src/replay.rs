@@ -18,7 +18,7 @@ pub struct ReplayOutcome {
     /// Final zobrist hash if every move was legal, `None` otherwise.
     pub hash: Option<u64>,
     /// Number of moves successfully played before termination.
-    pub moves_played: u32,
+    pub moves_played: usize,
 }
 
 impl ReplayOutcome {
@@ -67,19 +67,25 @@ where
 
 /// Replays a single `moves2` stream from the starting position.
 pub fn replay_moves2_stream(moves: &[u16]) -> ReplayOutcome {
-    let mut board = Board::startpos();
+    replay_moves2_stream_from(&Board::startpos(), moves)
+}
+
+/// Replay a checked word slice from a caller-supplied coherent native start.
+/// No FEN conversion or allocation. Counts use native slice-index width.
+pub fn replay_moves2_stream_from(start: &Board, moves: &[u16]) -> ReplayOutcome {
+    let mut board = *start;
     for (ply, &word) in moves.iter().enumerate() {
         let mv = Move::from_word(word);
         if board.play(mv).is_err() {
             return ReplayOutcome {
                 hash: None,
-                moves_played: ply as u32,
+                moves_played: ply,
             };
         }
     }
     ReplayOutcome {
         hash: Some(board.zobrist()),
-        moves_played: moves.len() as u32,
+        moves_played: moves.len(),
     }
 }
 

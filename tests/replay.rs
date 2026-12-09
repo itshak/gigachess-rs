@@ -48,7 +48,7 @@ fn assert_batch_parity(games: &[Vec<u16>], hashes: &[u64]) {
     assert_eq!(outcomes.len(), games.len());
     for (i, outcome) in outcomes.iter().enumerate() {
         assert!(outcome.is_legal(), "game {} failed to replay", i);
-        assert_eq!(outcome.moves_played as usize, games[i].len());
+        assert_eq!(outcome.moves_played, games[i].len());
         assert_eq!(outcome.hash, Some(hashes[i]), "game {} hash mismatch", i);
     }
 }
@@ -112,6 +112,9 @@ fn single_stream_and_batch_agree() {
 #[test]
 fn zero_alloc_movegen_buffer_size() {
     // ArrayVec<Move, 256> is 512 bytes + length tag: enforce the stack budget.
-    assert_eq!(std::mem::size_of::<arrayvec::ArrayVec<Move, MAX_MOVES>>(), 516);
+    assert_eq!(
+        std::mem::size_of::<arrayvec::ArrayVec<Move, MAX_MOVES>>(),
+        516
+    );
     let _ = Board::startpos();
 }

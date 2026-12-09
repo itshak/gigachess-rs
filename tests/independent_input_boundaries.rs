@@ -141,3 +141,19 @@ fn movetext_delimiters_and_castles_are_independent() {
         );
     }
 }
+
+#[test]
+fn native_start_replay_and_stats_preserve_explicit_chess960() {
+    use gigachess::{database::position_stats_from, replay::replay_moves2_stream_from};
+    let start = parse_fen_with_variant("4k3/8/8/8/8/8/8/RK6 w A - 0 1", Variant::Chess960).unwrap();
+    let castle = Move::quiet(Square::new(1), Square::new(0)).word();
+    let words = [castle];
+    let mut expected = start;
+    expected.play(Move::from_word(castle)).unwrap();
+    let result = replay_moves2_stream_from(&start, &words);
+    assert_eq!(result.moves_played, 1);
+    assert_eq!(result.hash, Some(expected.zobrist()));
+    let stats = position_stats_from(&start, &[&words]);
+    assert_eq!(stats.len(), 2);
+    assert_eq!(stats[&expected.zobrist()].sample_ply, 1);
+}

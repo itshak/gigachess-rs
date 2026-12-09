@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Board equality compares logical position, variant and clocks rather than
   derived caches; use explicit cache checks for cached-state comparisons.
 
+- Native slice-index counts and witnesses use usize, without silently
+  narrowing to u32. Binary formats are unchanged.
+
 ### Fixed
 
 - Checked public hash indexing and move-sink capacity.
@@ -39,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Parse the shared start position once for position_stats, then copy
   the native board per game. Preserve valid-prefix statistics and
   lexicographically smallest sample witnesses.
+- Native-start replay and statistics entry points avoid FEN conversion.
 
 ### Packaging
 

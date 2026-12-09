@@ -44,8 +44,7 @@ fn real_games_exact_san_legal_and_undo() {
     let mut positions = 0;
     let mut compared = 0;
     let mut rng = 0x90abcd12abcd3456u64;
-    for line in include_str!("data/lichess-2013-01-first300.uci").lines()
-    {
+    for line in include_str!("data/lichess-2013-01-first300.uci").lines() {
         let mut g = Board::startpos();
         let mut s = Chess::default();
         for token in line.split_ascii_whitespace() {
@@ -78,9 +77,9 @@ fn real_games_exact_san_legal_and_undo() {
                 let pu = slim.make_move_perft(m);
                 same_perft_state(&full, &slim);
                 slim.unmake_move_perft(m, pu);
-                assert_eq!(slim, g);
+                assert_eq!(slim.to_board96().unwrap(), g.to_board96().unwrap());
                 full.unmake_move(m, undo);
-                assert_eq!(full, g);
+                assert_eq!(full.to_board96().unwrap(), g.to_board96().unwrap());
             }
             // Include negative legality tests; null is intentionally not in
             // the generated list, and encoded promotions are handled above.
@@ -88,7 +87,10 @@ fn real_games_exact_san_legal_and_undo() {
                 rng ^= rng << 13;
                 rng ^= rng >> 7;
                 rng ^= rng << 17;
-                let m = Move::quiet(Square::new((rng & 63) as u8), Square::new(((rng >> 6) & 63) as u8));
+                let m = Move::quiet(
+                    Square::new((rng & 63) as u8),
+                    Square::new(((rng >> 6) & 63) as u8),
+                );
                 assert_eq!(
                     g.is_legal(m),
                     legal.contains(&m.word()),
@@ -103,7 +105,7 @@ fn real_games_exact_san_legal_and_undo() {
                     if let Ok(u) = result {
                         checked.unmake_move(m, u);
                     }
-                    assert_eq!(checked, g);
+                    assert_eq!(checked.to_board96().unwrap(), g.to_board96().unwrap());
                 }
             }
             let (m, reference) = actual.expect("corpus move must exist");
@@ -423,8 +425,7 @@ fn grouped_leaf_checkers_match_independent_transitions() {
         verify(&gigachess::fen::parse_fen_allow_illegal(fen).unwrap());
     }
     let mut n = 0;
-    for line in include_str!("data/lichess-2013-01-first300.uci").lines()
-    {
+    for line in include_str!("data/lichess-2013-01-first300.uci").lines() {
         let mut b = Board::startpos();
         for token in line.split_ascii_whitespace() {
             if n % 7 == 0 {

@@ -693,7 +693,8 @@ impl Board {
     /// and rook-file castling keys as the TypeScript implementation.
     ///
     /// This reads the incrementally maintained hash; after `play_fast` or
-    /// perft-only makes, call refresh_caches before reading it. A later incremental make\n    /// cannot repair a stale hash.
+    /// perft-only makes, call refresh_caches before reading it. A later incremental make
+    /// cannot repair a stale hash.
     /// Hashing for Polyglot opening books remains intentionally unchanged.
     #[inline]
     pub fn repetition_key(&self) -> u64 {
