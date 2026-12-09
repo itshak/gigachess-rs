@@ -376,7 +376,7 @@ impl Board {
         // Stamp pieces from the 12 bitboards once (close-gap D3, task 4.1:
         // `Board` no longer stores a mailbox, so rebuild a local one in 12
         // scans instead of 64 `piece_at` scans — restores the 77ns target).
-        let mut mailbox = [u8::MAX; 64]; // u8::MAX = EMPTY sentinel
+        let mut mailbox = [0u8; 64]; // occupied squares receive final ASCII bytes
         let mut code = 0usize;
         for color in [Color::Black, Color::White] {
             for role in [
@@ -387,11 +387,12 @@ impl Board {
                 Role::Queen,
                 Role::King,
             ] {
+                let piece = PIECE_CHAR[code];
                 let mut bb = self.piece_bb(color, role);
                 while bb != 0 {
                     let sq = bb.trailing_zeros() as usize;
                     bb &= bb - 1;
-                    mailbox[sq] = code as u8;
+                    mailbox[sq] = piece;
                 }
                 code += 1;
             }
@@ -406,7 +407,9 @@ impl Board {
                 if f > next {
                     out.push(b'0' + f - next);
                 }
-                out.push(PIECE_CHAR[mailbox[rank * 8 + f as usize] as usize]);
+                let piece = mailbox[rank * 8 + f as usize];
+                debug_assert_ne!(piece, 0, "occupied square without role");
+                out.push(piece);
                 next = f + 1;
             }
             if next < 8 {

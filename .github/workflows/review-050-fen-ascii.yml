@@ -1,0 +1,61 @@
+name: GigaChess direct ASCII FEN mailbox attribution
+on:
+  push:
+    branches: [experiment/050-fen-ascii]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  attribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        backend: [magic, pext]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exact-source comparison and full output parity
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts "$RUNNER_TEMP/control"
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          lscpu > receipts/cpu.txt
+          git rev-parse HEAD > receipts/candidate.txt
+          echo 7fd3fdc50b6efbe694a3715b50a0bd905536a750 > receipts/base.txt
+          git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$RUNNER_TEMP/control"
+          git show 7fd3fdc50b6efbe694a3715b50a0bd905536a750:src/fen.rs > "$RUNNER_TEMP/control/src/fen.rs"
+          diff -ru "$RUNNER_TEMP/control/src" src > receipts/experiment.diff || test "$?" -eq 1
+          args=(--locked)
+          if [[ "$BACKEND" == pext ]]; then args+=(--features pext); fi
+          cargo +1.97.1 test --release "${args[@]}" --lib --test board96 --test chess960 --test independent_input_boundaries --test independent_archive_positions --test release_allocations
+          cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness
+          (cd "$RUNNER_TEMP/control" && cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+          "$RUNNER_TEMP/control/target/release/examples/native_full_witness" > receipts/A-witness.txt
+          target/release/examples/native_full_witness > receipts/B-witness.txt
+          cmp receipts/A-witness.txt receipts/B-witness.txt
+          sha256sum receipts/*-witness.txt
+          python scripts/prepublication-paired-gate.py --baseline "$RUNNER_TEMP/control/target/release/examples" --candidate target/release/examples --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ascii-${{ matrix.os }}-${{ matrix.backend }}
+          path: receipts/
