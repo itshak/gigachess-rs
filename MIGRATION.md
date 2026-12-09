@@ -1,20 +1,26 @@
-# 0.5.0 candidate: safety and cache contracts
+# Upgrading from 0.4.1 to 0.5.0 (candidate)
 
-Square uses checked new/try_new/from_coords; use index() instead of raw field access.
-Parallel replay is opt-in; request the parallel feature explicitly. The library
-uses std; remove unused std, simd and bitflags feature flags.
+This is a breaking Rust API/feature release; existing valid Board96 v1
+and moves2 data do not need conversion or re-indexing.
 
-The move-list backing buffer and initialized length are private. Use
-new(), clear(), as_slice(), len(), is_empty() and into_arrayvec().
-Public Zobrist access validates square/right bounds. Public move sinks
-check capacity. These changes preserve legal moves, Polyglot keys,
-Board96 and moves2 representations. Explicit BMI2 target feature
-annotation isolates hardware PEXT.
+| Before | After |
+| --- | --- |
+| Square(12) | Square::new(12) |
+| square.0 | square.index() (usize; narrow explicitly if needed) |
+| untrusted raw square | Square::try_new(raw) |
+| direct MoveList buffer / length | new, clear, len, as_slice, into_arrayvec |
+| default Rayon batch processing | features = ["parallel"] |
+| std, simd, bitflags flags | remove (std library, no such features) |
+| Board equality as cache oracle | compare hash/checkers or checked Board96 too |
 
-This is an incomplete safety candidate, not an accepted release.
-Remaining public input and cache-validity audit, feature cleanup,
-semantic equality, downstream migration, performance and actual archive
-qualification must be completed before publication.
+Checked constructors panic on invalid coordinates; try_new returns None.
+The unchecked replay routines still require validated input and coherent
+starting state. Explicitly refresh_caches when switching from a lean lane
+to a coherent full-state lane. It does not repair omitted perft clocks.
+See [cache contract](docs/cache-contract.md).
+
+0.5.0 is not yet published. Qualification must complete before the
+maintainer authorizes the release.
 
 # Upgrading from 0.4.0 to 0.4.1
 

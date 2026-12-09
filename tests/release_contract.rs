@@ -31,6 +31,8 @@ fn every_packed_word_is_checked_and_illegal_words_do_not_mutate() {
                 }
             }
             assert_eq!(b, start, "{fen} {word:04x}");
+            assert_eq!(b.zobrist(), start.zobrist(), "hash {fen} {word:04x}");
+            assert_eq!(b.checkers_bb(), start.checkers_bb(), "checkers {fen} {word:04x}");
         }
     }
 }

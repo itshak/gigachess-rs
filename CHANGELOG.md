@@ -1,11 +1,5 @@
 # Changelog
 
-## 0.4.2 (qualification candidate)
-
-- Make Rayon optional behind the default-enabled parallel feature.
-- Preserve the parallel default and serial behavior when default features are disabled.
-- Qualify dependency isolation using the actual unpacked crate and six platform jobs.
-
 All notable changes to **GigaChess** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
@@ -13,9 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.5.0] — release candidate (unpublished)
 
-## [0.4.1] - pending authorization
+### Breaking API changes
+
+- Square has a private representation; use checked new, try_new,
+  from_coords and index instead of constructing or reading its tuple field.
+- MoveList has private initialization state; use clear, len, as_slice
+  and into_arrayvec.
+- Default dependencies are serial; enable parallel explicitly for Rayon.
+  Remove unused std, simd and bitflags features.
+- Board equality compares logical position, variant and clocks rather than
+  derived caches; use explicit cache checks for cached-state comparisons.
+
+### Fixed
+
+- Checked public hash indexing and move-sink capacity.
+- Explicit BMI2 target-feature boundary.
+- Debug replay stack expansion.
+- Explicit refresh_caches validates playable state and restores hash/checkers
+  at a deliberate cache-mode boundary.
+
+### Preserved
+
+- Board96 v1 (96 bytes), moves2 (16 bits), Chess960 and existing valid
+  Polyglot/repetition keys. No binary migration for valid coherent data.
+- Native cache-skipping replay lanes and allocation-free warmed core.
+
+See [migration](MIGRATION.md) and [release qualification](docs/release-0.5.0.md).
+Performance and publication acceptance are pending exact-source CI.
+
+
+## [0.4.1] - 2026-12-07
 
 - Expose legal-only en-passant identity without generating a full move list.
 - Add square-level threshold SEE with the same capture, promotion and EP semantics as exact square SEE.

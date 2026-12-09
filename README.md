@@ -5,7 +5,7 @@
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>One of the fastest Rust chess libraries — MIT licensed.</strong><br>
+  <strong>High-performance Rust chess rules and compact replay — MIT licensed.</strong><br>
   PEXT / Fancy Magic bitboards, fast perft, 16-bit <code>moves2</code> binary replay engine, compact 96-byte positions, checked binary interchange with JavaScript, and allocation-free core move generation.
 </p>
 
@@ -22,6 +22,18 @@
 > workstations, master game indexing, and search front-ends.
 >
 > 🌐 **Looking for JavaScript or TypeScript?** Check out [**`gigachess` (JS/TS)**](https://github.com/itshak/gigachess) — a high-performance pure TypeScript chess library with chess.js/chessops-style interfaces and the same Board96 binary format. Available on [npm](https://www.npmjs.com/package/gigachess).
+
+## Release status
+
+The current published Rust crate is **0.4.1** ([crates.io](https://crates.io/crates/gigachess)).
+The **0.5.0 release candidate** addresses independent safety and cache-contract
+review findings. Parallelism becomes opt-in, square and move-list construction
+are checked, and cache-skipping lanes have an explicit restoration boundary.
+Use [the published 0.4.1 documentation](https://docs.rs/gigachess/0.4.1/gigachess/)
+for that version. No 0.5.0 publication is authorized yet.
+See [migration](MIGRATION.md) and [release qualification](docs/release-0.5.0.md).
+Historical performance results below apply only to the versions, platforms
+and workloads measured.
 
 ## Features
 
@@ -40,7 +52,7 @@
   in full-state move application, verified against the canonical startpos
   vector `0x463b96181691fc9c`.
 - **Batch replay** — `replay_moves2_batch` replays millions of stored games in
-  parallel on Rayon's work-stealing pool (see [ADR-002](openspec/adr/002-parallel-replay-with-rayon.md)).
+  in parallel with the opt-in `parallel` feature, and serially by default (see [ADR-002](openspec/adr/002-parallel-replay-with-rayon.md)).
 - **Codecs** — branchless FEN parser/formatter and a zero-allocation SAN
   parser/disambiguator; byte-identical rendering to shakmaty `SanPlus`
   (differential-tested over thousands of random games).
@@ -52,7 +64,7 @@
   that keeps standard-chess Polyglot parity ([ADR-003](openspec/adr/003-chess960-castling-hashing-and-breaking-encodings.md)).
 - **Database batch APIs** — `parse_movetext_to_moves2` (PGN import without
   intermediate strings), `moves2_to_san_movetext`, incremental
-  `replay_moves2_hashes`, and a Rayon-parallel `position_stats` builder
+  `replay_moves2_hashes`, and a `position_stats` builder (serial by default, parallel on request)
   ([MIGRATION.md](MIGRATION.md) covers adopting apps).
 - **Reachability pruning & trusted replay** — `ReachSignature` provides O(1) early-stop
   pruning for database position search based on home-rank pawn invariance, material conservation,
@@ -78,7 +90,7 @@ assert_eq!(see::evaluate_at_least(&b, Move::capture(c4, d5),
     see::MaterialValues::default(), see::ExchangeMode::Legal, 0), Some(true));
 ```
 
-Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.4.x.
+Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.5.0.
 
 ### Legal EP and threshold square SEE
 
@@ -233,19 +245,30 @@ this measured matrix, not every library, architecture or workload.
 
 ## Installation
 
-Add this to your `Cargo.toml`:
+After 0.5.0 is published, add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-gigachess = "0.4"
+gigachess = "0.5"
 ```
 
 To enable hardware BMI2 PEXT acceleration on supported x86_64 CPUs:
 
 ```toml
 [dependencies]
-gigachess = { version = "0.4", features = ["pext"] }
+gigachess = { version = "0.5", features = ["pext"] }
 ```
+
+The default graph uses only arrayvec as a normal dependency. To opt into
+Rayon batch processing:
+
+```toml
+[dependencies]
+gigachess = { version = "0.5", features = ["parallel"] }
+```
+
+Use both features if both are required. This is a std library, not a no_std
+crate. The former std, simd and bitflags flags have been removed.
 
 ## Usage
 
@@ -265,10 +288,30 @@ println!("FEN: {}", board.to_fen());
 println!("Zobrist: {:#x}", board.zobrist());
 ```
 
+## Native replay and cache contracts
+
+For untrusted moves, use checked play or replay_moves2_stream. Trusted
+make/replay methods require legal words for the exact starting position;
+they are not validation routines. A logically valid board can have stale
+derived caches when using deliberately lean make/undo lanes.
+
+- Full play/make maintains both Polyglot and checkers; hashed maintains
+  only Polyglot; checkered maintains only checkers; fast maintains neither.
+- Do not switch into a cached lane expecting it to repair a stale cache.
+  Call Board::refresh_caches() at the boundary. Perft operations also
+  skip clocks; cache restoration does not repair skipped clocks.
+- Board equality compares logical state, including clocks and variant,
+  not derived caches. It is not repetition equivalence.
+- Board96 checked encoding rejects stale/invalid state; preserve the
+  existing wire format and use direct Board96Fields for native imports.
+
+See [the detailed cache and input contract](docs/cache-contract.md).
+
 ## Testing
 
 ```bash
-cargo test                                        # unit + integration suite
+cargo test --locked --no-default-features            # default serial suite
+cargo test --locked --all-features                   # optional parallel / PEXT
 cargo test --release --test perft -- --ignored    # deep perft (d5/d6 reference counts)
 cargo test --release --test replay -- --ignored   # 100,000-game batch replay parity
 cargo test --features pext                        # PEXT code path (BMI2 CPUs)
@@ -294,7 +337,7 @@ Building a native backend or a full-stack chess application? Keep the chess rule
 
 Board96 v1 is a canonical 96-byte little-endian position format shared by GigaChess JS/TS and Rust, alongside the 16-bit `moves2` encoding. A web or desktop frontend and a Rust backend can exchange compatible positions using the checked binary codecs instead of repeatedly formatting and parsing FEN. This is a wire-format contract, not a guarantee about JavaScript object size, native memory layout, network latency or compatibility with older releases.
 
-All four projects are MIT-licensed and separately distributed. You do not need to adopt the entire stack; each package brings only its own dependencies.
+These four projects are MIT-licensed and separately distributed. You do not need to adopt the entire stack; each package brings only its own dependencies.
 
 ## Architecture
 
@@ -349,3 +392,15 @@ piece validation.
 Re-run the [Rust performance and rules audit](openspec/changes/dual-engine-hardening-20261123/research.md)
 before relying on unqualified fastest claims beyond the documented historical
 hardware and workload.
+
+## ForcePly ecosystem
+
+[ForcePly](https://github.com/forceply) develops interoperable chess infrastructure:
+[GigaChess Rust](https://github.com/itshak/gigachess-rs) and
+[TypeScript](https://github.com/itshak/gigachess) provide chess rules and compact board representations;
+[ChessDB](https://github.com/forceply/chessdb) defines shared database contracts;
+[CBVault](https://github.com/itshak/cbvault), [PlyByte](https://github.com/forceply/plybyte)
+and [ScidVault](https://github.com/forceply/scidvault) provide native database implementations
+at their respective published or development stages.
+[PlyBridge](https://github.com/itshak/plybridge) is a conversion application in development.
+Each project has independent release and qualification criteria.

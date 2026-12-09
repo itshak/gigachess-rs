@@ -1,7 +1,7 @@
 name: Prepublication chess primitive qualification
 on:
   push:
-    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, experiment/safety-review-050, main]
+    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, experiment/safety-review-050, experiment/final-release-050, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,12 +35,15 @@ jobs:
       - run: rustup toolchain install 1.97.1 --profile minimal
       - name: Independent EP, square SEE and move facts
         run: |
+          set -euo pipefail
           mkdir -p evidence
           git rev-parse HEAD > evidence/candidate.txt
           rustc +1.97.1 -vV > evidence/environment.txt
           cargo +1.97.1 test --release --locked --test repetition_parity --test native_geometry_see --test native_variant_events -- --nocapture 2>&1 | tee evidence/targeted.txt
       - name: Existing regression suites
-        run: cargo +1.97.1 test --release --locked --all-features 2>&1 | tee evidence/regression.txt
+        run: |
+          set -euo pipefail
+          cargo +1.97.1 test --release --locked --all-features 2>&1 | tee evidence/regression.txt
       - name: Serial feature boundary
         run: |
           set -euo pipefail
@@ -63,38 +66,19 @@ jobs:
             benches
             scripts
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Compare exact published 0.4.1 source and candidate
         run: |
+          set -euo pipefail
           git -C baseline rev-parse HEAD > evidence/baseline.txt
           cp examples/native_board_ab.rs examples/native_geometry_ab.rs baseline/examples/
           cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab --example prepublication_ab
           (cd baseline && cargo +1.97.1 build --locked --release --example native_board_ab --example native_geometry_ab)
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
-          for pair in baseline:1 candidate:1 candidate:2 baseline:2; do
-            side=${pair%:*}; round=${pair#*:}
-            dir=target/release/examples
-            if [[ "$side" == baseline ]]; then dir="baseline/$dir"; fi
-            "$dir/native_board_ab$ext" > "evidence/$side-core-$round.tsv"
-            "$dir/native_geometry_ab$ext" > "evidence/$side-geometry-$round.tsv"
-          done
-          for pair in baseline:2 candidate:1 candidate:2; do
-            side=${pair%:*}; round=${pair#*:}
-            diff <(cut -f1,3 evidence/baseline-core-1.tsv) <(cut -f1,3 "evidence/$side-core-$round.tsv")
-            diff <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' evidence/baseline-geometry-1.tsv) <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' "evidence/$side-geometry-$round.tsv")
-          done
-          if [[ "$RUNNER_OS" == macOS ]]; then
-            # Reverse the first order and separately measure same-binary drift.
-            for pair in candidate:3 baseline:3 baseline:4 candidate:4 baseline:5 baseline:6 candidate:5 candidate:6; do
-              side=${pair%:*}; round=${pair#*:}
-              dir=target/release/examples
-              if [[ "$side" == baseline ]]; then dir="baseline/$dir"; fi
-              "$dir/native_board_ab$ext" > "evidence/$side-core-$round.tsv"
-              "$dir/native_geometry_ab$ext" > "evidence/$side-geometry-$round.tsv"
-              diff <(cut -f1,3 evidence/baseline-core-1.tsv) <(cut -f1,3 "evidence/$side-core-$round.tsv")
-              diff <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' evidence/baseline-geometry-1.tsv) <(awk -F '\t' 'NF==5 && $1!="workload"{print $1,$4}' "evidence/$side-geometry-$round.tsv")
-            done
-          fi
+          python scripts/prepublication-paired-gate.py --baseline baseline/target/release/examples --candidate target/release/examples --ext "$ext" --evidence evidence
           "target/release/examples/prepublication_ab$ext" | tee evidence/primitives.tsv
       - uses: actions/upload-artifact@v4
         if: always()
@@ -112,6 +96,7 @@ jobs:
       - name: Verify package and unpack independently
         shell: bash
         run: |
+          set -euo pipefail
           cargo +1.97.1 package --locked
           cargo +1.97.1 package --list --locked
           mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/consumer/src"
@@ -164,9 +149,14 @@ jobs:
           cargo +1.97.1 run --release
           cargo +1.97.1 tree -e normal,build > "$RUNNER_TEMP/verified/serial-dependencies.txt"
           if grep -Eq 'rayon|crossbeam' "$RUNNER_TEMP/verified/serial-dependencies.txt"; then exit 1; fi
+          # Actual consumer MSRV: no benchmark-only dev dependencies.
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo +1.88.0 check --locked
+          cargo +1.88.0 check --features gigachess/parallel,gigachess/pext
+          cargo +1.88.0 -V > "$RUNNER_TEMP/verified/msrv.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: verified-crate-0.4.2
+          name: verified-crate-0.5.0
           path: ${{ runner.temp }}/verified/
           retention-days: 90
           if-no-files-found: error

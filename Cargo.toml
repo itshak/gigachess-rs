@@ -11,7 +11,7 @@ keywords = ["chess", "movegen", "bitboard", "pext", "zobrist"]
 categories = ["games", "algorithms", "data-structures"]
 readme = "README.md"
 # Publish code and tests, including the small CC0 regression corpus, not the historical CI archive.
-include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs", "/examples/*.rs", "/scripts/own_magics.rs", "/build.rs", "/README.md", "/docs/native-geometry-see.md", "/CHANGELOG.md", "/MIGRATION.md", "/LICENSE", "/assets/logo.png", "/Cargo.toml", "/Cargo.lock"]
+include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs", "/examples/*.rs", "/scripts/own_magics.rs", "/build.rs", "/README.md", "/docs/native-geometry-see.md", "/docs/cache-contract.md", "/docs/release-0.5.0.md", "/docs/release-process.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/MIGRATION.md", "/LICENSE", "/assets/logo.png", "/Cargo.toml", "/Cargo.lock"]
 
 [features]
 default = []
