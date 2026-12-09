@@ -1,7 +1,7 @@
 name: Prepublication chess primitive qualification
 on:
   push:
-    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, main]
+    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,9 +41,18 @@ jobs:
           cargo +1.97.1 test --release --locked --test repetition_parity --test native_geometry_see --test native_variant_events -- --nocapture 2>&1 | tee evidence/targeted.txt
       - name: Existing regression suites
         run: cargo +1.97.1 test --release --locked --all-features 2>&1 | tee evidence/regression.txt
+      - name: Serial feature boundary
+        run: |
+          set -euo pipefail
+          cargo +1.97.1 test --release --locked --no-default-features --lib
+          cargo +1.97.1 tree --locked --no-default-features -e normal,build > evidence/serial-dependencies.txt
+          if grep -Eq 'rayon|crossbeam' evidence/serial-dependencies.txt; then exit 1; fi
+          cargo +1.97.1 tree --locked -e normal,build > evidence/default-dependencies.txt
+          grep -q rayon evidence/default-dependencies.txt
+
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ad4d70bff2353e1bcab69f8e34681b4986f2a7ba
+          ref: d7aa8387acf9ed6e838248e6b3607b377ce652af
           path: baseline
           sparse-checkout: |
             src
@@ -52,7 +61,7 @@ jobs:
             benches
             scripts
           persist-credentials: false
-      - name: Compare exact published 0.4.0 source and candidate
+      - name: Compare exact published 0.4.1 source and candidate
         run: |
           git -C baseline rev-parse HEAD > evidence/baseline.txt
           cp examples/native_board_ab.rs examples/native_geometry_ab.rs baseline/examples/
@@ -104,18 +113,18 @@ jobs:
           cargo +1.97.1 package --locked
           cargo +1.97.1 package --list --locked
           mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/consumer/src"
-          cp target/package/gigachess-0.4.1.crate "$RUNNER_TEMP/verified/"
-          (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.4.1.crate > SHA256SUMS)
+          cp target/package/gigachess-0.4.2.crate "$RUNNER_TEMP/verified/"
+          (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.4.2.crate > SHA256SUMS)
           git rev-parse HEAD > "$RUNNER_TEMP/verified/commit.txt"
           # Independent clean checkout: reproduce the bytes that publication
           # will regenerate before it requests any registry credential.
           git worktree add --detach "$RUNNER_TEMP/repack" HEAD
           (cd "$RUNNER_TEMP/repack" && cargo +1.97.1 package --locked --no-verify)
-          cmp "$RUNNER_TEMP/repack/target/package/gigachess-0.4.1.crate" "$RUNNER_TEMP/verified/gigachess-0.4.1.crate"
-          tar -xOzf "$RUNNER_TEMP/verified/gigachess-0.4.1.crate" gigachess-0.4.1/.cargo_vcs_info.json | jq -e --arg sha "$(git rev-parse HEAD)" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
+          cmp "$RUNNER_TEMP/repack/target/package/gigachess-0.4.2.crate" "$RUNNER_TEMP/verified/gigachess-0.4.2.crate"
+          tar -xOzf "$RUNNER_TEMP/verified/gigachess-0.4.2.crate" gigachess-0.4.2/.cargo_vcs_info.json | jq -e --arg sha "$(git rev-parse HEAD)" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
           git worktree remove "$RUNNER_TEMP/repack" --force
-          tar -xzf "$RUNNER_TEMP/verified/gigachess-0.4.1.crate" -C "$RUNNER_TEMP/consumer"
-          cd "$RUNNER_TEMP/consumer/gigachess-0.4.1"
+          tar -xzf "$RUNNER_TEMP/verified/gigachess-0.4.2.crate" -C "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer/gigachess-0.4.2"
           test ! -f src/board.rs.bak
           cargo +1.97.1 test --locked --release --test native_geometry_see --test repetition_parity --test native_variant_events --test board96 --test null_move
           cd ..
@@ -125,7 +134,7 @@ jobs:
           version = "0.0.0"
           edition = "2021"
           [dependencies]
-          gigachess = { path = "gigachess-0.4.1", version = "=0.4.1" }
+          gigachess = { path = "gigachess-0.4.2", version = "=0.4.2" }
           MANIFEST
           cat > src/main.rs <<'RUST'
           use gigachess::{Board,Move,Square,Variant,fen::parse_fen_with_variant,see::{self,MaterialValues,ExchangeMode},move_event::{MoveEvent,MoveAction}};
@@ -143,9 +152,17 @@ jobs:
           }
           RUST
           cargo +1.97.1 run --release
+          # Check the normal graph of the actual verified archive in a
+          # fresh consumer, not this source workspace with dev dependencies.
+          cargo +1.97.1 tree -e normal,build > "$RUNNER_TEMP/verified/default-dependencies.txt"
+          grep -q rayon "$RUNNER_TEMP/verified/default-dependencies.txt"
+          sed -i 's/version = "=0.4.2"/version = "=0.4.2", default-features = false/' Cargo.toml
+          cargo +1.97.1 run --release
+          cargo +1.97.1 tree -e normal,build > "$RUNNER_TEMP/verified/serial-dependencies.txt"
+          if grep -Eq 'rayon|crossbeam' "$RUNNER_TEMP/verified/serial-dependencies.txt"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: verified-crate-0.4.1
+          name: verified-crate-0.4.2
           path: ${{ runner.temp }}/verified/
           retention-days: 90
           if-no-files-found: error

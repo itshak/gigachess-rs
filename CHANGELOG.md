@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 (qualification candidate)
+
+- Make Rayon optional behind the default-enabled parallel feature.
+- Preserve the parallel default and serial behavior when default features are disabled.
+- Qualify dependency isolation using the actual unpacked crate and six platform jobs.
+
 All notable changes to **GigaChess** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
