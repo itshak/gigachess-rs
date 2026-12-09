@@ -429,6 +429,15 @@ impl Board {
         let c = self.castling_rights();
         if c == 0 {
             out.push(b'-');
+        } else if !self.is_chess960() {
+            // A validated orthodox board can only have its original
+            // king/rook geometry for active rights. The a/h rooks are
+            // necessarily outermost, including with promoted rooks.
+            for (right, letter) in [(0, b'K'), (1, b'Q'), (2, b'k'), (3, b'q')] {
+                if c & (1 << right) != 0 {
+                    out.push(letter);
+                }
+            }
         } else {
             for color in [Color::White, Color::Black] {
                 let wk = crate::types::castle_right_bit(color, true);
