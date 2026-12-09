@@ -1,0 +1,64 @@
+name: Independent GigaChess review
+on:
+  push:
+    branches: [review/independent-final-gigachess-050]
+    paths: ['.github/workflows/independent-050.yml', 'reviews/final-independent-050/probes/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  RAYON_NUM_THREADS: 1
+jobs:
+  boundaries:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp reviews/final-independent-050/probes/boundaries.rs tests/independent.rs
+      - run: cargo test --locked --test independent
+  miri:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal --component miri
+      - run: cp reviews/final-independent-050/probes/boundaries.rs tests/independent.rs
+      - run: cargo +nightly miri test --locked --test independent initialized_prefix_survives_bulk_overflow
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15-intel, macos-15]
+        config: [magic, pext]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          git worktree add --detach old d7aa8387acf9ed6e838248e6b3607b377ce652af
+          git worktree add --detach rc 35aa42701070e6fd1204f4983448d0771aa3e2f0
+          git worktree add --detach exp 35aa42701070e6fd1204f4983448d0771aa3e2f0
+          (cd exp && python ../reviews/final-independent-050/probes/experiment.py)
+          mkdir measurements
+          git -C exp diff > measurements/experiment.patch
+          rustc +1.97.1 -vV > measurements/compiler.txt
+          if command -v lscpu >/dev/null; then lscpu > measurements/cpu.txt; elif [[ "$RUNNER_OS" = macOS ]]; then sysctl machdep.cpu > measurements/cpu.txt; else powershell -Command 'Get-CimInstance Win32_Processor | Select-Object Name,Architecture' > measurements/cpu.txt; fi
+          for tree in rc old exp; do
+            cp reviews/final-independent-050/probes/stats.rs "$tree/examples/review_stats.rs"
+            features=()
+            if [[ "$tree" != old ]]; then features+=(--features parallel); fi
+            if [[ "${{ matrix.config }}" == pext ]]; then features+=(--features pext); fi
+            (cd "$tree" && cargo +1.97.1 build --release --locked "${features[@]}" --example review_stats)
+          done
+      - run: python reviews/final-independent-050/probes/study.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stats-${{ matrix.os }}-${{ matrix.config }}
+          path: measurements/
