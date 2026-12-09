@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Native slice-index counts and witnesses use usize, without silently
   narrowing to u32. Binary formats are unchanged.
 
+- Remove the unused runtime attack-table builder; expose allocation-free
+  blocker masks and active-backend inspection instead.
+
 ### Fixed
 
 - Checked public hash indexing and move-sink capacity.

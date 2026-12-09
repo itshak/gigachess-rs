@@ -153,13 +153,12 @@ fn static_slider_exhaustive_relevant_blockers() {
         }
         a
     }
-    let tables = gigachess::attacks::tables();
     for sq in 0..64u8 {
         for diag in [false, true] {
             let mask = if diag {
-                tables.bishop.mask[sq as usize]
+                gigachess::attacks::bishop_blocker_mask(Square::new(sq))
             } else {
-                tables.rook.mask[sq as usize]
+                gigachess::attacks::rook_blocker_mask(Square::new(sq))
             };
             let mut occ = 0u64;
             loop {

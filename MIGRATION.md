@@ -243,3 +243,12 @@ parity.
 - Validated against python-chess: 23,907 positions (legal move sets, perft,
   FEN round-trips, standard-chess Polyglot hashes) via
   `scripts/diff_python_chess.py`.
+
+## Slider backend inspection
+
+The old attacks::tables(), Tables and SliderTable exposed a separate
+legacy runtime magic search that was not used by the active slider kernels.
+They are removed. Use attacks::rook_blocker_mask, bishop_blocker_mask
+and uses_hardware_pext for supported inspection without allocating tables.
+Use rook_attacks, bishop_attacks and queen_attacks for attack sets.
+There is no change to the Board96 or moves2 encoding.
