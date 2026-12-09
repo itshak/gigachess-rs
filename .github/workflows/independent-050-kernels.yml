@@ -1,0 +1,49 @@
+name: Independent exchange-plane experiment
+on:
+  push:
+    branches: [review/independent-final-gigachess-050]
+    paths: ['.github/workflows/independent-050-kernels.yml','reviews/final-independent-050/kernels/**']
+permissions:
+  contents: read
+jobs:
+  assembly:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            scripts
+            reviews/final-independent-050
+          persist-credentials: false
+      - run: |
+          mkdir receipts
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          for tree in old rc exp; do
+            mkdir "$tree"
+            sha=35aa42701070e6fd1204f4983448d0771aa3e2f0
+            if [[ "$tree" == old ]]; then sha=d7aa8387acf9ed6e838248e6b3607b377ce652af; fi
+            git archive "$sha" -- Cargo.toml Cargo.lock build.rs scripts src examples tests benches | tar -x -C "$tree"
+            cp reviews/final-independent-050/kernels/kernels.rs "$tree/examples/review_kernels.rs"
+            if [[ "$tree" == exp ]]; then (cd exp && python ../reviews/final-independent-050/kernels/see.py && cargo +1.97.1 test --release --locked --test native_geometry_see); fi
+            (cd "$tree" && cargo +1.97.1 rustc --release --locked --example review_kernels -- --emit=asm)
+            find "$tree/target" -name 'review_kernels*.s' -exec cp '{}' "receipts/$tree.s" \;
+            if [[ "$tree" != old ]]; then (cd "$tree" && cargo +1.97.1 build --release --locked --example native_geometry_ab); fi
+          done
+          sed 's/for family in ("core","geometry"):/for family in ("geometry",):/' scripts/prepublication-paired-gate.py > study.py
+          ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          python study.py --baseline rc/target/release/examples --candidate exp/target/release/examples --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exchange-${{ matrix.os }}
+          path: receipts/
