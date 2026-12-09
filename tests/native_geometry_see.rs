@@ -362,7 +362,7 @@ fn mailbox_attacked(pieces: &[Option<Piece>; 64], target: Square, color: Color) 
         .filter(|(_, p)| p.is_some())
         .fold(0, |a, (i, _)| a | 1u64 << i);
     pieces.iter().enumerate().any(|(i, p)| {
-        p.is_some_and(|p| p.color == color && oracle_attacks(Square(i as u8), target, p, occ))
+        p.is_some_and(|p| p.color == color && oracle_attacks(Square::new(i as u8), target, p, occ))
     })
 }
 fn mailbox_safe(pieces: &[Option<Piece>; 64], color: Color) -> bool {
@@ -370,7 +370,7 @@ fn mailbox_safe(pieces: &[Option<Piece>; 64], color: Color) -> bool {
         .iter()
         .position(|&p| p == Some(Piece::new(color, Role::King)))
         .unwrap();
-    !mailbox_attacked(pieces, Square(king as u8), color.other())
+    !mailbox_attacked(pieces, Square::new(king as u8), color.other())
 }
 fn mailbox_reply(
     pieces: [Option<Piece>; 64],
@@ -393,7 +393,7 @@ fn mailbox_reply(
         let Some(p) = *p else {
             continue;
         };
-        if p.color != side || !oracle_attacks(Square(i as u8), target, p, occ) {
+        if p.color != side || !oracle_attacks(Square::new(i as u8), target, p, occ) {
             continue;
         }
         let promotions = [Role::Queen, Role::Rook, Role::Bishop, Role::Knight];
@@ -427,7 +427,7 @@ fn independent_mailbox_exchange_modes() {
         "4k3/8/8/8/8/4r3/4p3/4K3 w - - 0 1",
     ] {
         let b = board(fen);
-        let pieces: [Option<Piece>; 64] = std::array::from_fn(|i| b.piece_at(Square(i as u8)));
+        let pieces: [Option<Piece>; 64] = std::array::from_fn(|i| b.piece_at(Square::new(i as u8)));
         for m in b.pseudo_legal_moves() {
             let Some(p) = pieces[m.from().index()] else {
                 continue;
@@ -536,11 +536,11 @@ fn square_threshold_matches_exact_capture_selection() {
 // Recaptures use the existing coordinate-stepped unpruned mailbox oracle.
 fn oracle_square_mailbox(b: &Board, t: Square, v: MaterialValues, mode: Mode) -> Option<i32> {
     let side = b.turn();
-    let pieces: [Option<Piece>; 64] = std::array::from_fn(|i| b.piece_at(Square(i as u8)));
+    let pieces: [Option<Piece>; 64] = std::array::from_fn(|i| b.piece_at(Square::new(i as u8)));
     let mut best: Option<i32> = None;
     for i in 0..64 {
         let Some(p) = pieces[i] else { continue };
-        let from = Square(i as u8);
+        let from = Square::new(i as u8);
         if p.color != side || !oracle_attacks(from, t, p, b.occupied()) {
             continue;
         }

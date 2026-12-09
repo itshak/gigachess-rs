@@ -47,7 +47,7 @@ fn movegen_others(board: &Board, mv: Move) -> Vec<Square> {
         if cm.promotion() != mv.promotion() {
             continue;
         }
-        if same_bb & bit(cm.from().0) == 0 {
+        if same_bb & bit(cm.from().index() as u8) == 0 {
             continue;
         }
         others.push(cm.from());
@@ -68,13 +68,13 @@ fn prefilter(board: &Board, mv: Move) -> u64 {
     let to = mv.to();
     let att = match piece.role {
         Role::Knight => KNIGHT_ATT[to.index()],
-        Role::Bishop => attacks::bishop_attacks(to.0, occ),
-        Role::Rook => attacks::rook_attacks(to.0, occ),
-        Role::Queen => attacks::queen_attacks(to.0, occ),
+        Role::Bishop => attacks::bishop_attacks(to.index() as u8, occ),
+        Role::Rook => attacks::rook_attacks(to.index() as u8, occ),
+        Role::Queen => attacks::queen_attacks(to.index() as u8, occ),
         Role::King => KING_ATT[to.index()],
         _ => 0,
     };
-    att & board.piece_bb(piece.color, piece.role) & !bit(mv.from().0)
+    att & board.piece_bb(piece.color, piece.role) & !bit(mv.from().index() as u8)
 }
 
 /// The qualifier the rendered piece move carries: the SAN of a piece move is

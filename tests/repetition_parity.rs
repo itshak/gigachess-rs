@@ -98,7 +98,7 @@ fn js_rust_shared_golden_position_keys_and_packed_moves() {
         let actual = if id == "null" {
             Move::NULL.word()
         } else {
-            Move::new(Square(from), Square(to), role).word()
+            Move::new(Square::new(from), Square::new(to), role).word()
         };
         assert_eq!(actual, expected, "{id}");
     }

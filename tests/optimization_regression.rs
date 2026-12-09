@@ -88,7 +88,7 @@ fn real_games_exact_san_legal_and_undo() {
                 rng ^= rng << 13;
                 rng ^= rng >> 7;
                 rng ^= rng << 17;
-                let m = Move::quiet(Square((rng & 63) as u8), Square(((rng >> 6) & 63) as u8));
+                let m = Move::quiet(Square::new((rng & 63) as u8), Square::new(((rng >> 6) & 63) as u8));
                 assert_eq!(
                     g.is_legal(m),
                     legal.contains(&m.word()),

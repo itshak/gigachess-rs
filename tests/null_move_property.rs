@@ -56,7 +56,7 @@ const VALIDATING: &[(&str, Validating)] = &[
 
 /// The truth about check, asked of the bitboards rather than of any cache.
 fn in_check_fresh(b: &Board) -> bool {
-    b.attackers_to(b.king_square(b.turn()).0, b.turn().other(), b.occupied()) != 0
+    b.attackers_to(b.king_square(b.turn()).index() as u8, b.turn().other(), b.occupied()) != 0
 }
 
 /// The whole position a pass is responsible for.

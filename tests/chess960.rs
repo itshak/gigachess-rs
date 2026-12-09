@@ -21,10 +21,10 @@ fn standard_rights_map_to_files_a_and_h() {
     let board = parse_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")
         .unwrap();
     assert_eq!(board.castling_rights(), 0x0F);
-    assert_eq!(board.castling_rook_square(0), Square(7)); // WK  h1
-    assert_eq!(board.castling_rook_square(1), Square(0)); // WQ  a1
-    assert_eq!(board.castling_rook_square(2), Square(63)); // BK h8
-    assert_eq!(board.castling_rook_square(3), Square(56)); // BQ a8
+    assert_eq!(board.castling_rook_square(0), Square::new(7)); // WK  h1
+    assert_eq!(board.castling_rook_square(1), Square::new(0)); // WQ  a1
+    assert_eq!(board.castling_rook_square(2), Square::new(63)); // BK h8
+    assert_eq!(board.castling_rook_square(3), Square::new(56)); // BQ a8
     assert_eq!(
         board.to_fen(),
         "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
@@ -39,19 +39,19 @@ fn chess960_shredder_fen_round_trip() {
     assert_eq!(board.to_fen(), fen);
     assert_eq!(
         board.castling_rook_square(castle_right_bit(Color::White, true)),
-        Square(5) // f1
+        Square::new(5) // f1
     );
     assert_eq!(
         board.castling_rook_square(castle_right_bit(Color::White, false)),
-        Square(2) // c1
+        Square::new(2) // c1
     );
     assert_eq!(
         board.castling_rook_square(castle_right_bit(Color::Black, true)),
-        Square(61) // f8
+        Square::new(61) // f8
     );
     assert_eq!(
         board.castling_rook_square(castle_right_bit(Color::Black, false)),
-        Square(58) // c8
+        Square::new(58) // c8
     );
 }
 
@@ -117,11 +117,11 @@ fn xfen_side_letters_for_unambiguous_960_rights() {
     // 'K' = kingside with the outermost rook (d1); 'Q' = a1.
     assert_eq!(
         board.castling_rook_square(castle_right_bit(Color::White, true)),
-        Square(3)
+        Square::new(3)
     );
     assert_eq!(
         board.castling_rook_square(castle_right_bit(Color::White, false)),
-        Square(0)
+        Square::new(0)
     );
 }
 
@@ -147,7 +147,7 @@ fn shredder_and_xfen_notations_yield_identical_rights() {
 fn castling_rights_cleared_when_rook_moves() {
     let mut board = parse_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1").unwrap();
     // Rook h1 -> h2: white kingside right gone.
-    board.play(Move::new(Square(7), Square(15), None)).unwrap();
+    board.play(Move::new(Square::new(7), Square::new(15), None)).unwrap();
     assert_eq!(board.castling_rights() & 0x01, 0);
     assert_eq!(board.castling_rights() & 0x0E, 0x0E);
     assert_eq!(board.zobrist(), board.zobrist_full());
@@ -158,25 +158,25 @@ fn adjacent_king_rook_castling_swaps_pieces() {
     // King d1, rook c1: queenside castling swaps them (Kc1, Rd1).
     let mut board = parse_fen("7k/8/8/8/8/8/8/2RKR3 w Q - 0 1").unwrap();
     let mv = castle_move(&board, false); // king d1 -> rook c1
-    assert_eq!(mv.from(), Square(3));
-    assert_eq!(mv.to(), Square(2));
+    assert_eq!(mv.from(), Square::new(3));
+    assert_eq!(mv.to(), Square::new(2));
     let undo = board.make_move_unchecked(mv);
     assert_eq!(
-        board.piece_at(Square(2)),
+        board.piece_at(Square::new(2)),
         Some(gigachess::types::Piece::new(Color::White, Role::King))
     );
     assert_eq!(
-        board.piece_at(Square(3)),
+        board.piece_at(Square::new(3)),
         Some(gigachess::types::Piece::new(Color::White, Role::Rook))
     );
     assert_eq!(board.zobrist(), board.zobrist_full());
     board.unmake_move(mv, undo);
     assert_eq!(
-        board.piece_at(Square(3)),
+        board.piece_at(Square::new(3)),
         Some(gigachess::types::Piece::new(Color::White, Role::King))
     );
     assert_eq!(
-        board.piece_at(Square(2)),
+        board.piece_at(Square::new(2)),
         Some(gigachess::types::Piece::new(Color::White, Role::Rook))
     );
     assert_eq!(board.zobrist(), board.zobrist_full());
@@ -264,7 +264,7 @@ fn board_copy_is_bit_for_bit_snapshot() {
     let snapshot = board; // Copy semantics
     let mut moved = board;
     moved
-        .play(Move::new(Square(4), Square(7), None)) // e1 -> h1: castling word
+        .play(Move::new(Square::new(4), Square::new(7), None)) // e1 -> h1: castling word
         .unwrap();
     // The copy is untouched.
     assert_eq!(snapshot.to_fen(), "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");

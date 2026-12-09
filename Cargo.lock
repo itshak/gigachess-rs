@@ -237,7 +237,6 @@ name = "gigachess"
 version = "0.5.0"
 dependencies = [
  "arrayvec",
- "bitflags",
  "cozy-chess",
  "criterion",
  "rayon",

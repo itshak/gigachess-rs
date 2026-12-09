@@ -1,5 +1,9 @@
 # 0.5.0 candidate: safety and cache contracts
 
+Square uses checked new/try_new/from_coords; use index() instead of raw field access.
+Parallel replay is opt-in; request the parallel feature explicitly. The library
+uses std; remove unused std, simd and bitflags feature flags.
+
 The move-list backing buffer and initialized length are private. Use
 new(), clear(), as_slice(), len(), is_empty() and into_arrayvec().
 Public Zobrist access validates square/right bounds. Public move sinks

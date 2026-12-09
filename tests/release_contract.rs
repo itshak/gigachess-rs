@@ -37,14 +37,14 @@ fn every_packed_word_is_checked_and_illegal_words_do_not_mutate() {
 
 #[test]
 fn checked_replay_reports_first_malformed_word() {
-    let m = Move::quiet(gigachess::Square(12), gigachess::Square(28)).word();
+    let m = Move::quiet(gigachess::Square::new(12), gigachess::Square::new(28)).word();
     for bits in 5..=15 {
         let outcome = replay_moves2_stream(&[m, 0x0934 | bits << 12]);
         assert_eq!(outcome.moves_played, 1);
         assert!(!outcome.is_legal());
     }
     let invalid_knight_promotion =
-        Move::quiet(gigachess::Square(6), gigachess::Square(21)).word() | 0x1000;
+        Move::quiet(gigachess::Square::new(6), gigachess::Square::new(21)).word() | 0x1000;
     assert_eq!(
         replay_moves2_stream(&[invalid_knight_promotion]).moves_played,
         0

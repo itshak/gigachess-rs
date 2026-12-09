@@ -8,8 +8,8 @@ use shakmaty::{san::SanPlus, CastlingSide, Chess, Color as SColor, Move as SMove
 use gigachess::{san as tsan, Board, Move, Role, Square};
 
 fn to_shakmaty(board: &Board, mv: Move) -> SMove {
-    let from = SSquare::new(u32::from(mv.from().0));
-    let to = SSquare::new(u32::from(mv.to().0));
+    let from = SSquare::new(u32::from(mv.from().index() as u8));
+    let to = SSquare::new(u32::from(mv.to().index() as u8));
     let piece = board.piece_at(mv.from()).unwrap();
     let color = match piece.color {
         gigachess::types::Color::White => SColor::White,

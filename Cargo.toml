@@ -14,15 +14,12 @@ readme = "README.md"
 include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs", "/examples/*.rs", "/scripts/own_magics.rs", "/build.rs", "/README.md", "/docs/native-geometry-see.md", "/CHANGELOG.md", "/MIGRATION.md", "/LICENSE", "/assets/logo.png", "/Cargo.toml", "/Cargo.lock"]
 
 [features]
-default = ["std", "parallel"]
+default = []
 parallel = ["dep:rayon"]
-std = []
 pext = [] # Enables hardware PEXT (BMI2) 1-cycle bitboards
-simd = [] # Enables AVX2/NEON vectorization where supported
 
 [dependencies]
 arrayvec = { version = "0.7", default-features = false }
-bitflags = { version = "2.4", optional = true }
 rayon = { version = "1.10", optional = true } # Batch-replay work-stealing thread pool (ADR-002)
 
 [profile.release]

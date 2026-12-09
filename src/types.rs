@@ -25,18 +25,26 @@ pub const fn castle_right_bit(color: Color, kingside: bool) -> u8 {
 /// A square on the board, `0..=63`, with `a1 = 0` and `h8 = 63`
 /// (little-endian rank-file mapping).
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
-pub struct Square(pub u8);
+pub struct Square(pub(crate) u8);
 
 impl Square {
     /// Constructs a square from its raw index (`0..=63`).
     #[inline]
     pub const fn new(i: u8) -> Self {
+        assert!(i < 64, "square out of range");
         Square(i)
+    }
+
+    /// Fallible construction from a raw square index.
+    #[inline]
+    pub const fn try_new(i: u8) -> Option<Self> {
+        if i < 64 { Some(Square(i)) } else { None }
     }
 
     /// Constructs a square from file (0..8, 'a'..'h') and rank (0..8, '1'..'8').
     #[inline]
     pub const fn from_coords(file: u8, rank: u8) -> Self {
+        assert!(file < 8 && rank < 8, "square coordinates out of range");
         Square(rank * 8 + file)
     }
 

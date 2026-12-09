@@ -303,7 +303,7 @@ fn a_pass_after_a_cache_free_make_is_refused_while_in_check() {
         "premise: the stale cache reads as 'not in check'"
     );
     assert!(
-        b.attackers_to(b.king_square(Color::White).0, Color::Black, b.occupied()) != 0,
+        b.attackers_to(b.king_square(Color::White).index() as u8, Color::Black, b.occupied()) != 0,
         "premise: a fresh computation says White IS in check"
     );
 

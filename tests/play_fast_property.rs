@@ -97,8 +97,8 @@ fn play_fast_produces_identical_state_across_100k_positions() {
             // Verify piece placement across all squares
             for sq in 0..64 {
                 assert_eq!(
-                    normal_board.piece_at(gigachess::Square(sq)),
-                    fast_board.piece_at(gigachess::Square(sq)),
+                    normal_board.piece_at(gigachess::Square::new(sq)),
+                    fast_board.piece_at(gigachess::Square::new(sq)),
                     "Piece mismatch at sq {} at position {}",
                     sq,
                     positions

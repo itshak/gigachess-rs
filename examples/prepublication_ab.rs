@@ -137,7 +137,7 @@ fn main() {
             .map(|b| {
                 black_box(b)
                     .legal_en_passant()
-                    .map_or(0, |s| u64::from(s.0) + 1)
+                    .map_or(0, |s| s.index() as u64 + 1)
             })
             .sum()
     };
@@ -151,7 +151,7 @@ fn main() {
                         && m.from().file() != t.file()
                         && b.piece_at(m.from()).is_some_and(|p| p.role == Role::Pawn)
                 }) {
-                    u64::from(t.0) + 1
+                    t.index() as u64 + 1
                 } else {
                     0
                 }

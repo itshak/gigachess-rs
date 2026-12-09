@@ -87,7 +87,7 @@ fn position_fingerprint(b: &Board) -> String {
 }
 
 fn checkers_are_fresh(b: &Board) -> bool {
-    b.in_check() == (b.attackers_to(b.king_square(b.turn()).0, b.turn().other(), b.occupied()) != 0)
+    b.in_check() == (b.attackers_to(b.king_square(b.turn()).index() as u8, b.turn().other(), b.occupied()) != 0)
 }
 
 // The variants are deliberately similarly named; comparing them is the test.
@@ -234,7 +234,7 @@ fn a_null_move_never_trusts_a_stale_checkers_cache() {
         }
         // `checkers` is now whatever the previous position left behind.
         let in_check = fast.attackers_to(
-            fast.king_square(fast.turn()).0,
+            fast.king_square(fast.turn()).index() as u8,
             fast.turn().other(),
             fast.occupied(),
         ) != 0;

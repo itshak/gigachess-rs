@@ -84,7 +84,7 @@ fn main() {
         boards
             .iter()
             .map(|b| {
-                g::geometric_attackers(black_box(b), Square(27), Color::White).count_ones() as u64
+                g::geometric_attackers(black_box(b), Square::new(27), Color::White).count_ones() as u64
             })
             .sum()
     });
@@ -100,14 +100,14 @@ fn main() {
     measure("xray-lines-256", 1000, || {
         boards
             .iter()
-            .map(|b| g::single_blocker_lines(black_box(b), Square(27), Color::White).len() as u64)
+            .map(|b| g::single_blocker_lines(black_box(b), Square::new(27), Color::White).len() as u64)
             .sum()
     });
     measure("see-replay-sampled-256", 100, || {
         boards
             .iter()
             .map(|b| {
-                see::evaluate_square(black_box(b), Square(27), values, ExchangeMode::Legal)
+                see::evaluate_square(black_box(b), Square::new(27), values, ExchangeMode::Legal)
                     .unwrap_or(0) as u64
             })
             .fold(0, u64::wrapping_add)
@@ -151,7 +151,7 @@ fn main() {
                         .unwrap();
                 match event.action {
                     gigachess::move_event::MoveAction::Piece { captured, to, .. } => {
-                        captured.map_or(0, |c| c.square.0 as u64 + 1) + to.0 as u64
+                        captured.map_or(0, |c| c.square.index() as u64 + 1) + to.index() as u64
                     }
                     _ => 0,
                 }
