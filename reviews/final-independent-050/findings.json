@@ -1,0 +1,361 @@
+[
+  {
+    "id": "GC050-001",
+    "title": "Chess960 castle from check",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/board.rs:1822",
+      "src/board.rs:1835",
+      "src/board.rs:3750"
+    ],
+    "root_cause": "castle_path tests the initial square with the rook on its final square. The rook can interpose after a king already in check.",
+    "evidence": "archive/exceptional.rs; run 48330401480. White b1a1 in 7k/8/8/8/8/8/8/RK5r w A - 0 1. Checked predicate accepts; generator and Shakmaty exclude.",
+    "proposed_correction": "Check initial attack using current occupancy, transit with king removed, and final king with relocated rook. The initial check alone fixed this witness.",
+    "qualification_requirements": "Run mirrored black and white fixtures across all checked paths and shared JS vectors; compare all rook/king file pairs to oracle.",
+    "downstream_impact": "Wrong game admitted by checked replay, SAN and facts on imported Chess960 positions.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Correctness repair; measure branch cost on castles.",
+    "classification": "blocking",
+    "proposal": "fix-chess960-castle-safety"
+  },
+  {
+    "id": "GC050-002",
+    "title": "Phantom en-passant capture",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/fen.rs:265",
+      "src/board.rs:3790",
+      "src/board.rs:1609",
+      "src/board96.rs:139"
+    ],
+    "root_cause": "Plain FEN admits the right rank without testing victim or target occupancy; pseudo-legality treats equality with ep as sufficient.",
+    "evidence": "probes/boundaries.rs checked_play_needs_an_ep_victim, 48327967849. In k7/8/8/6P1/8/8/8/7K w - f6 0 1, g5f6 succeeds.",
+    "proposed_correction": "Validate strict import before hashing. Guard any playable move path exposed by a deliberately permissive editor API. Keep no-adjacent-capturer valid.",
+    "qualification_requirements": "Test empty victim, wrong role/color, occupied target, pinned capturer and valid noncapturable EP against native fields and both language vectors.",
+    "downstream_impact": "Wrong position keys, illegal game accepted and inconsistent capture facts.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "No measured gain; keep check at ingress.",
+    "classification": "blocking",
+    "proposal": "unify-playable-fen-boundaries"
+  },
+  {
+    "id": "GC050-003",
+    "title": "Castling rights accepted off home rank",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/fen.rs:187",
+      "src/fen.rs:222",
+      "src/board96.rs:117"
+    ],
+    "root_cause": "Plain FEN resolves letters against the king's current rank. Board96 requires the correct home rank.",
+    "evidence": "extra/oracles.rs strict_castling_needs_back_rank, 48328658606 in debug and release. 4k3/8/8/8/8/8/4K2R/8 w H - 0 1.",
+    "proposed_correction": "Check rank for each active right, including X-FEN and Shredder-FEN paths. Use common structural validator or shared leaf predicates.",
+    "qualification_requirements": "Verify the inactive king can stand elsewhere and both home ranks work with explicit variants.",
+    "downstream_impact": "Unplayable text state can generate an off-rank castle and fail portable export.",
+    "implementation_complexity": "low",
+    "performance_benefit": "No measured gain.",
+    "classification": "blocking",
+    "proposal": "unify-playable-fen-boundaries"
+  },
+  {
+    "id": "GC050-004",
+    "title": "Odd-length moves2 silently truncates",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/database.rs:163"
+    ],
+    "root_cause": "chunks_exact(2) is consumed without checking remainder.",
+    "evidence": "probes/boundaries.rs incomplete_word_is_an_error, 48327967849. One input byte produces a successful empty game with result token.",
+    "proposed_correction": "Reject trailing partial word and report its index.",
+    "qualification_requirements": "Test lengths 0, 1, 2, 3 with valid first word and illegal first word; specify first-error precedence.",
+    "downstream_impact": "A damaged archive can be exported as apparently complete PGN.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Estimated one parity check per stream.",
+    "classification": "blocking",
+    "proposal": "validate-moves2-san-export"
+  },
+  {
+    "id": "GC050-005",
+    "title": "Exporter enters trusted formatting before checked play",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/database.rs:166",
+      "src/database.rs:180",
+      "src/san.rs:75"
+    ],
+    "root_cause": "An occupied-origin illegal word reaches a debug legality assertion before the fallible path.",
+    "evidence": "extra/oracles.rs invalid_export_input_returns_error_in_both_profiles, 48328658606. Start-position e2e5 panics in debug and returns Err in release.",
+    "proposed_correction": "Validate before using trusted suffix/body routines; reuse the one checked transition and construct error tokens lazily.",
+    "qualification_requirements": "Run debug and release with malformed words and valid golden byte-for-byte SAN, including null in check.",
+    "downstream_impact": "Fallible ingestion/export API unwinds on input in debug consumers.",
+    "implementation_complexity": "low",
+    "performance_benefit": "One speculative transition and eager error allocation can be removed on the valid path; unmeasured.",
+    "classification": "blocking",
+    "proposal": "validate-moves2-san-export"
+  },
+  {
+    "id": "GC050-006",
+    "title": "Zero-spelled castling rejected by PGN importer",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/database.rs:109",
+      "src/san.rs:278"
+    ],
+    "root_cause": "The numeric token arm consumes 0 before passing the remainder to SAN.",
+    "evidence": "probes/boundaries.rs castle_spellings_agree_at_both_entry_points, 48327967849. 0-0 gives token -0, O-O gives bytes [196,1].",
+    "proposed_correction": "Recognize castle/result spellings before numeric prefixes.",
+    "qualification_requirements": "Both sides, both colors, suffixes, attached move numbers and Chess960.",
+    "downstream_impact": "Database round-trip differs from supported SAN input contract.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Unmeasured.",
+    "classification": "blocking",
+    "proposal": "tokenize-database-movetext"
+  },
+  {
+    "id": "GC050-007",
+    "title": "PGN delimiters joined to preceding SAN",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/database.rs:80",
+      "src/database.rs:102",
+      "src/database.rs:125"
+    ],
+    "root_cause": "Token scan ends at whitespace. Variations treat brace comments specially but skip no semicolon comment state.",
+    "evidence": "probes/boundaries.rs attached_pgn_annotations_are_token_boundaries, 48327967849. e4{book} reported as offending token. Further vector e4 (d4 ; ) ignored\\n d5) e5.",
+    "proposed_correction": "Use one byte tokenizer for movenumbers, SAN, results, annotation and comment boundaries and variation depth.",
+    "qualification_requirements": "Exercise each regression independently including e4$1, braces, nesting and end-of-stream handling.",
+    "downstream_impact": "Valid compactly stored annotations prevent game ingestion.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "No performance claim; benchmark success and failure paths.",
+    "classification": "blocking",
+    "proposal": "tokenize-database-movetext"
+  },
+  {
+    "id": "GC050-008",
+    "title": "Per-workload release gates fail",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "scripts/prepublication-paired-gate.py:60",
+      ".github/workflows/prepublication-primitives.yml:78"
+    ],
+    "root_cause": "Measured adverse cells against published source. Causal contribution of bounds checks, code layout and runner scheduling varies and remains unresolved.",
+    "evidence": "evidence/current-magic.tsv maps every original cell, including A/A and intervals; paired signatures and medians recomputed from TSV. 48323361536.",
+    "proposed_correction": "Isolate retained safety costs versus layout with equal observable work and independent runner repeats. Keep the existing gate.",
+    "qualification_requirements": "Zero flagged cells at the selected exact SHA on all six release labels; qualify explicit PEXT separately.",
+    "downstream_impact": "Replay, move generation, codecs and exchange workloads show platform-dependent regressions.",
+    "implementation_complexity": "high",
+    "performance_benefit": "Observed effects reported per work item in benchmark-evidence.md.",
+    "classification": "blocking",
+    "proposal": "qualify-release-kernels"
+  },
+  {
+    "id": "GC050-009",
+    "title": "Attributed adaptations lack upstream copyright notice in archive",
+    "severity": "high",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/movegen.rs:3",
+      "src/san.rs:31",
+      "LICENSE:3",
+      "Cargo.toml:14"
+    ],
+    "root_cause": "Source explicitly credits copying/adaptation from UltraChess. Scanning all 85 archive members found no upstream copyright line.",
+    "evidence": "07fc84608c1d4921dad55f86b6f2e20369890a54fe8d65acf35a8076103b3ed7; upstream LICENSE at ddc2e95cbf9c401ef9e25534b00481a82fda0448 names Yahor Barkouski.",
+    "proposed_correction": "Inventory adapted expressions versus independent techniques and ship corresponding original license and copyright notices. Check vendored research copy separately.",
+    "qualification_requirements": "Inspect newly packaged bytes for notices and fixture provenance. Record revisions or demonstrable independent origin.",
+    "downstream_impact": "Redistribution provenance is incomplete for library and downstream users.",
+    "implementation_complexity": "low",
+    "performance_benefit": "No runtime cost expected.",
+    "classification": "blocking",
+    "proposal": "package-crate-provenance"
+  },
+  {
+    "id": "GC050-010",
+    "title": "Unbounded slice positions narrowed to u32",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/replay.rs:21",
+      "src/replay.rs:75",
+      "src/database.rs:217",
+      "src/database.rs:274"
+    ],
+    "root_cause": "Host usize lengths and indices are cast to u32 without a range check.",
+    "evidence": "Source arithmetic: (u32::MAX as u64 + 1) as u32 equals zero; the same cast is used for successful replay lengths and stored witnesses.",
+    "proposed_correction": "Use usize in native results or validate the declared u32 domain with a typed error before work. Keep wire-sized fields at serialization.",
+    "qualification_requirements": "Boundary tests on conversion helpers at 2^32-1 and 2^32 and compile external callers.",
+    "downstream_impact": "Large streams/batches can report a wrong success length, ply or witness.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "No measured speed implication.",
+    "classification": "pre-stabilization",
+    "proposal": "clarify-native-api-boundaries"
+  },
+  {
+    "id": "GC050-011",
+    "title": "Public tables() initializes a separate legacy backend",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/attacks.rs:23",
+      "src/attacks.rs:66",
+      "src/attacks.rs:223",
+      "src/attacks.rs:431"
+    ],
+    "root_cause": "The active attacks return from static paths; tables() still allocates tables and in portable mode runs a deterministic magic search.",
+    "evidence": "Trace rook_attacks/bishop_attacks unconditional returns and independent OnceLock initialization. Querying use_pext through tables() invokes the builder.",
+    "proposed_correction": "Expose a cheap backend query if needed; decide whether owned descriptors are a supported research feature. Check downstream before removal.",
+    "qualification_requirements": "Benchmark cold process first call, byte size, exhaustive subset parity; compile representative direct callers.",
+    "downstream_impact": "Startup cost and permanent memory for consumers using advertised inspection/initialization.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "Up to the extra 107648 u64 slots (861184 bytes) plus temporary search allocations avoided per initialized process; structural estimate.",
+    "classification": "pre-stabilization",
+    "proposal": "clarify-native-api-boundaries"
+  },
+  {
+    "id": "GC050-012",
+    "title": "Reparse invariant common start for each game",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/database.rs:268"
+    ],
+    "root_cause": "The per-game fold reparses FEN despite identical input and Copy Board semantics.",
+    "evidence": "probes/experiment.py and corpus/paired.py; see benchmark-evidence.md. Malformed start currently returns an empty map, illegal suffix contributes its valid prefix.",
+    "proposed_correction": "Hoist the successful parse before scheduling and copy per game. Preserve partial-prefix and minimum witness behavior.",
+    "qualification_requirements": "Default serial, optional parallel, invalid starts, empty inputs and checked output parity. Review all platform confidence intervals.",
+    "downstream_impact": "Large batch indexing pays avoidable parsing and hashing work.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Measured. See workload-specific tables; priority candidate for this release.",
+    "classification": "post-release",
+    "proposal": "reuse-batch-start-position"
+  },
+  {
+    "id": "GC050-013",
+    "title": "Exchange state rebuilt from intersected planes",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/see.rs:56",
+      "src/see.rs:190"
+    ],
+    "root_cause": "Position::from_board rebuilds six role masks and both occupancies by OR-ing the twelve color/role intersections.",
+    "evidence": "kernels/see.py and native_geometry_see against the isolated experiment. See per-workload results.",
+    "proposed_correction": "Provide one crate-private projection returning native roles and occupancies; retain all public validation and search semantics.",
+    "qualification_requirements": "Compare against RC per SEE cell, threshold and exact, run differential suite, inspect code size and non-SEE effects.",
+    "downstream_impact": "Exchange workloads repeatedly reconstruct the same compact position.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Measured per platform. See exchange evidence before selecting.",
+    "classification": "post-release",
+    "proposal": "qualify-release-kernels"
+  },
+  {
+    "id": "GC050-014",
+    "title": "Package and documentation contract incomplete",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "Cargo.toml:1",
+      "Cargo.toml:14",
+      "src/moves.rs:24",
+      "src/board.rs:1139"
+    ],
+    "root_cause": "No rust-version declared, wildcard examples include a workspace experiment, docs contain broken links and benchmark links into excluded material.",
+    "evidence": "85-file tar listing; 48328658606 rustdoc artifact has four link warnings. Packaged doctests discover zero examples. Cargo 1.88 fresh consumer passed.",
+    "proposed_correction": "Declare verified MSRV, use explicit package targets, correct links and add compilable examples that consume the actual crate.",
+    "qualification_requirements": "Repack twice, check source+hash, cargo doc with broken links denied, compile packaged targets and consumer graph.",
+    "downstream_impact": "Package users cannot rely on solver metadata or some documentation paths.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Logo is 660823 uncompressed bytes. Package-only change; no runtime effect.",
+    "classification": "pre-stabilization",
+    "proposal": "package-crate-provenance"
+  },
+  {
+    "id": "GC050-015",
+    "title": "Dormant experiments obscure stable contracts",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/board.rs:1143",
+      "src/board.rs:2368",
+      "src/moves.rs:131",
+      "src/attacks.rs:226"
+    ],
+    "root_cause": "Constant predicates, unreachable fallbacks and comments for removed layouts survive in production. Six compiler warnings accompany hosted regression runs.",
+    "evidence": "git grep for cfg!(any()), cfg!(all()) and allow(unreachable_code). Board header claims a mailbox. src/board.rs:696 contains a literal escaped newline.",
+    "proposed_correction": "Remove each proven inactive branch separately. Preserve generated results and check optimized layout before attributing performance gains.",
+    "qualification_requirements": "Check release assembly, six-platform paired cells, debug SAN stack behavior and Rustdoc. Retain a ledger to historical experiments.",
+    "downstream_impact": "Increased review effort and risk of fixing an inactive path.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "Maintainability; code-size or timing benefit must be measured.",
+    "classification": "pre-stabilization",
+    "proposal": "clarify-native-api-boundaries"
+  },
+  {
+    "id": "GC050-016",
+    "title": "Timed checksums leave work unobserved",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "examples/native_board_ab.rs:50",
+      "examples/native_board_ab.rs:62",
+      "scripts/prepublication-paired-gate.py:62"
+    ],
+    "root_cause": "The movegen workload observes legal_moves().len(); make-undo also generates moves, and transition replay reads final hashes. A checksum collision or dead store need not change these outputs.",
+    "evidence": "Compare harness body to ordered-output requirement. 300-game test has stronger semantic coverage but runs separately.",
+    "proposed_correction": "Add independent ordered lists and full coherent-state comparison outside timing; time separate count, materialize, checked replay and cache consumption paths.",
+    "qualification_requirements": "Keep current gate in addition; perform A/A under multiple code layouts and analyze per-cell changes.",
+    "downstream_impact": "Gate can measure a different quantity from downstream full materialization.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "Diagnostic improvement; no speed claim.",
+    "classification": "post-release",
+    "proposal": "qualify-release-kernels"
+  },
+  {
+    "id": "GC050-017",
+    "title": "Database APIs require text and intermediate owned collections",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "src/database.rs:196",
+      "src/database.rs:227",
+      "src/database.rs:278"
+    ],
+    "root_cause": "replay_movetext_hashes decodes, collects words, reparses the same FEN and replays. Checked callbacks on arbitrary typed starts and borrowed byte streams require adapters.",
+    "evidence": "Follow replay_movetext_hashes → parse_movetext_to_moves2 → replay_moves2_hashes. See consumer inventory.",
+    "proposed_correction": "Factor a typed Board + borrowed-stream fold; add little-endian byte iterator with odd-length error; implement owned conveniences on top, preserving cancellation.",
+    "qualification_requirements": "Parity per-ply, non-native alignment, explicit Chess960, early break and bounded RSS. Million-game memory receipts.",
+    "downstream_impact": "Drivers carry native starts and streams, especially for fused search and SAN.",
+    "implementation_complexity": "medium",
+    "performance_benefit": "One full replay and two intermediate collections avoidable in this composition; unmeasured.",
+    "classification": "post-release",
+    "proposal": "clarify-native-api-boundaries"
+  },
+  {
+    "id": "GC050-018",
+    "title": "Some undo tests lost cache coverage with logical Eq",
+    "severity": "medium",
+    "source_revision": "35aa42701070e6fd1204f4983448d0771aa3e2f0",
+    "locations": [
+      "tests/optimization_regression.rs:83",
+      "tests/release_contract.rs:102",
+      "src/board.rs:199"
+    ],
+    "root_cause": "Several original restore assertions compare Board alone; a corrupted hash or checker mask can pass. Independent suites cover some, not all, edges.",
+    "evidence": "Read assert_eq!(slim,g), assert_eq!(full,g) in real-games loop. extra/oracles.rs replaces equality with checked wire bytes for nine lanes and saturated clocks.",
+    "proposed_correction": "Use exact cache masks and recomputed keys for coherent states, promised fields only in slim lanes, and compare complete wire after matching undo.",
+    "qualification_requirements": "Run 300-game and Chess960 restore cases; inject a test-only cache error to ensure the relevant oracle fails.",
+    "downstream_impact": "Logical equality itself is correct; regression coverage controls future cache drift.",
+    "implementation_complexity": "low",
+    "performance_benefit": "Test-only.",
+    "classification": "pre-stabilization",
+    "proposal": "clarify-native-api-boundaries"
+  }
+]

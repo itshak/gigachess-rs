@@ -35,3 +35,15 @@ moves2 payloads remain compatible. See migration and cache-contract.
   Rust version and feature graph must be qualified; no API freeze yet.
 
 No publication, tag or package upload is authorized by this file.
+
+
+## Independent final review
+
+The 35aa4270 candidate failed the strict performance gate. Independent
+review independently recomputed 115 timing cells, with 40 adverse flags;
+no release acceptance. See reviews/final-independent-050/findings.json
+and the associated OpenSpec proposals. Source fixes for GC050-001 through
+GC050-007 are staged, including checked Chess960 castling, FEN metadata
+validation, malformed moves2 rejection and movetext delimiter handling.
+Tests retain the independent witnesses and exact cache/wire oracles.
+The default and PEXT comparisons remain required. No release claim.

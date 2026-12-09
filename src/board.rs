@@ -1796,9 +1796,8 @@ impl Board {
     /// all squares strictly between king and rook, the king's transit squares
     /// and both final squares empty (the king's and rook's own squares
     /// excluded), and every square on the king's path safe in the
-    /// post-castling occupancy (king removed for x-rays, rook displaced to
-    /// its final square — which also enforces the rook-not-pinned rule in
-    /// Chess960 rank-pin configurations).
+    /// appropriate occupancy: original for the start, king removed for
+    /// transit, and relocated rook/king for the destination.
     /// Returns the (king_final, rook_final) squares.
     fn castle_path(&self, right_bit: usize) -> Option<(u8, u8)> {
         let ksq = self.king_index(self.turn().index());
@@ -1817,16 +1816,25 @@ impl Board {
             return None;
         }
 
-        // King-path safety in the resulting occupancy: the king vacates its
-        // square (x-rays through it count) and the rook leaves its square and
-        // lands on `rf`.
-        let occ_after = (self.occupied() & !(bit(ksq) | bit(rook))) | bit(kf) | bit(rf);
-        let mut path = BETWEEN[ksq as usize][kf as usize] | bit(ksq) | bit(kf);
-        while path != 0 {
-            let s = pop_lsb(&mut path);
-            if self.attackers_to(s, them, occ_after) != 0 {
+        // The rook must not shield a king that was already in check.
+        // Transit uses the original rook and a vacated king square; only
+        // the destination uses the final occupancy. This also covers a
+        // stationary king or rook and king/rook swaps in Chess960.
+        let occ = self.occupied();
+        if self.attackers_to(ksq, them, occ) != 0 {
+            return None;
+        }
+        let transit_occ = occ & !bit(ksq);
+        let mut transit = BETWEEN[ksq as usize][kf as usize];
+        while transit != 0 {
+            let square = pop_lsb(&mut transit);
+            if self.attackers_to(square, them, transit_occ) != 0 {
                 return None;
             }
+        }
+        let final_occ = (occ & !(bit(ksq) | bit(rook))) | bit(kf) | bit(rf);
+        if self.attackers_to(kf, them, final_occ) != 0 {
+            return None;
         }
         Some((kf, rf))
     }
@@ -3783,7 +3791,11 @@ impl Board {
                     } else if self.occ[us.index()] & bit(to) != 0 {
                         false
                     } else {
-                        self.ep != NO_EP && to == self.ep
+                        if to != self.ep || to / 8 != if white { 5 } else { 2 } {
+                            return false;
+                        }
+                        let victim = if white { to - 8 } else { to + 8 };
+                        self.piece_bb(them, Role::Pawn) & bit(victim) != 0
                     }
                 } else {
                     false

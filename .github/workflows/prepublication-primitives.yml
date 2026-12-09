@@ -20,6 +20,9 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Enable Windows long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           sparse-checkout: |
@@ -28,10 +31,8 @@ jobs:
             examples
             benches
             scripts
-            docs
-            assets
-            openspec
           persist-credentials: false
+          sparse-checkout-cone-mode: true
       - run: rustup toolchain install 1.97.1 --profile minimal
       - name: Independent EP, square SEE and move facts
         run: |

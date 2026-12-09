@@ -47,7 +47,8 @@ fn is_result_token(tok: &[u8]) -> bool {
 /// Byte-level tokenizer: move numbers ("12." / "12..."), comments `{...}`,
 /// line comments `;`, NAGs `$n`, nested variations `(...)` and result tokens
 /// are skipped; every remaining SAN token is resolved against the current
-/// position. Invalid SAN is an error.
+/// position. Delimiters need not be separated by whitespace. Invalid SAN,
+/// unmatched braces/variations and malformed NAGs are errors.
 pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u8>, CodecError> {
     let mut board = crate::fen::parse_fen(start_fen).map_err(|e| CodecError {
         ply: 0,
@@ -58,76 +59,87 @@ pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u
     let mut i = 0usize;
     let mut ply = 0usize;
 
+    let mut depth = 0usize;
     while i < b.len() {
-        let c = b[i];
-        match c {
-            b' ' | b'\t' | b'\r' | b'\n' => i += 1,
+        match b[i] {
+            c if c.is_ascii_whitespace() => i += 1,
             b'{' => {
-                // Comment: no nesting per PGN.
+                let start = i;
+                i += 1;
                 while i < b.len() && b[i] != b'}' {
                     i += 1;
                 }
-                i += 1; // closing brace (or end)
+                if i == b.len() {
+                    return Err(CodecError {
+                        ply,
+                        token: movetext[start..].to_owned(),
+                    });
+                }
+                i += 1;
             }
             b';' => {
-                // Line comment to end of line.
-                while i < b.len() && b[i] != b'\n' {
+                while i < b.len() && !matches!(b[i], b'\n' | b'\r') {
                     i += 1;
                 }
             }
             b'(' => {
-                // Variation: skip with nesting, honoring comments inside.
-                let mut depth = 1usize;
+                depth += 1;
                 i += 1;
-                while i < b.len() && depth > 0 {
-                    match b[i] {
-                        b'(' => depth += 1,
-                        b')' => depth -= 1,
-                        b'{' => {
-                            while i < b.len() && b[i] != b'}' {
-                                i += 1;
-                            }
-                        }
-                        _ => {}
-                    }
-                    i += 1;
+            }
+            b')' => {
+                if depth == 0 {
+                    return Err(CodecError {
+                        ply,
+                        token: ")".into(),
+                    });
                 }
+                depth -= 1;
+                i += 1;
+            }
+            _ if depth != 0 => i += 1,
+            b'}' => {
+                return Err(CodecError {
+                    ply,
+                    token: "}".into(),
+                })
             }
             b'$' => {
-                // NAG: skip the token.
-                while i < b.len() && !b[i].is_ascii_whitespace() {
-                    i += 1;
-                }
-            }
-            b'.' | b'*' => {
-                i += 1;
-            }
-            b'0'..=b'9' => {
-                // Digit-led tokens are move numbers or results.
                 let start = i;
-                while i < b.len() && !b[i].is_ascii_whitespace() {
+                i += 1;
+                while i < b.len() && b[i].is_ascii_digit() {
                     i += 1;
                 }
-                if is_result_token(&b[start..i]) {
+                if i == start + 1 {
+                    return Err(CodecError {
+                        ply,
+                        token: "$".into(),
+                    });
+                }
+            }
+            b'.' | b'*' => i += 1,
+            _ => {
+                // A numeric prefix is a move number only if followed by a
+                // dot. In particular, 0-0 and 0-0-0 remain SAN tokens.
+                let start = i;
+                let mut n = i;
+                while n < b.len() && b[n].is_ascii_digit() {
+                    n += 1;
+                }
+                if n > i && b.get(n) == Some(&b'.') {
+                    i = n + 1;
+                    while b.get(i) == Some(&b'.') {
+                        i += 1;
+                    }
                     continue;
                 }
-                // Move number: consume digits and attached dots.
-                let mut j = start;
-                while j < b.len() && (b[j].is_ascii_digit() || b[j] == b'.') {
-                    j += 1;
-                }
-                i = j;
-            }
-            _ => {
-                // SAN token: whitespace-delimited (annotations +/#/!? are
-                // stripped by the SAN parser).
-                let start = i;
-                while i < b.len() && !b[i].is_ascii_whitespace() {
+                while i < b.len()
+                    && !b[i].is_ascii_whitespace()
+                    && !matches!(b[i], b'{' | b'}' | b'(' | b')' | b';' | b'$' | b'*' | b'.')
+                {
                     i += 1;
                 }
                 let tok = &b[start..i];
-                if tok.is_empty() {
-                    i += 1;
+                if is_result_token(tok) {
                     continue;
                 }
                 let san_str = core::str::from_utf8(tok).map_err(|_| CodecError {
@@ -136,16 +148,22 @@ pub fn parse_movetext_to_moves2(start_fen: &str, movetext: &str) -> Result<Vec<u
                 })?;
                 let mv = san::san_to_move(&board, san_str).ok_or_else(|| CodecError {
                     ply,
-                    token: san_str.to_string(),
+                    token: san_str.to_owned(),
                 })?;
-                out.extend_from_slice(&mv.word().to_le_bytes());
                 board.play(mv).map_err(|_| CodecError {
                     ply,
                     token: String::new(),
                 })?;
+                out.extend_from_slice(&mv.word().to_le_bytes());
                 ply += 1;
             }
         }
+    }
+    if depth != 0 {
+        return Err(CodecError {
+            ply,
+            token: "unclosed variation".into(),
+        });
     }
     Ok(out)
 }
@@ -165,26 +183,39 @@ pub fn moves2_to_san_movetext(
         token: format!("bad start FEN: {}", e),
     })?;
     let mut out = String::with_capacity(moves2.len() * 3 + 8);
-    for (i, pair) in moves2.chunks_exact(2).enumerate() {
-        let word = u16::from_le_bytes([pair[0], pair[1]]);
-        let mv = Move::from_word(word);
-        let rendered = san::move_to_san(&board, mv).ok_or(CodecError {
+    let mut pairs = moves2.chunks_exact(2);
+    for (i, pair) in pairs.by_ref().enumerate() {
+        let mv = Move::from_word(u16::from_le_bytes([pair[0], pair[1]]));
+        let before = board;
+        // Validate once before entering the trusted SAN body renderer.
+        board.play(mv).map_err(|_| CodecError {
             ply: i,
             token: mv.to_string(),
         })?;
-        if board.turn() == crate::types::Color::White {
-            out.push_str(&board.fullmove_number().to_string());
+        let mut rendered = san::move_to_san_body(&before, mv).ok_or_else(|| CodecError {
+            ply: i,
+            token: mv.to_string(),
+        })?;
+        if !mv.is_null() {
+            if let Some(suffix) = san::check_mate_suffix(&board) {
+                rendered.push(suffix);
+            }
+        }
+        if before.turn() == crate::types::Color::White {
+            out.push_str(&before.fullmove_number().to_string());
             out.push_str(". ");
         } else if i == 0 {
-            out.push_str(&board.fullmove_number().to_string());
+            out.push_str(&before.fullmove_number().to_string());
             out.push_str("... ");
         }
         out.push_str(rendered.as_str());
         out.push(' ');
-        board.play(mv).map_err(|_| CodecError {
-            ply: i,
-            token: String::new(),
-        })?;
+    }
+    if !pairs.remainder().is_empty() {
+        return Err(CodecError {
+            ply: moves2.len() / 2,
+            token: "incomplete moves2 word".into(),
+        });
     }
     if out.ends_with(' ') {
         out.pop();
@@ -314,7 +345,9 @@ pub fn position_stats(start_fen: &str, games: &[&[u16]]) -> HashMap<u64, MoveSta
         games
             .iter()
             .enumerate()
-            .fold(HashMap::new(), |local, item| observe(start_fen, local, item))
+            .fold(HashMap::new(), |local, item| {
+                observe(start_fen, local, item)
+            })
     }
 }
 

@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Checked public hash indexing and move-sink capacity.
 - Explicit BMI2 target-feature boundary.
 - Debug replay stack expansion.
+- Chess960 castling checks original, transit and final occupancy separately.
+- FEN rejects impossible en-passant metadata and active off-home-rank
+  castling rights.
+- Checked SAN export rejects malformed or incomplete moves2 words;
+  PGN movetext accepts attached annotations and zero-spelled castling.
+
 - Explicit refresh_caches validates playable state and restores hash/checkers
   at a deliberate cache-mode boundary.
 

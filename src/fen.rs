@@ -64,7 +64,9 @@ pub fn parse_fen(fen: &str) -> Result<Board, FenError> {
 /// standard-looking and castling-free positions. Plain FEN serialization
 /// cannot preserve this identity; retain the variant separately or use Board96.
 pub fn parse_fen_with_variant(fen: &str, variant: crate::Variant) -> Result<Board, FenError> {
-    parse_fen(fen)?.with_variant(variant).map_err(|e| FenError(e.to_string()))
+    parse_fen(fen)?
+        .with_variant(variant)
+        .map_err(|e| FenError(e.to_string()))
 }
 
 /// Parse a syntactically valid but potentially unreachable analysis position.
@@ -255,6 +257,14 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
                 }
                 _ => return Err(FenError("bad castling field".into())),
             };
+            let (color, home_rank) = if right < 2 {
+                (Color::White, 0)
+            } else {
+                (Color::Black, 7)
+            };
+            if board.king_square(color).rank() != home_rank || rook_sq >> 3 != home_rank {
+                return Err(FenError("castling right off home rank".into()));
+            }
             if castling & (1 << right) != 0 {
                 return Err(FenError("duplicate castling right".into()));
             }
@@ -271,6 +281,17 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
         let expected_rank = if turn == Color::White { 5 } else { 2 };
         if sq.rank() != expected_rank {
             return Err(FenError("ep square on wrong rank".into()));
+        }
+        if board.occupied() & sq.bit() != 0 {
+            return Err(FenError("occupied ep target".into()));
+        }
+        let victim = if turn == Color::White {
+            sq.0 - 8
+        } else {
+            sq.0 + 8
+        };
+        if board.piece_bb(turn.other(), Role::Pawn) & (1u64 << victim) == 0 {
+            return Err(FenError("ep target without opposing pawn".into()));
         }
         sq.0
     };
