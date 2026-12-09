@@ -6,10 +6,16 @@ fn placement(side: Color, king: usize, rooks: &[usize]) -> String {
         rank[r] = if side == Color::White { 'R' } else { 'r' };
     }
     let rank: String = rank.iter().collect();
+    // Keep the opposite king off the rook file so the exact Board96
+    // witness is a playable position, not merely an analysis setup.
+    let other_file = (0..8).find(|f| !rooks.contains(f)).unwrap();
+    let mut other = ['1'; 8];
+    other[other_file] = if side == Color::White { 'k' } else { 'K' };
+    let other: String = other.iter().collect();
     if side == Color::White {
-        format!("4k3/8/8/8/8/8/8/{rank}")
+        format!("{other}/8/8/8/8/8/8/{rank}")
     } else {
-        format!("{rank}/8/8/8/8/8/8/4K3")
+        format!("{rank}/8/8/8/8/8/8/{other}")
     }
 }
 #[test]
