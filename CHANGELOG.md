@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.5.0] — release candidate (unpublished)
+## [0.5.0]
 
 ### Breaking API changes
 
@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Native cache-skipping replay lanes and allocation-free warmed core.
 
 See [migration](MIGRATION.md) and [release qualification](docs/release-0.5.0.md).
-Performance and publication acceptance are pending exact-source CI.
+See the exact-source qualification receipts linked from the release.
 
 
 ## [0.4.1] - 2026-12-07

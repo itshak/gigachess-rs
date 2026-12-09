@@ -107,3 +107,52 @@ fn js_v060_shared_replay_state_vectors() {
         assert_eq!(b, start);
     }
 }
+
+#[test]
+fn cache_lane_restore_matches_coherent_board() {
+    let mut coherent = Board::startpos();
+    let mut hashed = coherent;
+    let mut checkered = coherent;
+    let mut fast = coherent;
+    for san in ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6", "Qxf7#"] {
+        let mv = gigachess::san::san_to_move(&coherent, san).unwrap();
+        coherent.play(mv).unwrap();
+        hashed.play_hashed(mv).unwrap();
+        checkered.play_checkered(mv).unwrap();
+        fast.play_fast(mv).unwrap();
+        assert_eq!(hashed.zobrist(), coherent.zobrist());
+        assert_eq!(checkered.checkers_bb(), coherent.checkers_bb());
+        for mut b in [hashed, checkered, fast] {
+            assert_eq!(b, coherent);
+            b.refresh_caches().unwrap();
+            assert_eq!(b.to_board96().unwrap(), coherent.to_board96().unwrap());
+        }
+    }
+}
+
+#[test]
+fn move_sink_capacity_preserves_initialized_prefix() {
+    use gigachess::movegen::{MoveList, MoveSink, MAX_MOVES};
+    let m = Board::startpos().legal_moves()[0];
+    let mut list = MoveList::new();
+    for _ in 0..MAX_MOVES {
+        list.push_one(m);
+    }
+    assert_eq!(list.len(), MAX_MOVES);
+    assert!(list.as_slice().iter().all(|&word| word == m));
+    let vec = list.into_arrayvec();
+    assert_eq!(vec.len(), MAX_MOVES);
+    assert!(vec.iter().all(|&word| word == m));
+}
+
+#[test]
+#[should_panic]
+fn arrayvec_sink_refuses_capacity_exhaustion() {
+    use gigachess::movegen::{MoveSink, MAX_MOVES};
+    let m = Board::startpos().legal_moves()[0];
+    let mut list = arrayvec::ArrayVec::<Move, MAX_MOVES>::new();
+    for _ in 0..MAX_MOVES {
+        list.push_one(m);
+    }
+    list.push_one(m);
+}

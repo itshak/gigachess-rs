@@ -2719,10 +2719,9 @@ impl Board {
 
     /// Slim perft path — like `ultrachess/position.rs:389` `Safe only for perft`.
     ///
-    /// Skips `zobrist` XORs, `history_hashes` push, `halfmove`/`fullmove` clock
-    /// maintenance and `checkers` refresh (perft generation recomputes `checkers`
-    /// via `attackers_to` from scratch, so the cache is not needed). `PERFT`
-    /// uses this path; UI/search use the caching `make_move_unchecked` path.
+    /// Skips hash and clock maintenance, but maintains checkers for the
+    /// public perft lane. Private perft kernels may skip checkers too.
+    /// Use full-state play/make for coherent position storage.
     /// `unmake_move_perft` must be paired with this.
     #[inline(always)]
     pub fn make_move_perft(&mut self, mv: Move) -> Undo {

@@ -77,6 +77,14 @@ jobs:
           test "$(cat commit.txt)" = "$SOURCE"
           sha256sum --check SHA256SUMS
           tar -xOzf "gigachess-$VERSION.crate" "gigachess-$VERSION/.cargo_vcs_info.json" | jq -e --arg sha "$SOURCE" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
+      - name: Reproduce and dry-run without registry credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.97.1 --profile minimal
+          cargo +1.97.1 package --locked
+          cmp "target/package/gigachess-$VERSION.crate" "$RUNNER_TEMP/verified/gigachess-$VERSION.crate"
+          cargo +1.97.1 publish --locked --dry-run
       - uses: actions/upload-artifact@v4
         with:
           name: authorized-verified-crate

@@ -25,12 +25,10 @@
 
 ## Release status
 
-The current published Rust crate is **0.4.1** ([crates.io](https://crates.io/crates/gigachess)).
-The **0.5.0 release candidate** addresses independent safety and cache-contract
-review findings. Parallelism becomes opt-in, square and move-list construction
-are checked, and cache-skipping lanes have an explicit restoration boundary.
-Use [the published 0.4.1 documentation](https://docs.rs/gigachess/0.4.1/gigachess/)
-for that version. No 0.5.0 publication is authorized yet.
+This documentation describes **GigaChess 0.5.0**, including the breaking
+square and move-list safety changes, opt-in parallelism and explicit cache
+restoration boundary. Check [crates.io](https://crates.io/crates/gigachess)
+for available releases. For 0.4.1 use its [versioned documentation](https://docs.rs/gigachess/0.4.1/gigachess/).
 See [migration](MIGRATION.md) and [release qualification](docs/release-0.5.0.md).
 Historical performance results below apply only to the versions, platforms
 and workloads measured.
@@ -245,7 +243,7 @@ this measured matrix, not every library, architecture or workload.
 
 ## Installation
 
-After 0.5.0 is published, add this to your `Cargo.toml`:
+For the 0.5 release family, add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]

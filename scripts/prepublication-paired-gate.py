@@ -2,6 +2,7 @@
 """Exact-signature, per-workload paired release gate. No tolerance or averaging."""
 import argparse
 import json
+import math
 import pathlib
 import random
 import statistics
@@ -30,7 +31,7 @@ def measure(arm,family,block):
     result={}
     for line in out.splitlines():
         row=line.split("\t")
-        if row[0]=="workload":continue
+        if row[0]=="workload" or line.startswith("#"):continue
         if family=="core":
             assert len(row)==4,row
             name,median,signature,samples=row
@@ -39,7 +40,7 @@ def measure(arm,family,block):
             name,_,median,signature,samples=row
         assert name not in result
         value=float(median)
-        assert value>0
+        assert math.isfinite(value) and value>0
         result[name]=(value,signature)
     assert result
     return result

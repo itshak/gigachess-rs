@@ -1,4 +1,4 @@
-# Native geometry and local exchange queries (experimental)
+# Native geometry and local exchange queries
 Baseline: fdd65da2f44cd65798faf22341f8a1ae47d26976 (0.3.1, null-move numbering correction).
 No changes to Board96 or moves2. All squares use a1=0; Role order P,N,B,R,Q,K.
 ## Geometry
@@ -23,7 +23,11 @@ Rust is first. JS already has attackersTo, rookAttacks, bishopAttacks, queenAtta
 
 Shared conformance fixtures: tests/data/native-geometry-v1.tsv and tests/data/native-geometry-see-v1.tsv. These use FEN, canonical a1=0 bitboards and moves2 words, explicit color names and expected outcomes for both exchange modes. Port these unchanged; account for any JS color enum representation differences at the boundary. No JS/Swift production API changes are included in this Rust candidate. Avoid exposing a subtly different SEE approximation under the same name.
 ## Qualification and release
-Candidate is experimental until six-platform independent tests, existing regression suites and pinned paired ABBA measurements are accepted. New primitive timings are absolute (the baseline lacks the API). Existing workloads are identical baseline/candidate. No performance claim until results are available. After downstream API review and owner approval, merge then publish a new additive feature release (recommended 0.4.0, owner decides), update pinned downstream dependencies, then qualify and release JS/Swift counterparts separately if needed.
+Geometry and SEE shipped in 0.4.0; the legal-EP and square-threshold
+additions shipped in 0.4.1. The original measurements above are historical
+and not new 0.5.0 benchmark claims. See the version-matched
+[0.5.0 release qualification](release-0.5.0.md). JavaScript and Swift
+counterparts have independent releases.
 
 ## Downstream integration examples
 
@@ -137,7 +141,7 @@ castling geometry, not reject merely because legacy inference returned true.
 Swift can expose explicit variant through its Rust FFI or existing checked
 Board96 payload constructor. No wire bump is required.
 
-## Additive pre-publication primitives (0.4.1 candidate)
+## Additive primitives (introduced in 0.4.1)
 
 `Board::legal_en_passant()` returns the stored target only if at least
 one legal capture exists. It reuses the repetition-key legality path,

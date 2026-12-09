@@ -1,4 +1,4 @@
-# Upgrading from 0.4.1 to 0.5.0 (candidate)
+# Upgrading from 0.4.1 to 0.5.0
 
 This is a breaking Rust API/feature release; existing valid Board96 v1
 and moves2 data do not need conversion or re-indexing.
@@ -19,8 +19,7 @@ starting state. Explicitly refresh_caches when switching from a lean lane
 to a coherent full-state lane. It does not repair omitted perft clocks.
 See [cache contract](docs/cache-contract.md).
 
-0.5.0 is not yet published. Qualification must complete before the
-maintainer authorizes the release.
+Check crates.io for published versions; use version-matched documentation.
 
 # Upgrading from 0.4.0 to 0.4.1
 

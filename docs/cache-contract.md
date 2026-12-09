@@ -16,9 +16,10 @@ when using FEN; FEN alone cannot distinguish all Chess960 positions.
 | play_hashed / make_move_hashed | maintained | not maintained | maintained |
 | play_checkered / make_move_checkered | not maintained | maintained | maintained |
 | play_fast / make_move_fast | not maintained | not maintained | maintained |
-| make_move_perft | not maintained | not maintained | not maintained |
+| make_move_perft | not maintained | maintained | not maintained |
 
-Null transitions and paired undo must follow their documented lane.
+The public perft make maintains checkers; internal perft kernels may skip
+that cache as well. Null transitions and paired undo must follow their documented lane.
 Use matched make/undo on the same position and move. Cached lanes assume
 their input caches are coherent; an incremental update is not a repair.
 refresh_caches validates logical state and recomputes both derived caches;
