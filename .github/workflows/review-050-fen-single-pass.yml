@@ -50,6 +50,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
           mkdir -p "$scratch/control"
           git archive HEAD -- Cargo.toml Cargo.lock build.rs scripts src tests examples benches | tar -x -C "$scratch/control"
+          git fetch --no-tags --depth=1 origin 251be2479f586ce07c5610fd2e8c8f65f30ea809
           git show 251be2479f586ce07c5610fd2e8c8f65f30ea809:src/fen.rs > "$scratch/control/src/fen.rs"
           diff -ru "$scratch/control/src" src > receipts/experiment.diff || test "$?" -eq 1
           args=(--locked)
