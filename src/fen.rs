@@ -154,24 +154,24 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
     //    `rooks.leading_zeros` per `KQkq` letter on `M1` `ARM`).
     let mut castling = 0u8;
     let mut castle_rook_sq = [0u8; 4];
-    let is_standard_king =
-        board.king_square(Color::White).0 == 4 && board.king_square(Color::Black).0 == 60;
-    let is_standard_castling_field = castling_field
-        .bytes()
-        .all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
-    let use_fast_standard = is_standard_king
-        && is_standard_castling_field
-        && castling_field.bytes().all(|b| {
-            let (color, sq) = match b {
-                b'K' => (Color::White, 7),
-                b'Q' => (Color::White, 0),
-                b'k' => (Color::Black, 63),
-                b'q' => (Color::Black, 56),
-                _ => return true,
-            };
-            board.piece_bb(color, Role::Rook) & (1u64 << sq) != 0
-        });
     if castling_field != "-" {
+        let is_standard_king =
+            board.king_square(Color::White).0 == 4 && board.king_square(Color::Black).0 == 60;
+        let is_standard_castling_field = castling_field
+            .bytes()
+            .all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
+        let use_fast_standard = is_standard_king
+            && is_standard_castling_field
+            && castling_field.bytes().all(|b| {
+                let (color, sq) = match b {
+                    b'K' => (Color::White, 7),
+                    b'Q' => (Color::White, 0),
+                    b'k' => (Color::Black, 63),
+                    b'q' => (Color::Black, 56),
+                    _ => return true,
+                };
+                board.piece_bb(color, Role::Rook) & (1u64 << sq) != 0
+            });
         for b in castling_field.bytes() {
             let (right, rook_sq) = match b {
                 b'K' | b'Q' | b'k' | b'q' => {
@@ -257,13 +257,17 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
                 }
                 _ => return Err(FenError("bad castling field".into())),
             };
-            let (color, home_rank) = if right < 2 {
-                (Color::White, 0)
-            } else {
-                (Color::Black, 7)
-            };
-            if board.king_square(color).rank() != home_rank || rook_sq >> 3 != home_rank {
-                return Err(FenError("castling right off home rank".into()));
+            // The orthodox fast path has already established both king
+            // home squares and the exact corner rook for this right.
+            if !use_fast_standard {
+                let (color, home_rank) = if right < 2 {
+                    (Color::White, 0)
+                } else {
+                    (Color::Black, 7)
+                };
+                if board.king_square(color).rank() != home_rank || rook_sq >> 3 != home_rank {
+                    return Err(FenError("castling right off home rank".into()));
+                }
             }
             if castling & (1 << right) != 0 {
                 return Err(FenError("duplicate castling right".into()));

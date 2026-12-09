@@ -1,0 +1,94 @@
+name: GigaChess final bounded optimization and database workloads
+on:
+  push:
+    branches: [experiment/050-last-pass]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  final-attempt:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            backend: magic
+          - os: ubuntu-24.04
+            backend: pext
+          - os: ubuntu-24.04-arm
+            backend: magic
+          - os: windows-2025
+            backend: pext
+          - os: macos-26
+            backend: magic
+          - os: macos-15-intel
+            backend: pext
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable Windows long paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare final candidate and published baseline on real game corpora
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          git rev-parse HEAD > receipts/candidate.txt
+          echo 251be2479f586ce07c5610fd2e8c8f65f30ea809 > receipts/control.txt
+          echo d7aa8387acf9ed6e838248e6b3607b377ce652af > receipts/published.txt
+          scratch="$RUNNER_TEMP"
+          if [[ "$RUNNER_OS" == Windows ]]; then scratch=$(cygpath -u "$scratch"); fi
+          mkdir -p "$scratch/control" "$scratch/published"
+          git fetch --no-tags --depth=1 origin 251be2479f586ce07c5610fd2e8c8f65f30ea809
+          git fetch --no-tags --depth=1 origin d7aa8387acf9ed6e838248e6b3607b377ce652af
+          git archive 251be2479f586ce07c5610fd2e8c8f65f30ea809 | tar -x -C "$scratch/control"
+          git archive d7aa8387acf9ed6e838248e6b3607b377ce652af | tar -x -C "$scratch/published"
+          for arm in control published; do
+            cp examples/final_database_workload.rs "$scratch/$arm/examples/"
+            cp examples/native_board_ab.rs examples/native_geometry_ab.rs examples/native_full_witness.rs "$scratch/$arm/examples/"
+          done
+          # Only adapt the public witness accessor to the historical API.
+          python -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); s=p.read_text(); assert s.count("stat.sample_game()")==1; p.write_text(s.replace("stat.sample_game()","stat.sample_game"))' "$scratch/published/examples/final_database_workload.rs"
+          args=(--locked)
+          if [[ "$BACKEND" == pext ]]; then args+=(--features pext); fi
+          cargo +1.97.1 test --release "${args[@]}" --lib --test fen_castling_admission --test board96 --test chess960 --test independent_input_boundaries --test perft_count_oracle --test release_allocations
+          cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness
+          (cd "$scratch/control" && cargo +1.97.1 build --release "${args[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          mkdir -p "$scratch/core-control" "$scratch/core-candidate"
+          for name in native_board_ab native_geometry_ab native_full_witness; do
+            cp "$scratch/control/target/release/examples/$name$ext" "$scratch/core-control/"
+            cp "target/release/examples/$name$ext" "$scratch/core-candidate/"
+          done
+          "$scratch/core-control/native_full_witness$ext" > receipts/A-witness.txt
+          "$scratch/core-candidate/native_full_witness$ext" > receipts/B-witness.txt
+          cmp receipts/A-witness.txt receipts/B-witness.txt
+          # Match Rayon worker budget in both revisions. 0.4.1 requires Rayon,
+          # while 0.5 opts into it. No default-vs-parallel comparison.
+          cargo +1.97.1 build --release "${args[@]}" --features parallel --example final_database_workload
+          (cd "$scratch/control" && cargo +1.97.1 build --release "${args[@]}" --features parallel --example final_database_workload)
+          (cd "$scratch/published" && cargo +1.97.1 build --release "${args[@]}" --example final_database_workload)
+          python scripts/final-database-paired.py --published "$scratch/published/target/release/examples" --control "$scratch/control/target/release/examples" --candidate target/release/examples --ext "$ext" --evidence receipts
+          python scripts/prepublication-paired-gate.py --baseline "$scratch/core-control" --candidate "$scratch/core-candidate" --ext "$ext" --evidence receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-attempt-${{ matrix.os }}-${{ matrix.backend }}
+          path: receipts/
