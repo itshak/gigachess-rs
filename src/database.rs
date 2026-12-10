@@ -165,10 +165,8 @@ fn visit_movetext(
                     ply,
                     token: san_str.to_owned(),
                 })?;
-                board.play(mv).map_err(|_| CodecError {
-                    ply,
-                    token: String::new(),
-                })?;
+                // san_to_move has checked legality on this exact, unmodified board.
+                board.make_move_unchecked(mv);
                 ply += 1;
                 visit(&board, mv, ply);
             }
