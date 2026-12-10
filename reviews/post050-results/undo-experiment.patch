@@ -1,0 +1,27 @@
+--- a/src/board.rs
++++ b/src/board.rs
+@@ -3033,14 +3033,12 @@
+             return;
+         }
+ 
+-        let moved = self.piece_code_at_color(to, us);
+-        debug_assert_ne!(moved, EMPTY, "unmake_move on empty destination");
++        let role = self.role_at_occupied(to, us) as usize;
+ 
+         if mv.promotion().is_none()
+-            && !(moved % 6 == Role::King as u8 && (to & 7).abs_diff(from & 7) == 2)
++            && !(role == Role::King.index() && (to & 7).abs_diff(from & 7) == 2)
+         {
+             let ui = us.index();
+-            let role = (moved % 6) as usize;
+             let delta = bit(from) ^ bit(to);
+ 
+             self.bb_toggle(ui, role, delta);
+@@ -3072,6 +3070,7 @@
+             self.halfmove = undo.halfmove;
+             return;
+         }
++        let moved = us as u8 * 6 + role as u8;
+         self.remove_piece(to, moved);
+         match mv.promotion() {
+             Some(_) => self.put_piece(from, Piece::new(us, Role::Pawn).code()),
