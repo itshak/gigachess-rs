@@ -1,7 +1,7 @@
 // FEN parsing and formatting.
 //
-// The parser uses a flat ASCII lookup (single `match` on the piece byte —
-// branch-predictor friendly) and validates geometry before constructing the
+// The parser maps each ASCII piece byte directly to its board code
+// and validates geometry before constructing the
 // position. The formatter is the exact inverse.
 //
 // SPDX-License-Identifier: MIT
@@ -20,37 +20,17 @@ impl core::fmt::Display for FenError {
 }
 impl std::error::Error for FenError {}
 
-/// ASCII lookup: FEN piece byte -> (color, role).
-#[inline]
-fn piece_from_byte(b: u8) -> Option<(Color, Role)> {
-    match b {
-        b'P' => Some((Color::White, Role::Pawn)),
-        b'N' => Some((Color::White, Role::Knight)),
-        b'B' => Some((Color::White, Role::Bishop)),
-        b'R' => Some((Color::White, Role::Rook)),
-        b'Q' => Some((Color::White, Role::Queen)),
-        b'K' => Some((Color::White, Role::King)),
-        b'p' => Some((Color::Black, Role::Pawn)),
-        b'n' => Some((Color::Black, Role::Knight)),
-        b'b' => Some((Color::Black, Role::Bishop)),
-        b'r' => Some((Color::Black, Role::Rook)),
-        b'q' => Some((Color::Black, Role::Queen)),
-        b'k' => Some((Color::Black, Role::King)),
-        _ => None,
+/// Piece codes use the same order as the board's occupancy and role planes.
+const FEN_PIECE: [u8; 256] = {
+    let mut codes = [u8::MAX; 256];
+    let pieces = b"pnbrqkPNBRQK";
+    let mut i = 0;
+    while i < pieces.len() {
+        codes[pieces[i] as usize] = i as u8;
+        i += 1;
     }
-}
-
-/// FEN byte for a piece (uppercase for White, lowercase for Black).
-#[inline]
-#[allow(dead_code)]
-fn byte_from_piece(p: Piece) -> u8 {
-    let c = p.role.char_upper() as u8;
-    if p.color == Color::White {
-        c
-    } else {
-        c + 32
-    }
-}
+    codes
+};
 
 /// Parses a FEN string into a validated [`Board`] — `split_ascii_whitespace`
 /// + `chars` direct (no `Vec` alloc) like `ultrachess` `144ns` path.
@@ -125,11 +105,10 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
             return Err(FenError(format!("position {file},{rank} out of range")));
         }
 
-        let code = {
-            let piece = piece_from_byte(b)
-                .ok_or_else(|| FenError(format!("bad piece char {}", b as char)))?;
-            Piece::new(piece.0, piece.1).code()
-        };
+        let code = FEN_PIECE[b as usize];
+        if code == u8::MAX {
+            return Err(FenError(format!("bad piece char {}", b as char)));
+        }
         let sq = (rank as u8) * 8 + file as u8;
         board.put_piece_no_hash(sq, code);
         file += 1;
