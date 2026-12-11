@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.5.1] — candidate
+
+### Performance
+
+- Decode FEN piece bytes directly into the existing native board codes.
+- Reuse successful SAN legality admission on the unchanged board instead of
+  checking the same move a second time during movetext replay.
+- End static exchange evaluation when the next side has no recapture origin.
+
+No public API, Board96 or moves2 format change is intended. Qualification
+compares this exact patch release against published 0.5.0. Previous
+measurements against 0.4.1 are historical and do not establish the patch's
+incremental improvement. The independent capture-event probe is not included.
+
 ## [0.5.0]
 
 ### Breaking API changes

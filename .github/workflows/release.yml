@@ -113,9 +113,13 @@ jobs:
                       actual_flags.append({"job":name,"family":family,"workload":workload,"ratio":stats["ratio"],"ci95":stats["ci95"]})
               assert flags==gate["flags"],file
               conclusion="failure" if flags else "success"
-              assert job["conclusion"]==conclusion and steps["Compare exact published 0.4.1 source and candidate"]==conclusion
+              baseline,step={
+                  "0.5.0":("d7aa8387acf9ed6e838248e6b3607b377ce652af","Compare exact published 0.4.1 source and candidate"),
+                  "0.5.1":("251be2479f586ce07c5610fd2e8c8f65f30ea809","Compare exact published 0.5.0 source and candidate"),
+              }[os.environ["VERSION"]]
+              assert job["conclusion"]==conclusion and steps[step]==conclusion
               assert approved or not flags,file
-              assert (file.parent/"baseline.txt").read_text().strip()=="d7aa8387acf9ed6e838248e6b3607b377ce652af"
+              assert (file.parent/"baseline.txt").read_text().strip()==baseline
 
               witness=json.loads((file.parent/"full-witness.json").read_text())
               before=(file.parent/"baseline-witness.txt").read_bytes()

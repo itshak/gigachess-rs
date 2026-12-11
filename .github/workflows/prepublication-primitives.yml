@@ -1,7 +1,7 @@
 name: Prepublication chess primitive qualification
 on:
   push:
-    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, experiment/safety-review-050, experiment/final-release-050, experiment/050-remediation-integration, main]
+    branches: [experiment/p0-prepublication-primitives, qualification/prepublication-041, qualification/optional-parallel-042, experiment/safety-review-050, experiment/final-release-050, experiment/050-remediation-integration, experiment/final-051-registry, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: d7aa8387acf9ed6e838248e6b3607b377ce652af
+          ref: 251be2479f586ce07c5610fd2e8c8f65f30ea809
           path: baseline
           sparse-checkout: |
             src
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compare exact published 0.4.1 source and candidate
+      - name: Compare exact published 0.5.0 source and candidate
         env:
           BACKEND: ${{ matrix.backend }}
         run: |
@@ -109,21 +109,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          curl --fail --silent --show-error --location https://static.crates.io/crates/gigachess/gigachess-0.5.0.crate -o "$RUNNER_TEMP/published-0.5.0.crate"
+          echo "5c203dc908a19451d351c1429373c31ba51517025138b068de6073cc17c7d9ed  $RUNNER_TEMP/published-0.5.0.crate" | sha256sum --check
+          tar -xOzf "$RUNNER_TEMP/published-0.5.0.crate" gigachess-0.5.0/.cargo_vcs_info.json | jq -e '.git.sha1=="251be2479f586ce07c5610fd2e8c8f65f30ea809" and (.git.dirty // false)==false'
           cargo +1.97.1 package --locked
           cargo +1.97.1 package --list --locked
           mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/consumer/src"
-          cp target/package/gigachess-0.5.0.crate "$RUNNER_TEMP/verified/"
-          (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.5.0.crate > SHA256SUMS)
+          cp target/package/gigachess-0.5.1.crate "$RUNNER_TEMP/verified/"
+          (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.5.1.crate > SHA256SUMS)
           git rev-parse HEAD > "$RUNNER_TEMP/verified/commit.txt"
           # Independent clean checkout: reproduce the bytes that publication
           # will regenerate before it requests any registry credential.
           git worktree add --detach "$RUNNER_TEMP/repack" HEAD
           (cd "$RUNNER_TEMP/repack" && cargo +1.97.1 package --locked --no-verify)
-          cmp "$RUNNER_TEMP/repack/target/package/gigachess-0.5.0.crate" "$RUNNER_TEMP/verified/gigachess-0.5.0.crate"
-          tar -xOzf "$RUNNER_TEMP/verified/gigachess-0.5.0.crate" gigachess-0.5.0/.cargo_vcs_info.json | jq -e --arg sha "$(git rev-parse HEAD)" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
+          cmp "$RUNNER_TEMP/repack/target/package/gigachess-0.5.1.crate" "$RUNNER_TEMP/verified/gigachess-0.5.1.crate"
+          tar -xOzf "$RUNNER_TEMP/verified/gigachess-0.5.1.crate" gigachess-0.5.1/.cargo_vcs_info.json | jq -e --arg sha "$(git rev-parse HEAD)" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
           git worktree remove "$RUNNER_TEMP/repack" --force
-          tar -xzf "$RUNNER_TEMP/verified/gigachess-0.5.0.crate" -C "$RUNNER_TEMP/consumer"
-          cd "$RUNNER_TEMP/consumer/gigachess-0.5.0"
+          tar -xzf "$RUNNER_TEMP/verified/gigachess-0.5.1.crate" -C "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer/gigachess-0.5.1"
           test ! -f src/board.rs.bak
           test ! -f examples/perft_workspace_experiment.rs
           grep -Fq "Copyright (c) 2026 Yahor Barkouski" licenses/UltraChess-MIT.txt
@@ -140,7 +143,7 @@ jobs:
           version = "0.0.0"
           edition = "2021"
           [dependencies]
-          gigachess = { path = "gigachess-0.5.0", version = "=0.5.0" }
+          gigachess = { path = "gigachess-0.5.1", version = "=0.5.1" }
           MANIFEST
           cat > src/main.rs <<'RUST'
           use gigachess::{Board,Move,Square,Variant,fen::parse_fen_with_variant,see::{self,MaterialValues,ExchangeMode},move_event::{MoveEvent,MoveAction}};
@@ -164,7 +167,7 @@ jobs:
           if grep -Eq 'rayon|crossbeam' "$RUNNER_TEMP/verified/default-dependencies.txt"; then exit 1; fi
           cargo +1.97.1 tree -e normal,build --features gigachess/parallel > "$RUNNER_TEMP/verified/parallel-dependencies.txt"
           grep -q rayon "$RUNNER_TEMP/verified/parallel-dependencies.txt"
-          sed -i 's/version = "=0.5.0"/version = "=0.5.0", default-features = false/' Cargo.toml
+          sed -i 's/version = "=0.5.1"/version = "=0.5.1", default-features = false/' Cargo.toml
           cargo +1.97.1 run --release
           cargo +1.97.1 tree -e normal,build > "$RUNNER_TEMP/verified/serial-dependencies.txt"
           if grep -Eq 'rayon|crossbeam' "$RUNNER_TEMP/verified/serial-dependencies.txt"; then exit 1; fi

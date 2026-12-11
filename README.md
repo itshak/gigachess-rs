@@ -25,7 +25,7 @@
 
 ## Release status
 
-This documentation describes **GigaChess 0.5.0**, including the breaking
+This documentation describes **GigaChess 0.5.1**, including the breaking
 square and move-list safety changes, opt-in parallelism and explicit cache
 restoration boundary. Check [crates.io](https://crates.io/crates/gigachess)
 for available releases. For 0.4.1 use its [versioned documentation](https://docs.rs/gigachess/0.4.1/gigachess/).
@@ -88,7 +88,7 @@ assert_eq!(see::evaluate_at_least(&b, Move::capture(c4, d5),
     see::MaterialValues::default(), see::ExchangeMode::Legal, 0), Some(true));
 ```
 
-Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.5.0.
+Geometric attacks include pinned attackers and friendly occupied targets; legal capture origins use the current side to move. SEE is an optional-stop, target-only material exchange model, not a complete tactical evaluation. Dense exchanges may take much longer than ordinary captures. Prefer the threshold API when only a material bound is needed. Historical benchmark tables below are not claims of newly measured competitive performance for 0.5.1.
 
 ### Legal EP and threshold square SEE
 
