@@ -1,0 +1,399 @@
+{
+  "version": "0.5.1",
+  "source": "76dab009047e4e852b204f230fa4eb25ac49e82c",
+  "qualification_run": "48728414906",
+  "archive_sha256": "22c969da2e614fc4d78290ac210ccd406aa9c7d739896bdca9e9d16819118c5c",
+  "decision": "Owner approved the 0.5.1 release trade-offs after the incremental performance comparison. Exact timing exceptions only; correctness and registry identity remain mandatory.",
+  "strict_flags": [
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "core",
+      "workload": "trusted-replay",
+      "ratio": 1.0026860203154884,
+      "ci95": [
+        1.000246862643378,
+        1.0062623104523065
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "geometry",
+      "workload": "see-square-complex",
+      "ratio": 1.0110573038163446,
+      "ci95": [
+        1.0064523507796692,
+        1.0187704887105844
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "geometry",
+      "workload": "pin-pairs-256",
+      "ratio": 1.0070472928155711,
+      "ci95": [
+        1.002900244797252,
+        1.0095158650374803
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, magic)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.0021312661727348,
+      "ci95": [
+        1.0000004653307881,
+        1.003959260347484
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "core",
+      "workload": "movegen",
+      "ratio": 1.0146651481838942,
+      "ci95": [
+        1.0009238345744704,
+        1.0345812645847374
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "geometry",
+      "workload": "see-square-complex",
+      "ratio": 1.0368115196584884,
+      "ci95": [
+        1.0273272127929123,
+        1.0496063923822831
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "geometry",
+      "workload": "see-moves-complex",
+      "ratio": 1.0290706770108,
+      "ci95": [
+        1.0221613220351193,
+        1.0528507432385101
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "geometry",
+      "workload": "pin-pairs-256",
+      "ratio": 1.0305794809968511,
+      "ci95": [
+        1.0213253050711713,
+        1.0356304453039842
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "geometry",
+      "workload": "xray-lines-256",
+      "ratio": 1.086441199541547,
+      "ci95": [
+        1.0747296911752586,
+        1.103389274250591
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, magic)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.0101821051597342,
+      "ci95": [
+        1.0007255116701772,
+        1.0201849942719154
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.008031654760014,
+      "ci95": [
+        1.0070975003920397,
+        1.0094043535877208
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, magic)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.0063782803798103,
+      "ci95": [
+        1.003092869681518,
+        1.012575962187711
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.087447218952557,
+      "ci95": [
+        1.083511435630518,
+        1.0909152505045216
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.012637573396927,
+      "ci95": [
+        1.0096640727885402,
+        1.0149152390781515
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "family": "core",
+      "workload": "perft",
+      "ratio": 1.0016026112845346,
+      "ci95": [
+        1.0007277420259189,
+        1.0026826891053404
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, magic)",
+      "family": "geometry",
+      "workload": "xray-lines-256",
+      "ratio": 1.0617418789323174,
+      "ci95": [
+        1.0515210663532224,
+        1.0687494444526253
+      ]
+    },
+    {
+      "job": "primitives (macos-15-intel, pext)",
+      "family": "core",
+      "workload": "trusted-replay",
+      "ratio": 1.021184021940201,
+      "ci95": [
+        1.0094630300553833,
+        1.0322099442789079
+      ]
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "family": "geometry",
+      "workload": "pin-pairs-256",
+      "ratio": 1.0113973554426392,
+      "ci95": [
+        1.0047766849321313,
+        1.0274452272473802
+      ]
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "family": "geometry",
+      "workload": "xray-lines-256",
+      "ratio": 1.0177269121976003,
+      "ci95": [
+        1.0039647049913352,
+        1.0272661826620464
+      ]
+    },
+    {
+      "job": "primitives (macos-26, magic)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.011901133799531,
+      "ci95": [
+        1.0060194358986116,
+        1.0215140180671325
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "family": "core",
+      "workload": "perft",
+      "ratio": 1.0187590703545362,
+      "ci95": [
+        1.01664157904673,
+        1.0241392090971289
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "family": "geometry",
+      "workload": "attacker-enumeration-256",
+      "ratio": 1.0053989158295094,
+      "ci95": [
+        1.0036760547449384,
+        1.0087857392988226
+      ]
+    },
+    {
+      "job": "primitives (windows-2025, pext)",
+      "family": "geometry",
+      "workload": "pin-pairs-256",
+      "ratio": 1.040299496376732,
+      "ci95": [
+        1.03964917343979,
+        1.0450786857247052
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.0031193723348162,
+      "ci95": [
+        1.0020029130037265,
+        1.0044125715389955
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.0072271788733127,
+      "ci95": [
+        1.0041937661977132,
+        1.0104386377350756
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.0396735153695968,
+      "ci95": [
+        1.0329489394266937,
+        1.0425376684338588
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "geometry",
+      "workload": "attacker-enumeration-256",
+      "ratio": 1.001268296587539,
+      "ci95": [
+        1.0005279574853483,
+        1.0024333760602817
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, pext)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.1154071581791718,
+      "ci95": [
+        1.1124211390404937,
+        1.1172499699653196
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.008851955567708,
+      "ci95": [
+        1.006410390503492,
+        1.0103089877453233
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "core",
+      "workload": "trusted-replay",
+      "ratio": 1.0342312773190554,
+      "ci95": [
+        1.0263233211739373,
+        1.0517815458389839
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.0201086350941502,
+      "ci95": [
+        1.0162166733811917,
+        1.027262313928082
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.010844198826569,
+      "ci95": [
+        1.0087713748599088,
+        1.014538995349445
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04, pext)",
+      "family": "geometry",
+      "workload": "pin-pairs-256",
+      "ratio": 1.0058733696162832,
+      "ci95": [
+        1.001647109282875,
+        1.0126928267016853
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "family": "core",
+      "workload": "checked-replay",
+      "ratio": 1.008912263676794,
+      "ci95": [
+        1.0067397780286877,
+        1.0134987636953525
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "family": "core",
+      "workload": "render-fen",
+      "ratio": 1.0299803455022605,
+      "ci95": [
+        1.0279313573149453,
+        1.0307582305991527
+      ]
+    },
+    {
+      "job": "primitives (windows-11-arm, pext)",
+      "family": "geometry",
+      "workload": "move-event-validated-captures",
+      "ratio": 1.0063225656218202,
+      "ci95": [
+        1.0037417397161037,
+        1.007721100762222
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "core",
+      "workload": "make-undo",
+      "ratio": 1.0079854964471662,
+      "ci95": [
+        1.0065444192977164,
+        1.008729180292733
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "core",
+      "workload": "trusted-replay",
+      "ratio": 1.0105865513228212,
+      "ci95": [
+        1.0072984820993596,
+        1.012745277755121
+      ]
+    },
+    {
+      "job": "primitives (ubuntu-24.04-arm, magic)",
+      "family": "geometry",
+      "workload": "attacker-enumeration-256",
+      "ratio": 1.0015025724595807,
+      "ci95": [
+        1.0003723024543887,
+        1.0020031692185036
+      ]
+    }
+  ]
+}

@@ -69,11 +69,19 @@ jobs:
             # Never accept a generic tolerance or a new failure. The
             # approved source, run and exact flags must match byte-for-byte
             # numeric receipts below, and every correctness step must pass.
-            test "$VERSION" = 0.5.0
-            test "$SOURCE" = 251be2479f586ce07c5610fd2e8c8f65f30ea809
-            test "$QUALIFICATION_RUN" = 48409712411
+            case "$VERSION" in
+              0.5.0)
+                test "$SOURCE" = 251be2479f586ce07c5610fd2e8c8f65f30ea809
+                test "$QUALIFICATION_RUN" = 48409712411
+                gh api "repos/$GITHUB_REPOSITORY/actions/runs/48419888680" | jq -e '.head_sha=="ba99886f7ccc739e5bee3f6f9fe8cdc51a0f8d88" and .conclusion=="success" and .path==".github/workflows/review-050-release-assessment.yml"'
+                ;;
+              0.5.1)
+                test "$SOURCE" = 76dab009047e4e852b204f230fa4eb25ac49e82c
+                test "$QUALIFICATION_RUN" = 48728414906
+                ;;
+              *) exit 1 ;;
+            esac
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .status=="completed" and .path==".github/workflows/prepublication-primitives.yml"'
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/48419888680" | jq -e '.head_sha=="ba99886f7ccc739e5bee3f6f9fe8cdc51a0f8d88" and .conclusion=="success" and .path==".github/workflows/review-050-release-assessment.yml"'
           else
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/prepublication-primitives.yml"'
           fi
@@ -130,9 +138,10 @@ jobs:
               assert (file.parent/"backend.txt").read_text().strip()==file.parent.name.rsplit("-",1)[1],file
           if approved:
               key=lambda x:(x["job"],x["family"],x["workload"])
-              assert len(actual_flags)==26
+              count={"0.5.0":26,"0.5.1":39}[os.environ["VERSION"]]
+              assert len(actual_flags)==count
               assert sorted(actual_flags,key=key)==sorted(approved["strict_flags"],key=key)
-              print("Exact version-specific approval: 26 documented timing flags; 12 correctness receipts verified")
+              print(f"Exact version-specific approval: {count} documented timing flags; 12 correctness receipts verified")
           else:
               assert not actual_flags
           PY
@@ -214,6 +223,9 @@ jobs:
               sha256sum "$RUNNER_TEMP/published.crate"
               if [[ "$VERSION" == 0.5.0 && "$SOURCE" == 251be2479f586ce07c5610fd2e8c8f65f30ea809 ]]; then
                 gh api "repos/$GITHUB_REPOSITORY/contents/release-approvals/0.5.0.md?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/release-notes.md"
+                gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
+              elif [[ "$VERSION" == 0.5.1 && "$SOURCE" == 76dab009047e4e852b204f230fa4eb25ac49e82c ]]; then
+                gh api "repos/$GITHUB_REPOSITORY/contents/release-approvals/0.5.1.md?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/release-notes.md"
                 gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
               else
                 gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --generate-notes
