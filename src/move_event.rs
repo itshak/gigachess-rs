@@ -114,9 +114,8 @@ impl MoveEvent {
         }
         let from = mv.from();
         let encoded_to = mv.to();
-        let mover = board.piece_at(from)?;
-        if mover.color != side
-            || from == encoded_to
+        let mover = Piece::from_code(board.piece_code_at_color(from.0, side))?;
+        if from == encoded_to
             || mv.word() >> 12 > 4
             || (mover.role != Role::Pawn && mv.promotion().is_some())
         {

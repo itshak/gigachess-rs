@@ -1,0 +1,43 @@
+name: Isolated validated capture event comparison
+on:
+  push:
+    branches: [experiment/post050-event-probe]
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            tests
+            benches
+            examples
+            reviews/production-remediation-050
+      - name: Compare identical witnesses and paired timings
+        run: |
+          set -euo pipefail
+          base=e05d93d34051abf22632b8b9377b3c5a1a94854a
+          test "$(git rev-parse HEAD^)" = "$base"
+          mkdir -p receipts "$RUNNER_TEMP/base"
+          git archive "$base" -- Cargo.toml Cargo.lock build.rs src scripts tests benches examples README.md | tar -x -C "$RUNNER_TEMP/base"
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 -vV > receipts/compiler.txt
+          lscpu > receipts/cpu.txt
+          cargo +1.97.1 test --release --locked --test native_variant_events --test native_geometry_see
+          (cd "$RUNNER_TEMP/base" && cargo +1.97.1 build --release --locked --example native_full_witness --example native_geometry_ab)
+          cargo +1.97.1 build --release --locked --example native_full_witness --example native_geometry_ab
+          python3 reviews/production-remediation-050/local_pairs.py geometry receipts/paired.json control="$RUNNER_TEMP/base/target/release/examples" candidate=target/release/examples --blocks 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: event-${{ matrix.os }}
+          path: receipts/
