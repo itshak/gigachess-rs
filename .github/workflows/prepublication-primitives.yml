@@ -178,7 +178,7 @@ jobs:
           cargo +1.88.0 -V > "$RUNNER_TEMP/verified/msrv.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: verified-crate-0.5.0
+          name: verified-crate-0.5.1
           path: ${{ runner.temp }}/verified/
           retention-days: 90
           if-no-files-found: error
