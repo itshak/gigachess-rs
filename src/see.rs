@@ -130,6 +130,9 @@ fn reply(
     let mut best = 0;
     alpha = alpha.max(0);
     let origins = pos.attackers(target, side);
+    if origins == 0 {
+        return 0;
+    }
     for role in ROLES {
         let mut candidates = origins & pos.roles[role.index()];
         while candidates != 0 {
