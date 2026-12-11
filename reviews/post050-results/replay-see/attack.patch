@@ -1,0 +1,52 @@
+--- a/src/board.rs
++++ b/src/board.rs
+@@ -879,35 +879,24 @@
+ 
+     #[inline(always)]
+     fn attacked_except(&self, sq: u8, by: Color, occ: u64, removed: u64) -> bool {
+-        let ci = by.index();
+         let k = sq as usize;
+-        let allowed = !removed;
+-
+-        let (b, r) = {
+-            if ((PAWN_ATT[by.other().index()][k] & self.bb(ci, 0))
+-                | (KNIGHT_ATT[k] & self.bb(ci, 1))
+-                | (KING_ATT[k] & self.bb(ci, 5)))
+-                & allowed
+-                != 0
+-            {
++        let enemy = self.occ[by.index()] & !removed;
++        let leapers = PAWN_ATT[by.other().index()][k] & self.roles[0]
++            | KNIGHT_ATT[k] & self.roles[1]
++            | KING_ATT[k] & self.roles[5];
++        if leapers & enemy != 0 {
++            return true;
++        }
++        let diagonal = crate::bitboard::EMPTY_BISHOP_RAYS[k] & (self.roles[2] | self.roles[4]);
++        let straight = crate::bitboard::EMPTY_ROOK_RAYS[k] & (self.roles[3] | self.roles[4]);
++        let mut candidates = (diagonal | straight) & enemy;
++        while candidates != 0 {
++            let origin = pop_lsb(&mut candidates);
++            if BETWEEN[k][origin as usize] & occ == 0 {
+                 return true;
+             }
+-            (
+-                self.diagonal_sliders(ci) & crate::bitboard::EMPTY_BISHOP_RAYS[k] & allowed,
+-                self.orthogonal_sliders(ci) & crate::bitboard::EMPTY_ROOK_RAYS[k] & allowed,
+-            )
+-        };
+-
+-        {
+-            let mut candidates = b | r;
+-            while candidates != 0 {
+-                let a = pop_lsb(&mut candidates);
+-                if crate::bitboard::between_for_geometry(k, a as usize) & occ == 0 {
+-                    return true;
+-                }
+-            }
+-            false
+         }
++        false
+     }
+ 
+     /// True when the king of `color` is attacked (full scan; used by
