@@ -185,3 +185,13 @@ pending. Independent all-960-start multi-ply variant and atomic
 cancellation correctness run 49326332828 pending. Retain exact
 research pin; do not conflate default gate pass with enabled
 research API acceptance. No publication.
+
+## Issue #48 convergence
+
+Use [ISSUE-48-CONVERGENCE.md](ISSUE-48-CONVERGENCE.md) for current exact
+pin, evidence, admission provenance, fallback, error and cancellation
+contract. Consolidated 100K and million demand runs passed; enabled
+primitive gate remains HOLD. Agent 2's 49360173610 may use 471b176b
+only as diagnostic; new aebabc84 cancellable admission is a separate
+proposal and not a replacement pin. Exact native million retry
+49361419806 and hosted macOS ARM 49361634881 outstanding.

@@ -146,3 +146,7 @@ Native role-plane superiority, rejected checked ablation, feature control and fu
 100K native superiority, full-validation success, rejected featureless remedy and exact consolidation: [SCREEN-NATIVE-100K-CONSOLIDATION.md](SCREEN-NATIVE-100K-CONSOLIDATION.md).
 
 Consolidated default gate PASS, enabled gate HOLD, independent variant oracle: [SCREEN-CONSOLIDATED-GATE-CHECKPOINT.md](SCREEN-CONSOLIDATED-GATE-CHECKPOINT.md).
+
+Standing issue #48 convergence: [ISSUE-48-CONVERGENCE.md](ISSUE-48-CONVERGENCE.md).
+Contains exact completed 100K/million evidence, correction of old layout-run
+identity, native million retry, macOS ARM retry and cancellable admission proposal.
