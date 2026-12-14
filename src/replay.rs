@@ -76,7 +76,7 @@ pub fn replay_moves2_stream_from(start: &Board, moves: &[u16]) -> ReplayOutcome 
     let mut board = *start;
     for (ply, &word) in moves.iter().enumerate() {
         let mv = Move::from_word(word);
-        if board.play(mv).is_err() {
+        if !board.replay_hash_step(mv) {
             return ReplayOutcome {
                 hash: None,
                 moves_played: ply,

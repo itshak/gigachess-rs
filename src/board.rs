@@ -3148,6 +3148,30 @@ impl Board {
             return Ok(undo);
         }
     }
+    /// Private replay lane: validate a move and maintain the hash, not the
+    /// checker cache. On failure the caller MUST discard this board; the
+    /// exceptional transition may already have been applied. Never expose
+    /// this board to a public full-state observer.
+    #[inline]
+    pub(crate) fn replay_hash_step(&mut self, mv: Move) -> bool {
+        if mv.is_null() {
+            return self.make_null_move_with::<true, false>().is_ok();
+        }
+        let code = self.piece_code_at_color(mv.from().0, self.turn());
+        if !self.is_pseudo_legal_with_code(mv, code) {
+            return false;
+        }
+        if let Some(safe) = self.king_safe_hypothetical_role(mv, code % 6) {
+            if safe {
+                self.make_move_hinted::<true, false, true>(mv, code);
+            }
+            return safe;
+        }
+        self.make_move_hinted::<true, false, true>(mv, code);
+        let mover = self.turn().other();
+        self.attackers_to(self.king_index(mover.index()), self.turn(), self.occupied()) == 0
+    }
+
     /// Applies `mv` without incremental Zobrist hash updates or checkers calculation.
     /// Clocks, turn, castling rights, en-passant, piece bitboards, and king safety
     /// validation are fully maintained.
