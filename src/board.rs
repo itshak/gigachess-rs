@@ -3389,12 +3389,29 @@ impl Board {
         }
         let side = self.turn();
         let role = self.role_at_occupied(mv.from().0, side) as usize;
-        self.certified_fast_event_known(mv, role)
+        self.certified_fast_event_known::<false>(mv, role)
+    }
+
+    // Alternative occupied-square role decode. Role planes are mutually
+    // exclusive on a certified board; encode role discriminants with
+    // three Boolean bit-plane tests instead of a data-dependent chain.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    fn certified_role_at<const PLANES: bool>(&self, sq: u8, side: Color) -> usize {
+        if !PLANES {
+            return self.role_at_occupied(sq, side) as usize;
+        }
+        let b = bit(sq);
+        debug_assert_ne!(self.occ[side.index()] & b, 0);
+        let p = &self.roles;
+        usize::from((p[1] | p[3] | p[5]) & b != 0)
+            | (usize::from((p[2] | p[3]) & b != 0) << 1)
+            | (usize::from((p[4] | p[5]) & b != 0) << 2)
     }
 
     #[cfg(feature = "replay-research")]
     #[inline(always)]
-    fn certified_fast_event_known(
+    fn certified_fast_event_known<const PLANES: bool>(
         &mut self,
         mv: Move,
         role: usize,
@@ -3422,7 +3439,7 @@ impl Board {
             return self.certified_special_event_reference(mv);
         }
         let captured = if enemy != 0 {
-            let cap = self.role_at_occupied(to.0, them) as usize;
+            let cap = self.certified_role_at::<PLANES>(to.0, them);
             self.bb_remove(ti, cap, t);
             self.occ[ti] &= !t;
             Some(CapturedPiece {
@@ -3479,11 +3496,27 @@ impl Board {
         &mut self,
         mv: Move,
     ) -> Result<crate::move_event::MoveEvent, IllegalMove> {
+        self.checked_fast_event_select::<false>(mv)
+    }
+
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn checked_fast_event_select<const PLANES: bool>(
+        &mut self,
+        mv: Move,
+    ) -> Result<crate::move_event::MoveEvent, IllegalMove> {
         let side = self.turn();
         if mv.is_null() || mv.word() >> 12 != 0 {
             return self.checked_special_event(mv);
         }
-        let code = self.piece_code_at_color(mv.from().0, side);
+        let code = if PLANES {
+            if self.occ[side.index()] & bit(mv.from().0) == 0 {
+                return Err(IllegalMove);
+            }
+            (side as u8) * 6 + self.certified_role_at::<true>(mv.from().0, side) as u8
+        } else {
+            self.piece_code_at_color(mv.from().0, side)
+        };
         if !self.is_pseudo_legal_with_code(mv, code) || mv.to() == self.king_square(side.other()) {
             return Err(IllegalMove);
         }
@@ -3499,7 +3532,7 @@ impl Board {
         if self.king_safe_hypothetical_role(mv, role as u8) != Some(true) {
             return Err(IllegalMove);
         }
-        Ok(self.certified_fast_event_known(mv, role))
+        Ok(self.certified_fast_event_known::<PLANES>(mv, role))
     }
 
     #[cfg(feature = "replay-research")]
