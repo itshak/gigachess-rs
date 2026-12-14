@@ -55,6 +55,17 @@ fn certified_event_and_projection_variants() {
             assert_eq!(count, 1);
             fast.refresh_caches().unwrap();
             assert_eq!(fast.to_board96().unwrap(), expected.to_board96().unwrap());
+            let mut minimal = token.replay_fast_events_minimal(|b, e, i| {
+                assert_eq!(i, 1);
+                assert_eq!(e, event);
+                assert_eq!(b.to_fen(), expected.to_fen());
+                Flow::Continue
+            });
+            minimal.refresh_caches().unwrap();
+            assert_eq!(
+                minimal.to_board96().unwrap(),
+                expected.to_board96().unwrap()
+            );
             let mut narrow = token.replay_fast_projected(|b, p, i| {
                 assert_eq!(i, 1);
                 assert_eq!(p, projected(event));

@@ -3424,6 +3424,91 @@ impl Board {
         }
     }
 
+    // Research-only ordinary forward transition. The certificate proves that
+    // source occupancy, promotion, geometry and king safety have been checked.
+    // Rare special moves retain the existing fused event implementation.
+    // No Undo is constructed on this path; all logical Board96 fields remain
+    // current, and only the already-declared stale caches are skipped.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_fast_event_minimal(
+        &mut self,
+        mv: Move,
+    ) -> crate::move_event::MoveEvent {
+        use crate::move_event::{CapturedPiece, MoveAction, MoveEvent};
+        const ROLES: [Role; 6] = [
+            Role::Pawn,
+            Role::Knight,
+            Role::Bishop,
+            Role::Rook,
+            Role::Queen,
+            Role::King,
+        ];
+        if mv.word() >> 12 != 0 {
+            return self.certified_fast_event(mv);
+        }
+        let side = self.turn();
+        let them = side.other();
+        let ui = side.index();
+        let ti = them.index();
+        let from = mv.from();
+        let to = mv.to();
+        let f = bit(from.0);
+        let t = bit(to.0);
+        let role = self.role_at_occupied(from.0, side) as usize;
+        let enemy = self.occ[ti] & t;
+        let pawn = role == Role::Pawn.index();
+        if self.occ[ui] & t != 0 || (pawn && from.file() != to.file() && enemy == 0) {
+            return self.certified_fast_event(mv);
+        }
+        let captured = if enemy != 0 {
+            let cap = self.role_at_occupied(to.0, them) as usize;
+            self.bb_remove(ti, cap, t);
+            self.occ[ti] &= !t;
+            Some(CapturedPiece {
+                square: to,
+                piece: Piece::new(them, ROLES[cap]),
+            })
+        } else {
+            None
+        };
+        self.bb_toggle(ui, role, f ^ t);
+        self.occ[ui] ^= f ^ t;
+        if role == Role::King.index() {
+            self.set_king_index(ui, to.0);
+        }
+        if self.rights_raw() != 0 {
+            self.set_castling(
+                self.rights_raw() & self.castle_rights_after(role as u8, side, from.0, to.0),
+            );
+        }
+        self.ep = if pawn && from.0.abs_diff(to.0) == 16 {
+            (from.0 + to.0) / 2
+        } else {
+            NO_EP
+        };
+        self.halfmove = if pawn || enemy != 0 {
+            0
+        } else {
+            self.halfmove.saturating_add(1)
+        };
+        self.fullmove = self.fullmove.saturating_add((side == Color::Black) as u16);
+        self.set_turn(them);
+        let role = ROLES[role];
+        MoveEvent {
+            side,
+            encoded: mv,
+            action: MoveAction::Piece {
+                mover: Piece::new(side, role),
+                from,
+                to,
+                resulting_role: role,
+                captured,
+                castle_rook: None,
+            },
+        }
+    }
+
     // Only used after certification, and only for the explicit projection
     // that renders castling with the king's final square. This is not the
     // canonical moves2 word and must not be fed back into replay.

@@ -207,6 +207,23 @@ pub mod research {
             board
         }
 
+        /// Experimental ordinary forward event kernel; same admission,
+        /// callback, early-stop and stale-cache contract as replay_fast_events.
+        #[inline(always)]
+        pub fn replay_fast_events_minimal<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let event = board.certified_fast_event_minimal(Move::from_word(word));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
         /// Research lane: same fast transition, narrower observation.
         /// Emits king-destination projection, not canonical moves2.
         /// No ply-0 event; cache contract identical to replay_fast_events.
