@@ -1,0 +1,75 @@
+name: Isolated minimal replay million-record qualification
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-minimal-million.yml', 'research/native-replay-minimal-million/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  million:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Import verified million-record public source and extract mainlines
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; free -m; df -h; } > evidence/environment.txt
+          rev=a41138aa9f818003b734ef548f39a02fa711e6d7
+          p="$RUNNER_TEMP/plybyte"
+          git init -q "$p"
+          git -C "$p" fetch --depth=1 https://github.com/forceply/plybyte.git "$rev"
+          git -C "$p" checkout --detach FETCH_HEAD
+          test "$(git -C "$p" rev-parse HEAD)" = "$rev"
+          cp research/native-replay-million/extract.rs "$p/research/current-driver-bench/src/bin/extract_million.rs"
+          (
+            cd "$p"
+            python3 scripts/verify-corpus.py standard "$RUNNER_TEMP/public-native"
+            cp "$RUNNER_TEMP/public-native/verified.json" "$GITHUB_WORKSPACE/evidence/source-members.json"
+            cargo +1.97.1 build --release --locked -p plybyte-cli --target-dir "$RUNNER_TEMP/plybuild"
+            cli="$RUNNER_TEMP/plybuild/release/plybyte"
+            "$cli" create "$RUNNER_TEMP/source.pb" compact > "$GITHUB_WORKSPACE/evidence/create.json"
+            "$cli" import "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/public-native/native/realistic-1000000.cbh" > "$GITHUB_WORKSPACE/evidence/import.json"
+            cargo +1.97.1 build --release --locked --manifest-path research/current-driver-bench/Cargo.toml --bin extract_million --target-dir "$RUNNER_TEMP/plybuild"
+            "$RUNNER_TEMP/plybuild/release/extract_million" "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/games.bin" > "$GITHUB_WORKSPACE/evidence/projection.json"
+          )
+          sha256sum "$RUNNER_TEMP/games.bin" > evidence/words.sha256
+          echo "2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12  $RUNNER_TEMP/games.bin" | sha256sum -c
+          cat evidence/projection.json
+      - name: Build exact promoted candidate and independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev=2e19b9816aa1472db2dac6d5247176e6a34e24c7
+          git fetch --no-tags origin "$rev"
+          d="$RUNNER_TEMP/demand"
+          mkdir -p "$d"
+          git archive "$rev" src tests examples benches scripts build.rs Cargo.toml Cargo.lock | tar -x -C "$d"
+          cp research/native-replay-million/oracle.rs "$d/examples/native_replay_oracle.rs"
+          (cd "$d"; cargo +1.97.1 build --release --locked --features replay-research --example native_replay_demand --example native_replay_oracle)
+          printf '%s\n' "$rev" > evidence/revision.txt
+          sha256sum "$d/target/release/examples/native_replay_demand" "$d/target/release/examples/native_replay_oracle" > evidence/binaries.sha256
+          "$d/target/release/examples/native_replay_oracle" "$RUNNER_TEMP/games.bin" > evidence/oracle.json
+          python3 -c 'import json; p=json.load(open("evidence/projection.json")); o=json.load(open("evidence/oracle.json")); assert (p["games"],p["plies"])==(o["games"],o["plies"])'
+      - name: Thirty paired blocks and full intermediate parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest=$(python3 -c 'import json;print(json.load(open("evidence/oracle.json"))["digest"])')
+          test "$digest" = a41ba9da8fa643a1
+          python3 research/native-replay-admission/minimal-paired.py "$RUNNER_TEMP/demand/target/release/examples/native_replay_demand" "$RUNNER_TEMP/games.bin" evidence "$digest"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-replay-minimal-million
+          path: evidence/
