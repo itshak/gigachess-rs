@@ -66,6 +66,41 @@ fn certified_event_and_projection_variants() {
                 minimal.to_board96().unwrap(),
                 expected.to_board96().unwrap()
             );
+            let bytes = m.word().to_le_bytes();
+            let validated = gigachess::replay::research::ValidatedReplayStart::new(&start).unwrap();
+            let shared = validated.certify_fast(&bytes, true).unwrap();
+            let mut planes = shared.replay_fast_events_planes(|post, e, i| {
+                assert_eq!(i, 1);
+                assert_eq!(e, event);
+                assert_eq!(post.to_fen(), expected.to_fen());
+                Flow::Continue
+            });
+            planes.refresh_caches().unwrap();
+            assert_eq!(planes.to_board96().unwrap(), expected.to_board96().unwrap());
+            for mode in 0..3 {
+                let mut count = 0;
+                let mut visit = |post: &Board, i| {
+                    assert_eq!(i, count);
+                    assert_eq!(
+                        post.to_fen(),
+                        if i == 0 {
+                            start.to_fen()
+                        } else {
+                            expected.to_fen()
+                        }
+                    );
+                    count += 1;
+                    Flow::Continue
+                };
+                let mut b = match mode {
+                    0 => shared.replay_positions_reference(&mut visit),
+                    1 => shared.replay_positions_minimal::<false, _>(&mut visit),
+                    _ => shared.replay_positions_minimal::<true, _>(&mut visit),
+                };
+                assert_eq!(count, 2);
+                b.refresh_caches().unwrap();
+                assert_eq!(b.to_board96().unwrap(), expected.to_board96().unwrap());
+            }
             let mut narrow = token.replay_fast_projected(|b, p, i| {
                 assert_eq!(i, 1);
                 assert_eq!(p, projected(event));
@@ -311,4 +346,42 @@ fn shared_start_certificate_layout_identity_and_parity() {
         SharedStartCertifiedBytes::certify(&start, &[0, 0], false),
         Err(CertificationError::InvalidMove { ply: 0 })
     ));
+}
+
+#[test]
+fn validated_start_admission_and_position_stop() {
+    use gigachess::replay::research::{SharedStartCertifiedBytes, ValidatedReplayStart};
+    let start = Board::startpos();
+    let m = start.legal_moves()[0];
+    let mut stale = start;
+    stale.play_fast(m).unwrap();
+    assert!(matches!(
+        ValidatedReplayStart::new(&stale),
+        Err(CertificationError::InvalidStart(_))
+    ));
+    let proof = ValidatedReplayStart::new(&start).unwrap();
+    let bytes = m.word().to_le_bytes();
+    let t = proof.certify_fast(&bytes, false).unwrap();
+    assert!(t.is_same_borrow(&start, &bytes));
+    assert!(SharedStartCertifiedBytes::certify_fast(&start, &bytes, false).is_ok());
+    assert!(matches!(
+        proof.certify_fast(&[0], false),
+        Err(CertificationError::TruncatedBytes)
+    ));
+    assert!(matches!(
+        proof.certify_fast(&[0, 0], false),
+        Err(CertificationError::InvalidMove { ply: 0 })
+    ));
+    assert!(matches!(
+        proof.certify_fast(&[255, 255], false),
+        Err(CertificationError::NullForbidden { ply: 0 })
+    ));
+    let mut n = 0;
+    let b = t.replay_positions_minimal::<true, _>(|_, i| {
+        assert_eq!(i, 0);
+        n += 1;
+        Flow::Break
+    });
+    assert_eq!(n, 1);
+    assert_eq!(b.to_board96().unwrap(), start.to_board96().unwrap());
 }
