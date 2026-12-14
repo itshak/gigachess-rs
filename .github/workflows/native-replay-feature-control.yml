@@ -1,0 +1,69 @@
+name: Empty-feature layout control
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-feature-control.yml', 'research/native-replay-feature-control/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  attribute:
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [magic, pext]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Build independent published controls and isolated feature alternatives
+        shell: bash
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; } > evidence/environment.txt
+          baseline=76dab009047e4e852b204f230fa4eb25ac49e82c
+          candidate=2e19b9816aa1472db2dac6d5247176e6a34e24c7
+          git fetch --no-tags origin "$candidate"
+          for arm in A A3 D F; do
+            rev="$baseline"
+            if [[ "$arm" == F ]]; then rev="$candidate"; fi
+            dir="$RUNNER_TEMP/$arm"; mkdir -p "$dir"
+            git archive "$rev" src tests examples benches scripts build.rs Cargo.toml Cargo.lock | tar -x -C "$dir"
+            features=()
+            if [[ "$BACKEND" == pext ]]; then features+=(--features pext); fi
+            if [[ "$arm" == D ]]; then
+              sed -i '/^\[features\]$/a replay-research = []' "$dir/Cargo.toml"
+              diff -u <(git show "$baseline:Cargo.toml") "$dir/Cargo.toml" > evidence/placebo-manifest.diff || test "$?" = 1
+            fi
+            if [[ "$arm" == D || "$arm" == F ]]; then features+=(--features replay-research); fi
+            (cd "$dir"; cargo +1.97.1 build --release --locked "${features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+            printf '%s %s %s\n' "$arm" "$rev" "${features[*]}" >> evidence/arms.txt
+            for bin in native_board_ab native_geometry_ab native_full_witness; do
+              exe="$dir/target/release/examples/$bin"
+              sha256sum "$exe" >> evidence/binary-hashes.txt
+              size "$exe" >> evidence/sizes.txt
+              objcopy --dump-section .text="$RUNNER_TEMP/$arm-$bin.text" "$exe"
+              sha256sum "$RUNNER_TEMP/$arm-$bin.text" >> evidence/text-hashes.txt
+              nm -S --size-sort -C "$exe" > "evidence/$arm-$bin.symbols.txt"
+              objdump -Cd "$exe" | gzip > "evidence/$arm-$bin.asm.gz"
+            done
+            "$dir/target/release/examples/native_full_witness" > "evidence/$arm-witness.txt"
+            cmp evidence/A-witness.txt "evidence/$arm-witness.txt"
+          done
+      - name: Independent build control and feature ablation (30 blocks)
+        run: python3 research/native-replay-layout/paired.py evidence "$RUNNER_TEMP/A/target/release/examples" "$RUNNER_TEMP/A/target/release/examples" "$RUNNER_TEMP/A3/target/release/examples" "$RUNNER_TEMP/D/target/release/examples" "$RUNNER_TEMP/F/target/release/examples"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-replay-feature-control-${{ matrix.backend }}
+          path: evidence/
