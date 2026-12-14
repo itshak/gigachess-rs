@@ -1,0 +1,11 @@
+{
+  "source_games": 25000,
+  "included_games": 24813,
+  "mainline_plies": 1648660,
+  "excluded": {
+    "empty": 125,
+    "non_equivalent_position_occurrences": 62
+  },
+  "projection": "standard legal mainlines, normalized event/round, no comments or variations",
+  "position_contract": "root/e4 unique occurrences, e4 with a continuation before the 16-ply index boundary"
+}

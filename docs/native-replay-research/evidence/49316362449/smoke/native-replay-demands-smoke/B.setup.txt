@@ -1,0 +1,1 @@
+cert_ns=68791438 parity_ns=2493285484 games=24813 plies=1648660

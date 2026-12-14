@@ -138,3 +138,5 @@ Integrated native minimal replay, rejected fixture, and sequential cursor experi
 Warm native parity and corrected isolated qualification: [SCREEN-NATIVE-PARITY.md](SCREEN-NATIVE-PARITY.md).
 
 Checked single-pass results, existing primitive flags and demand-specific experiments: [SCREEN-CHECKED-PREFIX.md](SCREEN-CHECKED-PREFIX.md).
+
+Million minimal, 100K checked prefix and role-plane/layout evidence: [SCREEN-MILLION-AND-LAYOUT.md](SCREEN-MILLION-AND-LAYOUT.md).

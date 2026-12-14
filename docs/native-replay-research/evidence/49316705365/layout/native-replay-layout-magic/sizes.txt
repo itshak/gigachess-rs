@@ -1,0 +1,24 @@
+   text	   data	    bss	    dec	    hex	filename
+1595831	  10896	    810	1607537	 188771	/home/runner/work/_temp/A/target/release/examples/native_board_ab
+   text	   data	    bss	    dec	    hex	filename
+1420995	  11224	   3282	1435501	 15e76d	/home/runner/work/_temp/A/target/release/examples/native_geometry_ab
+   text	   data	    bss	    dec	    hex	filename
+1418252	  11576	   1586	1431414	 15d776	/home/runner/work/_temp/A/target/release/examples/native_full_witness
+   text	   data	    bss	    dec	    hex	filename
+1595831	  10896	    810	1607537	 188771	/home/runner/work/_temp/A3/target/release/examples/native_board_ab
+   text	   data	    bss	    dec	    hex	filename
+1420995	  11224	   3282	1435501	 15e76d	/home/runner/work/_temp/A3/target/release/examples/native_geometry_ab
+   text	   data	    bss	    dec	    hex	filename
+1418252	  11576	   1586	1431414	 15d776	/home/runner/work/_temp/A3/target/release/examples/native_full_witness
+   text	   data	    bss	    dec	    hex	filename
+1595831	  10896	    810	1607537	 188771	/home/runner/work/_temp/D/target/release/examples/native_board_ab
+   text	   data	    bss	    dec	    hex	filename
+1420995	  11224	   3282	1435501	 15e76d	/home/runner/work/_temp/D/target/release/examples/native_geometry_ab
+   text	   data	    bss	    dec	    hex	filename
+1418252	  11576	   1586	1431414	 15d776	/home/runner/work/_temp/D/target/release/examples/native_full_witness
+   text	   data	    bss	    dec	    hex	filename
+1595847	  10896	    794	1607537	 188771	/home/runner/work/_temp/F/target/release/examples/native_board_ab
+   text	   data	    bss	    dec	    hex	filename
+1420995	  11224	   3282	1435501	 15e76d	/home/runner/work/_temp/F/target/release/examples/native_geometry_ab
+   text	   data	    bss	    dec	    hex	filename
+1418236	  11576	   1602	1431414	 15d776	/home/runner/work/_temp/F/target/release/examples/native_full_witness

@@ -112,3 +112,22 @@ duplicate downstream implementation. Existing public primitive
 regression gate flagged six sub-1.6% slowdowns in isolated
 feature-enabled candidate despite exact correctness witness.
 Keep production HOLD pending attribution and strict gate resolution.
+
+
+## Million and checked prefix qualification update
+
+Isolated 2e19b9816aa1472db2dac6d5247176e6a34e24c7 now passed
+million-source full-event (39.1% paired reduction) and UCI (37.7%),
+with exact 66,636,922-ply intermediate parity and independent
+UCI oracle. Admission still costs ~5.9 seconds separately.
+Checked prefix 2832fde9b2ee1fbe79014e60dda9765c57d36660 passed
+100K, 25.6–29.7% paired reductions; scope remains checked prefix,
+not whole-record admission. Experimental role planes
+95598d18e62021b79d0e61716257e401dd393e68 passed 25K; complete event
+20.7% further reduction, positions 31.2% vs existing fast transition.
+100K and native SCID promotion pending. Do not replace upstream
+pin automatically: coordinate actual query results and validation
+requirements with ChessDB and PlyByte. See [SCREEN-MILLION-AND-LAYOUT.md](SCREEN-MILLION-AND-LAYOUT.md).
+Research disabled code text matches published across six tested
+binaries/backend combinations, but enabled feature changes layout
+and strict primitive gate remains HOLD. No production release.
