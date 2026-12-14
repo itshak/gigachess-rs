@@ -128,3 +128,7 @@ official SCID side-by-side with matched output/state and validation semantics;
 test all platform/MSRV/consumer and unrelated primitive workloads.
 Resolve substantial remaining gaps quantitatively, preserve rejected arms.
 Independent review and owner approval before any production adoption.
+
+Million-record evidence, minimal event and borrowed byte results: [SCREEN-MILLION-MINIMAL.md](SCREEN-MILLION-MINIMAL.md).
+
+Research-only downstream interface and trust requirements: [DOWNSTREAM-HANDOFF.md](DOWNSTREAM-HANDOFF.md).
