@@ -1,0 +1,32 @@
+name: Shared native reachability candidate
+on:
+  push:
+    branches: [research/native-replay-reachability]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [magic, pext]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            examples
+            benches
+            scripts
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Reachability and existing proof oracles
+        shell: bash
+        run: |
+          args=(--release --locked)
+          if [[ "${{ matrix.backend }}" == pext ]]; then args+=(--features pext); fi
+          cargo +1.97.1 test "${args[@]}" --lib --test reach_property --test reach_joint_promotions --test chess960 --test null_move_property
