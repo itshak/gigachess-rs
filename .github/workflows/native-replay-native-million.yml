@@ -1,0 +1,138 @@
+name: Consolidated million-game native SCID comparison
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-native-million.yml', 'research/native-replay-native-million/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  million:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Import verified million-record public source and extract mainlines
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; free -m; df -h; } > evidence/environment.txt
+          rev=a41138aa9f818003b734ef548f39a02fa711e6d7
+          p="$RUNNER_TEMP/plybyte"
+          git init -q "$p"
+          git -C "$p" fetch --depth=1 https://github.com/forceply/plybyte.git "$rev"
+          git -C "$p" checkout --detach FETCH_HEAD
+          test "$(git -C "$p" rev-parse HEAD)" = "$rev"
+          cp research/native-replay-million/extract.rs "$p/research/current-driver-bench/src/bin/extract_million.rs"
+          (
+            cd "$p"
+            python3 scripts/verify-corpus.py standard "$RUNNER_TEMP/public-native"
+            cp "$RUNNER_TEMP/public-native/verified.json" "$GITHUB_WORKSPACE/evidence/source-members.json"
+            cargo +1.97.1 build --release --locked -p plybyte-cli --target-dir "$RUNNER_TEMP/plybuild"
+            cli="$RUNNER_TEMP/plybuild/release/plybyte"
+            "$cli" create "$RUNNER_TEMP/source.pb" compact > "$GITHUB_WORKSPACE/evidence/create.json"
+            "$cli" import "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/public-native/native/realistic-1000000.cbh" > "$GITHUB_WORKSPACE/evidence/import.json"
+            cargo +1.97.1 build --release --locked --manifest-path research/current-driver-bench/Cargo.toml --bin extract_million --target-dir "$RUNNER_TEMP/plybuild"
+            "$RUNNER_TEMP/plybuild/release/extract_million" "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/games.bin" > "$GITHUB_WORKSPACE/evidence/projection.json"
+          )
+          sha256sum "$RUNNER_TEMP/games.bin" > evidence/words.sha256
+          echo "2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12  $RUNNER_TEMP/games.bin" | sha256sum -c
+          cat evidence/projection.json
+
+      - name: Independently project exact words to standard PGN and verify native round trip
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev=471b176b758e68e63864be7d520d960a479e86ea
+          git fetch --no-tags origin "$rev"
+          d="$RUNNER_TEMP/demand"; mkdir -p "$d" "$RUNNER_TEMP/corpus"
+          git archive "$rev" src tests examples benches scripts build.rs Cargo.toml Cargo.lock | tar -x -C "$d"
+          cp research/native-replay-native-million/oracle_pgn.rs "$d/examples/native_replay_oracle_pgn.rs"
+          (cd "$d"; cargo +1.97.1 build --release --locked --features replay-research --example native_replay_oracle_pgn)
+          "$d/target/release/examples/native_replay_oracle_pgn" "$RUNNER_TEMP/games.bin" "$RUNNER_TEMP/corpus/common.pgn" > evidence/oracle.json
+          python3 -c 'import json; o=json.load(open("evidence/oracle.json")); assert o==dict(games=996160,plies=66636922,digest="a41ba9da8fa643a1")'
+          sha256sum "$RUNNER_TEMP/corpus/common.pgn" > evidence/pgn.sha256
+          printf '%s\n' "$rev" > evidence/revision.txt
+          cli="$RUNNER_TEMP/plybuild/release/plybyte"
+          "$cli" create "$RUNNER_TEMP/corpus/compact.pb" compact > evidence/projected-create.json
+          "$cli" import "$RUNNER_TEMP/corpus/compact.pb" "$RUNNER_TEMP/corpus/common.pgn" > evidence/projected-import.json
+          p="$RUNNER_TEMP/plybyte/research/current-driver-bench"
+          cp research/native-replay-native-million/verify_projection.rs "$p/src/bin/verify_projection.rs"
+          cargo +1.97.1 build --release --locked --manifest-path "$p/Cargo.toml" --bin verify_projection --target-dir "$RUNNER_TEMP/plybuild"
+          "$RUNNER_TEMP/plybuild/release/verify_projection" "$RUNNER_TEMP/corpus/compact.pb" "$RUNNER_TEMP/projected.bin" > evidence/projected-verification.json
+          cmp "$RUNNER_TEMP/games.bin" "$RUNNER_TEMP/projected.bin"
+          sha256sum "$RUNNER_TEMP/projected.bin" > evidence/projected-words.sha256
+          df -h > evidence/disk-after-projection.txt
+      - name: Official native SCID build and import
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/plybyte"
+          # Only the Ubuntu archive is needed for the SCID build.
+          # Avoid unrelated third-party runner repositories (e.g. MS prod).
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update -qq
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y tcl-dev tk-dev
+          rev=4a0d935680980ef135db089d7292bac18f76b1ca
+          s="$RUNNER_TEMP/upstream-scid"
+          git init -q "$s"; git -C "$s" fetch --depth=1 https://github.com/benini/scid.git "$rev"; git -C "$s" checkout --detach FETCH_HEAD
+          test "$(git -C "$s" rev-parse HEAD)" = "$rev"
+          printf 'official SCID %s\n' "$rev" >> "$GITHUB_WORKSPACE/evidence/references.txt"
+          cp research/current-driver-bench/external/scid.cpp "$s/plybyte_external_bench.cpp"
+          cp research/current-driver-bench/external/scid_replay.cpp "$s/plybyte_replay_probe.cpp"
+          cat >> "$s/CMakeLists.txt" <<'CMAKE'
+          add_executable(plybyte_external_bench ${SCID_SRC} plybyte_external_bench.cpp)
+          target_compile_definitions(plybyte_external_bench PRIVATE main=scid_application_main)
+          target_include_directories(plybyte_external_bench PRIVATE ${TCL_INCLUDE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/src")
+          target_link_libraries(plybyte_external_bench PRIVATE polyglot ${CMAKE_THREAD_LIBS_INIT} ${TCL_LIBRARY})
+          set_property(TARGET plybyte_external_bench PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE True)
+          add_executable(plybyte_replay_probe ${SCID_SRC} plybyte_replay_probe.cpp)
+          target_compile_definitions(plybyte_replay_probe PRIVATE main=scid_application_main)
+          target_include_directories(plybyte_replay_probe PRIVATE ${TCL_INCLUDE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/src")
+          target_link_libraries(plybyte_replay_probe PRIVATE polyglot ${CMAKE_THREAD_LIBS_INIT} ${TCL_LIBRARY})
+          set_property(TARGET plybyte_replay_probe PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE True)
+          CMAKE
+          cmake -S "$s" -B "$RUNNER_TEMP/scid-build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/scid-build" --target plybyte_external_bench --parallel 2
+          family=SCID5; suffix=si5
+          (cd "$RUNNER_TEMP/corpus"; "$RUNNER_TEMP/scid-build/plybyte_external_bench" import "$family" "official.$suffix") > "$GITHUB_WORKSPACE/evidence/scid-import.json"
+          python3 -c 'import json; assert json.load(open("evidence/scid-import.json"))["games"]==996160'
+      - name: Build diagnostic adapter with exact GigaChess revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev=471b176b758e68e63864be7d520d960a479e86ea
+          git fetch --no-tags origin "$rev"
+          d="$RUNNER_TEMP/demand"
+          mkdir -p "$d"
+          test "$(cat evidence/revision.txt)" = "$rev"
+          p="$RUNNER_TEMP/plybyte/research/current-driver-bench"
+          cp research/native-replay-cursor-planes/probe.rs "$p/src/bin/native_fused_probe.rs"
+          python3 research/native-replay-cursor/patch.py "$RUNNER_TEMP/plybyte"
+          git -C "$RUNNER_TEMP/plybyte" diff -- crates/plybyte-native/src/database.rs crates/plybyte-native/src/unified_api.rs > evidence/temporary-accessor.patch
+          (cd "$d"; cargo +1.97.1 test --release --locked --features replay-research --test certified_replay_research)
+
+          printf '\n[patch.crates-io]\ngigachess = { path = "%s" }\n' "$d" >> "$p/Cargo.toml"
+          sed -i 's/gigachess = "=0.5.1"/gigachess = { version = "=0.5.1", features = ["replay-research"] }/' "$p/Cargo.toml"
+          cargo +1.97.1 build --release --manifest-path "$p/Cargo.toml" --bin native_fused_probe --target-dir "$RUNNER_TEMP/plybuild"
+          cp "$p/Cargo.lock" evidence/adapter.Cargo.lock
+          cargo +1.97.1 tree --manifest-path "$p/Cargo.toml" -i gigachess > evidence/dependency.txt
+          cmake --build "$RUNNER_TEMP/scid-build" --target plybyte_replay_probe --parallel 2
+          sha256sum "$RUNNER_TEMP/plybuild/release/native_fused_probe" "$RUNNER_TEMP/scid-build/plybyte_replay_probe" > evidence/binaries.sha256
+      - name: Paired native scan comparisons
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/native-replay-cursor-planes/paired.py "$RUNNER_TEMP/plybuild/release/native_fused_probe" "$RUNNER_TEMP/corpus/compact.pb" "$RUNNER_TEMP/scid-build/plybyte_replay_probe" "$RUNNER_TEMP/corpus/official.si5" evidence 996160 66636922 a41ba9da8fa643a1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-replay-consolidated-native-million
+          path: evidence/

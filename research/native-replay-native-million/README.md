@@ -1,0 +1,1 @@
+Exact independently verified standard nonempty million-source projection. Import identical Shakmaty SAN PGN into both engines; verify Compact raw word stream byte-for-byte. Same native paired cursor harness and UCI digest. Setup costs excluded from warm scan but preserved. No annotated/raw original CBH query equivalence claimed.
