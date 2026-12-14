@@ -106,3 +106,29 @@ no downstream production changes. Remaining gates include actual
 full-event performance, checked-path ablation, full unrelated primitive
 performance gates, production trust/fallback, consumer performance
 and independent reviewer acceptance.
+
+## Checked fast path independent ablation
+
+The checked-full-event regression in the cumulative B3 arm is not accepted.
+To distinguish fast-path benefits and whole-binary code layout effects,
+screen four additional source revisions, all excluding the B1 MoveEvent change:
+
+| Arm in new screen | Exact revision | Change |
+|---|---|---|
+| B1 | 069f671fd32ccafe8eabe1ac4075d4c3c737ee33 | Exhausted castling rights shortcut only |
+| B2 | 5a8ebffaf557546d2917f22fcadc2bae01cf9b51 | Validated mover reuse only |
+| B3 | 764f95814d498954c4d1cc5f41b20987e99586c3 | Both plus ordinary fast kernel |
+| B4 | 313eaab1abafed7e13e0fa63d5fb598931fa7f39 | B3 plus established pre-mutation hypothetical king-safety primitive; original special fallback |
+
+Run 49248107631, workflow source
+55e9d649f1446e984d37175abcfcc19619de26e4, dispatched on exact prior
+25K corpus with A/A2 baseline controls, 30 paired blocks, per-arm
+play-fast property, input-boundary and candidate-specific correctness tests.
+Do not infer nonregression from unchanged full-checked source alone.
+Retain candidates only after measured performance and independent correctness.
+
+At this checkpoint, the new minimal-event targeted correctness jobs both
+passed (Magic and PEXT); timing remains in progress. Million-record
+fixture extraction and independent oracle step completed; paired timing
+and full intermediate parity still in progress. Actual million-source
+retained counts not yet retrieved from the artifact.
