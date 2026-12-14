@@ -53,3 +53,15 @@ successfully; prior two jobs cancelled before start. Independent
 ACCEPT requires resolved strict gate or explicit owner disposition
 of independently reviewed evidence; reviewer must not silently
 relax it. No publication.
+
+## Current convergence checkpoint (supersedes stale pending statuses above)
+
+Read [ACCEPTANCE-CHECKPOINT.md](ACCEPTANCE-CHECKPOINT.md) first.
+Cross-platform correctness is now complete, including hosted macOS ARM
+49361634881. Exact consolidated attribution 49361634912 completed,
+enabled timing gate remains HOLD. Two bounded retries 49364172431
+(native million) and 49363950730 (corrected cancellable admission)
+not yet completed at checkpoint. No production pin promotion;
+actual current ChessDB consumer evidence favors published dependency.
+Verify same-agent raw evidence recalculation separately; no independent
+ACCEPT has been issued.

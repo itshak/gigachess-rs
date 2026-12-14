@@ -150,3 +150,7 @@ Consolidated default gate PASS, enabled gate HOLD, independent variant oracle: [
 Standing issue #48 convergence: [ISSUE-48-CONVERGENCE.md](ISSUE-48-CONVERGENCE.md).
 Contains exact completed 100K/million evidence, correction of old layout-run
 identity, native million retry, macOS ARM retry and cancellable admission proposal.
+
+Current consolidated reviewer entry point: [ACCEPTANCE-CHECKPOINT.md](ACCEPTANCE-CHECKPOINT.md).
+The reproducible raw-evidence check is in research/native-replay-acceptance/verify.py;
+current engineering result is evidence/acceptance-recomputed.json.
