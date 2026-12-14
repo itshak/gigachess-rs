@@ -1,8 +1,5 @@
 name: Clean replay foundation A A2 B C comparison
 on:
-  push:
-    branches: [research/maximum-native-replay-performance]
-    paths: ['.github/workflows/clean-replay-foundation-benchmark.yml','research/clean-replay-foundation/**']
   workflow_dispatch:
 permissions:
   contents: read

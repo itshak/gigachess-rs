@@ -84,8 +84,8 @@ fn proof(b:&Board)->Start<'_> {
     #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {b.to_board96().unwrap();b}
 }
 #[cfg(not(any(feature="replay-foundation",feature="replay-research")))]
-fn admission<'a>(start:&'a Board,data:&'a[u8],fast:bool)->Token<'a>{
-    assert_eq!(data.len()%2,0);start.to_board96().unwrap();
+fn admission<'a>(start:&'a Board,data:&'a[u8],fast:bool,check_start:bool)->Token<'a>{
+    assert_eq!(data.len()%2,0);if check_start{start.to_board96().unwrap();}
     let mut b=*start;
     for m in words(data) {
         if fast {
@@ -108,10 +108,14 @@ fn prepare<'a>(c:&'a Corpus,p:&'a[Start<'a>],mode:&str)->Vec<Token<'a>> {
             }
         }
         #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
-            let _=p;
-            // Best published direct checked fast path, repeating coherent-start
-            // validation for each record. No new library API in A or A2.
-            admission(&c.starts[r.start],&r.data,mode!="admit-reference")
+            // For the shared-start workload the baseline adapter uses the
+            // already validated immutable start, too. Per-record modes
+            // validate the start in every arm.
+            if mode=="admit-reference" || mode=="admit-fast" {
+                admission(&c.starts[r.start],&r.data,mode!="admit-reference",true)
+            } else {
+                admission(p[r.start],&r.data,true,false)
+            }
         }
     }).collect()
 }
@@ -134,6 +138,112 @@ fn positions<F:FnMut(&Board,usize)->Flow>(t:&Token<'_>,mut cb:F)->Board{
         for (i,m) in words(t.data).enumerate(){b.make_move_fast(m);if cb(&b,i+1)==Flow::Break{break;}}b
     }
 }
+#[cfg(any(feature="replay-foundation",feature="replay-research"))]
+type WordToken<'a>=api::CertifiedMoves<'a>;
+#[cfg(not(any(feature="replay-foundation",feature="replay-research")))]
+struct WordToken<'a>{start:Board, data:&'a[u16]}
+fn decode_words(c:&Corpus)->Vec<Vec<u16>>{
+    c.records.iter().map(|r|words(&r.data).map(|m|m.word()).collect()).collect()
+}
+fn prepare_words<'a>(c:&Corpus,w:&'a[Vec<u16>])->Vec<WordToken<'a>> {
+    c.records.iter().zip(w).map(|(r,data)|{
+        let start=&c.starts[r.start];
+        #[cfg(any(feature="replay-foundation",feature="replay-research"))] {
+            api::CertifiedMoves::certify(start,data,true).unwrap()
+        }
+        #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
+            start.to_board96().unwrap();
+            let mut b=*start;
+            for &word in data{
+                let m=Move::from_word(word);
+                assert!(MoveEvent::from_validated(&b,m).is_some());b.play(m).unwrap();
+            }
+            WordToken{start:*start,data}
+        }
+    }).collect()
+}
+fn word_events<F:FnMut(&Board,MoveEvent,usize)->Flow>(t:&WordToken<'_>,mut cb:F)->Board{
+    #[cfg(feature="replay-research")] {t.replay_fast_events_minimal(cb)}
+    #[cfg(feature="replay-foundation")] {t.replay_fast_events_reference(cb)}
+    #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
+        let mut b=t.start;
+        for (i,&word) in t.data.iter().enumerate(){
+            let m=Move::from_word(word);
+            let e=MoveEvent::from_validated(&b,m).unwrap();b.make_move_fast(m);
+            if cb(&b,e,i+1)==Flow::Break{break;}
+        }b
+    }
+}
+fn word_full<F:FnMut(&Board,usize)->Flow>(t:&WordToken<'_>,cb:F)->Board{
+    #[cfg(any(feature="replay-foundation",feature="replay-research"))] {t.replay_full(cb)}
+    #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
+        gigachess::replay_moves2_trusted(&t.start,t.data,cb)
+    }
+}
+#[cfg(any(feature="replay-foundation",feature="replay-research"))]
+type FullByteToken<'a>=api::CertifiedBytes<'a>;
+#[cfg(not(any(feature="replay-foundation",feature="replay-research")))]
+struct FullByteToken<'a>{start:Board,data:&'a[u8]}
+fn prepare_full_bytes(c:&Corpus)->Vec<FullByteToken<'_>> {
+    c.records.iter().map(|r|{
+        let start=&c.starts[r.start];
+        #[cfg(any(feature="replay-foundation",feature="replay-research"))] {api::CertifiedBytes::certify(start,&r.data,true).unwrap()}
+        #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {admission(start,&r.data,false,true);FullByteToken{start:*start,data:&r.data}}
+    }).collect()
+}
+fn byte_full<F:FnMut(&Board,usize)->Flow>(t:&FullByteToken<'_>,mut cb:F)->Board{
+    #[cfg(any(feature="replay-foundation",feature="replay-research"))] {t.replay_full(cb)}
+    #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
+        let mut b=t.start;if cb(&b,0)==Flow::Break{return b;}
+        for (i,m) in words(t.data).enumerate(){b.make_move_unchecked(m);if cb(&b,i+1)==Flow::Break{break;}}b
+    }
+}
+#[cfg(not(any(feature="replay-foundation",feature="replay-research")))]
+fn baseline_full<F,P>(start:&Board,data:&[u8],mut observe:F,mut poll:P)->Result<(Board,usize),()>
+where F:FnMut(&Board,MoveEvent,usize)->Result<Flow,()>,P:FnMut()->Result<(),()>{
+    assert_eq!(data.len()%2,0);start.to_board96().unwrap();
+    let mut b=*start;let mut observing=true;let mut seen=0;
+    for (i,m) in words(data).enumerate(){
+        poll()?;
+        if observing{
+            let e=MoveEvent::from_validated(&b,m).unwrap();b.play_fast(m).unwrap();seen=i+1;
+            observing=observe(&b,e,seen)?==Flow::Continue;
+        }else{
+            assert!(m.is_null()||m.to()!=b.king_square(b.turn().other()));b.play_fast(m).unwrap();
+        }
+    }
+    poll()?;Ok((b,seen))
+}
+fn canceled(start:&Board,data:&[u8],h:&mut u64)->(u64,u64){
+    // Actual cancellation after the first observed move, then a mandatory
+    // poll before any further validation (including a terminal poll).
+    let flag=AtomicBool::new(false);
+    let mut calls=0u64;let mut polls=0u64;
+    #[cfg(any(feature="replay-foundation",feature="replay-research"))] {
+        let mut cb=|_:&Board,e:MoveEvent,_:usize|{event(h,e);calls+=1;flag.store(true,Ordering::Release);Ok::<_,()>(Flow::Break)};
+        let mut poll=||{polls+=1;if flag.load(Ordering::Acquire){Err(())}else{Ok(())}};
+        #[cfg(feature="replay-research")]
+        let result=api::replay_checked_observe_full::<false,(),_,_>(start,data,true,&mut cb,&mut poll);
+        #[cfg(feature="replay-foundation")]
+        let result=api::replay_checked_observe_full::<(),_,_>(start,data,true,&mut cb,&mut poll);
+        if data.is_empty(){assert!(result.is_ok());}
+        else{assert!(matches!(result,Err(api::CheckedObservationError::Consumer(()))));}
+    }
+    #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
+        let result=baseline_full(start,data,|_,e,_|{
+            event(h,e);calls+=1;flag.store(true,Ordering::Release);Ok(Flow::Break)
+        },||{polls+=1;if flag.load(Ordering::Acquire){Err(())}else{Ok(())}});
+        if data.is_empty(){assert!(result.is_ok());}else{assert!(result.is_err());}
+    }
+    assert_eq!(calls,if data.is_empty(){0}else{1});
+    assert_eq!(polls,calls+1);mix(h,polls);
+    (calls,calls)
+}
+fn rss()->(u64,u64){
+    let s=std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+    let get=|key:&str| s.lines().find(|l|l.starts_with(key)).and_then(|l|l.split_whitespace().nth(1)).and_then(|n|n.parse().ok()).unwrap_or(0);
+    (get("VmRSS:"),get("VmHWM:"))
+}
 fn checked<F:FnMut(&Board,MoveEvent,usize)->Flow>(start:&Board,data:&[u8],mut cb:F,whole:bool,cancel:&AtomicBool)->(Board,usize){
     #[cfg(feature="replay-research")] {
         if whole {
@@ -148,21 +258,19 @@ fn checked<F:FnMut(&Board,MoveEvent,usize)->Flow>(start:&Board,data:&[u8],mut cb
         } else {api::replay_checked_prefix(start,data,true,cb).unwrap()}
     }
     #[cfg(not(any(feature="replay-foundation",feature="replay-research")))] {
-        assert_eq!(data.len()%2,0);start.to_board96().unwrap();
-        let mut b=*start;let mut observing=true;let mut seen=0;
-        for (i,m) in words(data).enumerate(){
-            if whole{assert!(!cancel.load(Ordering::Acquire));}
-            if observing{
+        if whole{
+            baseline_full(start,data,|b,e,i|Ok(cb(b,e,i)),||{assert!(!cancel.load(Ordering::Acquire));Ok(())}).unwrap()
+        } else {
+            assert_eq!(data.len()%2,0);start.to_board96().unwrap();let mut b=*start;let mut seen=0;
+            for (i,m) in words(data).enumerate(){
                 let e=MoveEvent::from_validated(&b,m).unwrap();b.play_fast(m).unwrap();seen=i+1;
-                if cb(&b,e,seen)==Flow::Break{if !whole{break;}observing=false;}
-            }else{
-                assert!(m.is_null()||m.to()!=b.king_square(b.turn().other()));b.play_fast(m).unwrap();
+                if cb(&b,e,seen)==Flow::Break{break;}
             }
+            (b,seen)
         }
-        if whole{assert!(!cancel.load(Ordering::Acquire));}(b,seen)
     }
 }
-fn audit(c:&Corpus,prepared:&[Token<'_>]){
+fn audit(c:&Corpus,prepared:&[Token<'_>],word_prepared:&[WordToken<'_>],full_bytes:&[FullByteToken<'_>]){
     let mut total=0usize;let cancel=AtomicBool::new(false);
     for (i,(r,t)) in c.records.iter().zip(prepared).enumerate(){
         let start=&c.starts[r.start];let mut b=*start;
@@ -174,6 +282,24 @@ fn audit(c:&Corpus,prepared:&[Token<'_>]){
             total+=1;Flow::Continue
         });
         assert!(ws.next().is_none());assert_eq!(coherent(terminal),b.to_board96().unwrap());
+        let mut wref=*start;let mut ws=words(&r.data);
+        let wend=word_events(&word_prepared[i],|post,e,_|{
+            let m=ws.next().unwrap();assert_eq!(e,MoveEvent::legal(&wref,m).unwrap());wref.play(m).unwrap();logical(post,&wref);Flow::Continue
+        });
+        assert!(ws.next().is_none());assert_eq!(coherent(wend),b.to_board96().unwrap());
+        let mut full_ref=*start;let mut ws=words(&r.data);
+        let end=word_full(&word_prepared[i],|post,p|{
+            if p!=0{full_ref.play(ws.next().unwrap()).unwrap();}
+            logical(post,&full_ref);assert_eq!(post.zobrist(),full_ref.zobrist());assert_eq!(post.checkers_bb(),full_ref.checkers_bb());Flow::Continue
+        });
+        assert_eq!(end.to_board96().unwrap(),b.to_board96().unwrap());
+        let mut full_ref=*start;let mut ws=words(&r.data);
+        let end=byte_full(&full_bytes[i],|post,p|{
+            if p!=0{full_ref.play(ws.next().unwrap()).unwrap();}
+            logical(post,&full_ref);assert_eq!(post.zobrist(),full_ref.zobrist());assert_eq!(post.checkers_bb(),full_ref.checkers_bb());Flow::Continue
+        });
+        assert_eq!(end.to_board96().unwrap(),b.to_board96().unwrap());
+        let mut ch=0;canceled(start,&r.data,&mut ch);
         let mut reference=*start;let mut ws=words(&r.data);
         let end=positions(t,|post,p|{if p!=0{reference.play(ws.next().unwrap()).unwrap();}logical(post,&reference);Flow::Continue});
         assert_eq!(coherent(end),b.to_board96().unwrap());
@@ -189,10 +315,37 @@ fn audit(c:&Corpus,prepared:&[Token<'_>]){
     }
     eprintln!("audit games={} plies={}",c.records.len(),total);
 }
-fn run(mode:&str,c:&Corpus,p:&[Start<'_>],warm:&[Token<'_>])->(u128,u64,u64,u64){
+fn run(mode:&str,c:&Corpus,p:&[Start<'_>],warm:&[Token<'_>],word_data:&[Vec<u16>],word_warm:&[WordToken<'_>],full_bytes:&[FullByteToken<'_>])->(u128,u64,u64,u64){
     let now=Instant::now();let mut h=0u64;let mut seen=0u64;let mut validated=0u64;
     let cancel=AtomicBool::new(false);
-    if mode.starts_with("admit-"){
+    if mode=="word-decode" {
+        let data=decode_words(c);for w in &data{seen+=w.len() as u64;for &v in w{mix(&mut h,v as u64);}}black_box(data);
+    } else if mode=="byte-full-admit" {
+        let tokens=prepare_full_bytes(c);black_box(&tokens);
+        for r in &c.records{validated+=(r.data.len()/2) as u64;mix(&mut h,r.data.len() as u64);}
+    } else if mode=="word-admit" {
+        let tokens=prepare_words(c,word_data);black_box(&tokens);
+        for r in &c.records{validated+=(r.data.len()/2) as u64;mix(&mut h,r.data.len() as u64);}
+    } else if mode.starts_with("word-") || mode=="cold-word-events" || mode=="decode-admit-word-events" || mode=="byte-full-cache" {
+        let decoded;
+        let owned;
+        let tokens=if mode=="cold-word-events" || mode=="decode-admit-word-events" {
+            let input=if mode=="decode-admit-word-events"{decoded=decode_words(c);decoded.as_slice()}else{word_data};
+            owned=prepare_words(c,input);validated=c.records.iter().map(|r|(r.data.len()/2) as u64).sum();owned.as_slice()
+        }else{word_warm};
+        for (i,t) in tokens.iter().enumerate(){
+            mix(&mut h,i as u64);
+            let b=if mode=="word-full-cache" {
+                word_full(t,|b,p|{pos(&mut h,b,p);mix(&mut h,b.zobrist());mix(&mut h,b.checkers_bb());seen+=1;Flow::Continue})
+            }else if mode=="byte-full-cache" {
+                byte_full(&full_bytes[i],|b,p|{pos(&mut h,b,p);mix(&mut h,b.zobrist());mix(&mut h,b.checkers_bb());seen+=1;Flow::Continue})
+            }else {
+                word_events(t,|_,e,p|{event(&mut h,e);seen+=1;if mode=="word-events-early"&&p>=12{Flow::Break}else{Flow::Continue}})
+            };black_box(b);
+        }
+    } else if mode=="cancel-after-first" {
+        for (i,r) in c.records.iter().enumerate(){mix(&mut h,i as u64);let (s,v)=canceled(&c.starts[r.start],&r.data,&mut h);seen+=s;validated+=v;}
+    } else if mode.starts_with("admit-"){
         let ts=prepare(c,p,mode);
         black_box(&ts);for r in &c.records{validated+=(r.data.len()/2) as u64;mix(&mut h,r.data.len() as u64);}
     } else if mode=="prepare" {
@@ -229,10 +382,15 @@ fn main(){
     let c=load(&path);let load_ns=now.elapsed().as_nanos();let now=Instant::now();
     let p:Vec<_>=c.starts.iter().map(proof).collect();let warm=prepare(&c,&p,"admit-shared");
     let prep_ns=now.elapsed().as_nanos();
-    audit(&c,&warm);
+    let word_data=decode_words(&c);
+    let word_warm=prepare_words(&c,&word_data);
+    let full_bytes=prepare_full_bytes(&c);
+    audit(&c,&warm,&word_warm,&full_bytes);
+    let (resident,peak)=rss();
     let n:usize=c.records.iter().map(|r|r.data.len()/2).sum();
-    println!("ready\t{}\t{}\t{}\t{}\t{}",c.records.len(),n,load_ns,prep_ns,std::mem::size_of::<Token<'_>>());
+    println!("ready\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",c.records.len(),n,load_ns,prep_ns,std::mem::size_of::<Token<'_>>(),std::mem::size_of::<WordToken<'_>>(),resident,peak);
     io::stdout().flush().unwrap();
-    for line in io::stdin().lock().lines(){let mode=line.unwrap();let (ns,h,s,v)=run(&mode,&c,&p,&warm);
-        println!("{mode}\t{ns}\t{h:016x}\t{s}\t{v}");io::stdout().flush().unwrap();}
+    for line in io::stdin().lock().lines(){let mode=line.unwrap();let (ns,h,s,v)=run(&mode,&c,&p,&warm,&word_data,&word_warm,&full_bytes);
+        let (resident,peak)=rss();
+        println!("{mode}\t{ns}\t{h:016x}\t{s}\t{v}\t{resident}\t{peak}");io::stdout().flush().unwrap();}
 }
