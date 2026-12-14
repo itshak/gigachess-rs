@@ -1,0 +1,44 @@
+name: Consolidated replay macOS ARM contract
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-consolidated-macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 471b176b758e68e63864be7d520d960a479e86ea
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Published public contract and experimental feature
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/revision.txt
+          rustc +1.97.1 -vV > evidence/environment.txt
+          uname -m | tee evidence/architecture.txt
+          test "$(uname -m)" = arm64
+          cargo +1.97.1 test --locked --release --no-default-features 2>&1 | tee evidence/default-tests.txt
+          cargo +1.97.1 test --locked --release --all-features 2>&1 | tee evidence/all-tests.txt
+          cargo +1.97.1 check --locked --all-targets --all-features 2>&1 | tee evidence/check.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: consolidated-replay-contract-${{ matrix.os }}
+          path: evidence/
