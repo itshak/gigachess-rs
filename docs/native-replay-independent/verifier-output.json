@@ -1,0 +1,1225 @@
+{
+  "layout": {
+    "49361634912/completed/consolidated-replay-layout-magic": {
+      "adverse": [
+        {
+          "ci95": [
+            1.000167822779145,
+            1.0057616289759146
+          ],
+          "family": "geometry",
+          "name": "see-square-en-passant",
+          "ratio": 1.00236646382691
+        }
+      ],
+      "arm_cells": 115
+    },
+    "49361634912/completed/consolidated-replay-layout-pext": {
+      "adverse": [
+        {
+          "ci95": [
+            1.0096034051178906,
+            1.017290080574663
+          ],
+          "family": "core",
+          "name": "render-fen",
+          "ratio": 1.014400236324963
+        },
+        {
+          "ci95": [
+            1.0001216414704586,
+            1.0095489738350167
+          ],
+          "family": "geometry",
+          "name": "see-replay-captures",
+          "ratio": 1.005493345131875
+        },
+        {
+          "ci95": [
+            1.0061880358294784,
+            1.0195433245899348
+          ],
+          "family": "geometry",
+          "name": "see-replay-threshold-ge-zero",
+          "ratio": 1.0091252440565903
+        }
+      ],
+      "arm_cells": 115
+    }
+  },
+  "manifests": {
+    "49318755421/rich": {
+      "checked": 18,
+      "omitted_assembly": []
+    },
+    "49318755421/smoke": {
+      "checked": 18,
+      "omitted_assembly": []
+    },
+    "49324756391/completed": {
+      "checked": 26,
+      "omitted_assembly": [
+        "native-replay-consolidated-rich/assembly.asm.gz"
+      ]
+    },
+    "49324756406/completed": {
+      "checked": 15,
+      "omitted_assembly": []
+    },
+    "49324756414/initial-gates": {
+      "checked": 789,
+      "omitted_assembly": []
+    },
+    "49361419806/completed": {
+      "checked": 27,
+      "omitted_assembly": []
+    },
+    "49361634881/completed": {
+      "checked": 6,
+      "omitted_assembly": []
+    },
+    "49361634912/completed": {
+      "checked": 664,
+      "omitted_assembly": [
+        "consolidated-replay-layout-magic/A-native_board_ab.asm.gz",
+        "consolidated-replay-layout-magic/A-native_full_witness.asm.gz",
+        "consolidated-replay-layout-magic/A-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-magic/A3-native_board_ab.asm.gz",
+        "consolidated-replay-layout-magic/A3-native_full_witness.asm.gz",
+        "consolidated-replay-layout-magic/A3-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-magic/D-native_board_ab.asm.gz",
+        "consolidated-replay-layout-magic/D-native_full_witness.asm.gz",
+        "consolidated-replay-layout-magic/D-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-magic/F-native_board_ab.asm.gz",
+        "consolidated-replay-layout-magic/F-native_full_witness.asm.gz",
+        "consolidated-replay-layout-magic/F-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-pext/A-native_board_ab.asm.gz",
+        "consolidated-replay-layout-pext/A-native_full_witness.asm.gz",
+        "consolidated-replay-layout-pext/A-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-pext/A3-native_board_ab.asm.gz",
+        "consolidated-replay-layout-pext/A3-native_full_witness.asm.gz",
+        "consolidated-replay-layout-pext/A3-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-pext/D-native_board_ab.asm.gz",
+        "consolidated-replay-layout-pext/D-native_full_witness.asm.gz",
+        "consolidated-replay-layout-pext/D-native_geometry_ab.asm.gz",
+        "consolidated-replay-layout-pext/F-native_board_ab.asm.gz",
+        "consolidated-replay-layout-pext/F-native_full_witness.asm.gz",
+        "consolidated-replay-layout-pext/F-native_geometry_ab.asm.gz"
+      ]
+    },
+    "49361991369/completed": {
+      "checked": 6,
+      "omitted_assembly": []
+    },
+    "49363950730/completed": {
+      "checked": 12,
+      "omitted_assembly": [
+        "native-replay-cancellable-admission-smoke/assembly.asm.gz"
+      ]
+    },
+    "49364172431/completed": {
+      "checked": 27,
+      "omitted_assembly": []
+    }
+  },
+  "million_identity": {
+    "imported_records": 996160,
+    "oracle": {
+      "digest": "a41ba9da8fa643a1",
+      "moves": 66636922,
+      "records": 996160
+    },
+    "read_age_seconds": 1800,
+    "revision": "471b176b758e68e63864be7d520d960a479e86ea",
+    "word_sha256": "2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12"
+  },
+  "paired": {
+    "49318755421/rich": {
+      "arm_cells": 6,
+      "oracle": {
+        "digest": "6b6afd2db17db829",
+        "moves": 6717385,
+        "records": 100000
+      },
+      "rows": 180,
+      "sha256": "792548191b8abc4212541de79c961a8fb2871efac93cc5a38c62eb764048042a"
+    },
+    "49318755421/smoke": {
+      "arm_cells": 6,
+      "oracle": {
+        "digest": "4ae8c796c4800468",
+        "moves": 1648660,
+        "records": 24813
+      },
+      "rows": 180,
+      "sha256": "1c286acd56af2183ddddbe7d277a322bf1b5a158a74998235b6005047dfa5d9f"
+    },
+    "49324756391/completed/native-replay-consolidated-rich": {
+      "arm_cells": 14,
+      "oracle": {
+        "admission": [
+          "00000000000186a0",
+          "6717385"
+        ],
+        "early": [
+          "ae49a7faddbe9a64",
+          "1286705"
+        ],
+        "events": [
+          "99356ca718a1ad15",
+          "6717385"
+        ],
+        "positions": [
+          "06e03368425b26d6",
+          "6817385"
+        ]
+      },
+      "rows": 420,
+      "sha256": "207379f3dbc50d0c7e4b98c72a046cec4a9fc7029a0b7607180b6b10ebef1e24"
+    },
+    "49324756391/completed/native-replay-consolidated-rich/full-observation": {
+      "arm_cells": 16,
+      "oracle": {
+        "0": [
+          "610fc26819cb92c2",
+          "6717385"
+        ],
+        "1": [
+          "686fe61d36e6ebf3",
+          "5676696"
+        ],
+        "2": [
+          "882ff7027a9a5aa5",
+          "4331862"
+        ],
+        "3": [
+          "14aa69c0dcf9c1c5",
+          "1186705"
+        ]
+      },
+      "rows": 480,
+      "sha256": "930ec3fec7af5a5e2aa6a1bc562e6fbc12beb0c7e0578e8ee73daf4c6704c902"
+    },
+    "49324756391/completed/native-replay-consolidated-rich/prefix": {
+      "arm_cells": 20,
+      "oracle": {
+        "0": [
+          "610fc26819cb92c2",
+          "6717385"
+        ],
+        "1": [
+          "686fe61d36e6ebf3",
+          "5676696"
+        ],
+        "2": [
+          "882ff7027a9a5aa5",
+          "4331862"
+        ],
+        "3": [
+          "14aa69c0dcf9c1c5",
+          "1186705"
+        ]
+      },
+      "rows": 600,
+      "sha256": "1697a391868a15be8ec06fb169c1b96d28ce45ac7ec61848743d700eaa98b568"
+    },
+    "49324756406/completed/native-replay-consolidated-million": {
+      "arm_cells": 14,
+      "oracle": {
+        "admission": [
+          "00000000000f3340",
+          "66636922"
+        ],
+        "early": [
+          "ff8e5ea29fc00e48",
+          "12837981"
+        ],
+        "events": [
+          "593e6b241d93237f",
+          "66636922"
+        ],
+        "positions": [
+          "e0b2bf6582754f94",
+          "67633082"
+        ]
+      },
+      "rows": 420,
+      "sha256": "2a904c85454023066f84caceea57633745c1408510543f7da27d23d8495711aa"
+    },
+    "49363950730/completed/native-replay-cancellable-admission-smoke": {
+      "arm_cells": 3,
+      "oracle": {
+        "admission": [
+          "00000000000060ed",
+          "1648660"
+        ]
+      },
+      "rows": 90,
+      "sha256": "52a4f1b9ed079879847d8c8a500ebc674edf56d7bc2e8bd242554af879e9d19f"
+    },
+    "49364172431/completed/native-replay-consolidated-native-million": {
+      "arm_cells": 6,
+      "oracle": {
+        "digest": "a41ba9da8fa643a1",
+        "moves": 66636922,
+        "records": 996160
+      },
+      "rows": 180,
+      "sha256": "03f6d595c8a51b04f2de5004f923b2996b7b2fc0d09ceb35d7ee9a8ebb4ec8e7"
+    }
+  },
+  "strict_gate": {
+    "49324756414/initial-gates/consolidated-replay-primitive-magic-disabled": {
+      "aa_drift": [
+        [
+          [
+            "core",
+            "trusted-replay"
+          ],
+          [
+            1.0002780338465187,
+            1.0141073391610964
+          ]
+        ]
+      ],
+      "arm_cells": 69,
+      "blocks": 30,
+      "cells": 23,
+      "disposition": "PASS",
+      "flags": [],
+      "inconclusive": [
+        [
+          [
+            "core",
+            "make-undo"
+          ],
+          [
+            0.9970571929448788,
+            1.0034418188062861
+          ]
+        ],
+        [
+          [
+            "core",
+            "trusted-replay"
+          ],
+          [
+            0.9918717083834405,
+            1.0072351745618642
+          ]
+        ],
+        [
+          [
+            "core",
+            "checked-replay"
+          ],
+          [
+            0.9945738363505042,
+            1.0016382331343485
+          ]
+        ],
+        [
+          [
+            "core",
+            "parse-fen"
+          ],
+          [
+            0.9965017120894825,
+            1.0011685135721509
+          ]
+        ],
+        [
+          [
+            "core",
+            "render-fen"
+          ],
+          [
+            0.9988976206954578,
+            1.0045084969582958
+          ]
+        ],
+        [
+          [
+            "core",
+            "perft"
+          ],
+          [
+            0.9984531994339234,
+            1.0029973271917239
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-ordinary"
+          ],
+          [
+            0.9991930488692051,
+            1.002998815542333
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-ordinary"
+          ],
+          [
+            0.9986466463764555,
+            1.0035204151789163
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-complex"
+          ],
+          [
+            0.9953432915466691,
+            1.0030565461029037
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-complex"
+          ],
+          [
+            0.997359277275886,
+            1.004046196320258
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-promotion"
+          ],
+          [
+            0.9981119833252183,
+            1.0041200706297821
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-promotion"
+          ],
+          [
+            0.993156061993693,
+            1.0025455615793506
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-en-passant"
+          ],
+          [
+            0.9930818482606036,
+            1.0032413895860204
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-en-passant"
+          ],
+          [
+            0.9986182049462291,
+            1.0031879317189358
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "attacker-enumeration-256"
+          ],
+          [
+            0.9973828758063206,
+            1.0013166385474186
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "pin-pairs-256"
+          ],
+          [
+            0.9962635704388135,
+            1.0028807125753425
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "xray-lines-256"
+          ],
+          [
+            0.9888327280480949,
+            1.0089321130637932
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-sampled-256"
+          ],
+          [
+            0.9875223347926858,
+            1.003653644954691
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-captures"
+          ],
+          [
+            0.9923288373724675,
+            1.001039354160456
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-exact-ge-zero"
+          ],
+          [
+            0.9968386226162927,
+            1.0042117598566263
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-threshold-ge-zero"
+          ],
+          [
+            0.9957146771057622,
+            1.0056002887175404
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "move-event-validated-captures"
+          ],
+          [
+            0.9981378599184649,
+            1.0019756797352588
+          ]
+        ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
+    },
+    "49324756414/initial-gates/consolidated-replay-primitive-magic-enabled": {
+      "aa_drift": [],
+      "arm_cells": 69,
+      "blocks": 30,
+      "cells": 23,
+      "disposition": "FAIL",
+      "flags": [
+        [
+          [
+            "core",
+            "movegen"
+          ],
+          [
+            1.0023597921474696,
+            1.0143312193853564
+          ]
+        ],
+        [
+          [
+            "core",
+            "trusted-replay"
+          ],
+          [
+            1.0190070062885233,
+            1.0316624197535833
+          ]
+        ],
+        [
+          [
+            "core",
+            "checked-replay"
+          ],
+          [
+            1.0188276796777131,
+            1.0248461640942788
+          ]
+        ]
+      ],
+      "inconclusive": [
+        [
+          [
+            "core",
+            "make-undo"
+          ],
+          [
+            0.9915312690533309,
+            1.0018141787895392
+          ]
+        ],
+        [
+          [
+            "core",
+            "parse-fen"
+          ],
+          [
+            0.9887181746826373,
+            1.004451315569313
+          ]
+        ],
+        [
+          [
+            "core",
+            "perft"
+          ],
+          [
+            0.9958947056953635,
+            1.001466399430859
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-ordinary"
+          ],
+          [
+            0.9875344018131779,
+            1.005014208312832
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-ordinary"
+          ],
+          [
+            0.9888235354919228,
+            1.0077233323620185
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-complex"
+          ],
+          [
+            0.982029471666467,
+            1.0097080428842107
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-complex"
+          ],
+          [
+            0.9902238811207403,
+            1.007516027596982
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-promotion"
+          ],
+          [
+            0.9911079067531844,
+            1.0060330238067365
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-en-passant"
+          ],
+          [
+            0.9979072436609826,
+            1.0162909016741075
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-en-passant"
+          ],
+          [
+            0.9860897008384146,
+            1.0093869149440446
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "attacker-enumeration-256"
+          ],
+          [
+            0.9978287094798934,
+            1.007421732147817
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "pin-pairs-256"
+          ],
+          [
+            0.9948785304268583,
+            1.0100883917052559
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "xray-lines-256"
+          ],
+          [
+            0.9994447583686061,
+            1.0105291144088255
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-sampled-256"
+          ],
+          [
+            0.9906349923998794,
+            1.013914493739129
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-captures"
+          ],
+          [
+            0.9923927569710633,
+            1.0106461502343422
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-exact-ge-zero"
+          ],
+          [
+            0.9873736608225948,
+            1.008321753283541
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-threshold-ge-zero"
+          ],
+          [
+            0.9927562225844802,
+            1.0037723696400138
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "move-event-validated-captures"
+          ],
+          [
+            0.9960007368925212,
+            1.0092870366556455
+          ]
+        ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
+    },
+    "49324756414/initial-gates/consolidated-replay-primitive-pext-disabled": {
+      "aa_drift": [
+        [
+          [
+            "core",
+            "render-fen"
+          ],
+          [
+            0.995591615555615,
+            0.9999391761944716
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "attacker-enumeration-256"
+          ],
+          [
+            0.9940039038610535,
+            0.9990571146284646
+          ]
+        ]
+      ],
+      "arm_cells": 69,
+      "blocks": 30,
+      "cells": 23,
+      "disposition": "PASS",
+      "flags": [],
+      "inconclusive": [
+        [
+          [
+            "core",
+            "movegen"
+          ],
+          [
+            0.9631195566497882,
+            1.000417379520649
+          ]
+        ],
+        [
+          [
+            "core",
+            "make-undo"
+          ],
+          [
+            0.9960480605838482,
+            1.0037762509893509
+          ]
+        ],
+        [
+          [
+            "core",
+            "trusted-replay"
+          ],
+          [
+            0.9971940827791616,
+            1.0082295373085346
+          ]
+        ],
+        [
+          [
+            "core",
+            "checked-replay"
+          ],
+          [
+            0.9941524767300864,
+            1.0029955142396414
+          ]
+        ],
+        [
+          [
+            "core",
+            "parse-fen"
+          ],
+          [
+            0.9974077041434478,
+            1.001720185875495
+          ]
+        ],
+        [
+          [
+            "core",
+            "render-fen"
+          ],
+          [
+            0.9939811353627681,
+            1.0023097155675225
+          ]
+        ],
+        [
+          [
+            "core",
+            "perft"
+          ],
+          [
+            0.9992216694909398,
+            1.0014026767690802
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-ordinary"
+          ],
+          [
+            0.9970394950650248,
+            1.0044591291363512
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-ordinary"
+          ],
+          [
+            0.9960023567819261,
+            1.0007183119835916
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-complex"
+          ],
+          [
+            0.9964513383177485,
+            1.0015763546191176
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-complex"
+          ],
+          [
+            0.9982622604451821,
+            1.0060361702377554
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-promotion"
+          ],
+          [
+            0.9997128637059725,
+            1.0032666059880686
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-promotion"
+          ],
+          [
+            0.9977891897223079,
+            1.0029461709078817
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-en-passant"
+          ],
+          [
+            0.9974961476405533,
+            1.0043702018197367
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-en-passant"
+          ],
+          [
+            0.998018388674712,
+            1.0125331689075812
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "attacker-enumeration-256"
+          ],
+          [
+            0.9938559656586036,
+            1.001164566593276
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "pin-pairs-256"
+          ],
+          [
+            0.9961510052530311,
+            1.000328146109748
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "xray-lines-256"
+          ],
+          [
+            0.9963587908978314,
+            1.0097417008220835
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-sampled-256"
+          ],
+          [
+            0.9937396475943292,
+            1.0080232772617057
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-captures"
+          ],
+          [
+            0.9964127195234503,
+            1.0081478817447524
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-exact-ge-zero"
+          ],
+          [
+            0.9966901158545834,
+            1.00117314057767
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-threshold-ge-zero"
+          ],
+          [
+            0.9936409571632492,
+            1.0027503464034448
+          ]
+        ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
+    },
+    "49324756414/initial-gates/consolidated-replay-primitive-pext-enabled": {
+      "aa_drift": [],
+      "arm_cells": 69,
+      "blocks": 30,
+      "cells": 23,
+      "disposition": "FAIL",
+      "flags": [
+        [
+          [
+            "core",
+            "perft"
+          ],
+          [
+            1.003767464380764,
+            1.0064808621330361
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-ordinary"
+          ],
+          [
+            1.0018784659988684,
+            1.0079521948977246
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-ordinary"
+          ],
+          [
+            1.0013856816341313,
+            1.0049681054712465
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-complex"
+          ],
+          [
+            1.001175265533715,
+            1.0054403583478457
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-complex"
+          ],
+          [
+            1.000714540907467,
+            1.003470932638197
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-promotion"
+          ],
+          [
+            1.0113303123697932,
+            1.0144825355791194
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-promotion"
+          ],
+          [
+            1.016082261772676,
+            1.021054151383713
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-square-en-passant"
+          ],
+          [
+            1.006041404868113,
+            1.0137209055308818
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-moves-en-passant"
+          ],
+          [
+            1.01505650089536,
+            1.0188865325287173
+          ]
+        ]
+      ],
+      "inconclusive": [
+        [
+          [
+            "core",
+            "movegen"
+          ],
+          [
+            0.9958331845215086,
+            1.001679994026678
+          ]
+        ],
+        [
+          [
+            "core",
+            "make-undo"
+          ],
+          [
+            0.9986051065955501,
+            1.0047905379020303
+          ]
+        ],
+        [
+          [
+            "core",
+            "trusted-replay"
+          ],
+          [
+            0.9962152454783701,
+            1.002273920820066
+          ]
+        ],
+        [
+          [
+            "core",
+            "parse-fen"
+          ],
+          [
+            0.9988512419832597,
+            1.0023196887239931
+          ]
+        ],
+        [
+          [
+            "core",
+            "render-fen"
+          ],
+          [
+            0.9971245652604008,
+            1.0241079327454723
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "attacker-enumeration-256"
+          ],
+          [
+            0.996606774775592,
+            1.001239298962541
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "pin-pairs-256"
+          ],
+          [
+            0.996911942318909,
+            1.0028617769974906
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "xray-lines-256"
+          ],
+          [
+            0.9967964847528119,
+            1.0001956145193338
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-sampled-256"
+          ],
+          [
+            0.9987127111504783,
+            1.0030138885608733
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-captures"
+          ],
+          [
+            0.996837491131558,
+            1.0060193002139615
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-exact-ge-zero"
+          ],
+          [
+            0.998878890837963,
+            1.0038888734687779
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "see-replay-threshold-ge-zero"
+          ],
+          [
+            0.9928560900949894,
+            1.0071745340211702
+          ]
+        ],
+        [
+          [
+            "geometry",
+            "move-event-validated-captures"
+          ],
+          [
+            0.9994561695955209,
+            1.0014096679571334
+          ]
+        ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
+    }
+  }
+}

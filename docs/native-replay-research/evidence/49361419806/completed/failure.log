@@ -1,0 +1,17 @@
+million	Paired native scan comparisons	﻿2026-12-14T18:41:58.0888425Z ##[group]Run set -euo pipefail
+million	Paired native scan comparisons	2026-12-14T18:41:58.0888847Z [36;1mset -euo pipefail[0m
+million	Paired native scan comparisons	2026-12-14T18:41:58.0890189Z [36;1mpython3 research/native-replay-cursor-planes/paired.py "$RUNNER_TEMP/plybuild/release/native_fused_probe" "$RUNNER_TEMP/corpus/compact.pb" "$RUNNER_TEMP/scid-build/plybyte_replay_probe" "$RUNNER_TEMP/corpus/official.si5" evidence 996160 66636922 a41ba9da8fa643a1[0m
+million	Paired native scan comparisons	2026-12-14T18:41:58.0920157Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+million	Paired native scan comparisons	2026-12-14T18:41:58.0920496Z env:
+million	Paired native scan comparisons	2026-12-14T18:41:58.0920688Z   CARGO_BUILD_JOBS: 2
+million	Paired native scan comparisons	2026-12-14T18:41:58.0920904Z   CARGO_INCREMENTAL: 0
+million	Paired native scan comparisons	2026-12-14T18:41:58.0921123Z ##[endgroup]
+million	Paired native scan comparisons	2026-12-14T18:43:58.2893896Z Traceback (most recent call last):
+million	Paired native scan comparisons	2026-12-14T18:43:58.2895719Z   File "/home/runner/work/gigachess-rs/gigachess-rs/research/native-replay-cursor-planes/paired.py", line 25, in <module>
+million	Paired native scan comparisons	2026-12-14T18:43:58.2897753Z     row=dict(block=i,rank=rank,arm=a,**sample(a));rows.append(row);f.write(json.dumps(row)+'\n');f.flush()
+million	Paired native scan comparisons	2026-12-14T18:43:58.2898943Z                                        ^^^^^^^^^
+million	Paired native scan comparisons	2026-12-14T18:43:58.2905475Z   File "/home/runner/work/gigachess-rs/gigachess-rs/research/native-replay-cursor-planes/paired.py", line 16, in sample
+million	Paired native scan comparisons	2026-12-14T18:43:58.2907021Z     line=p.stdout.readline();assert line,(a,p.poll());r=json.loads(line);assert r['mode']==arms[a]
+million	Paired native scan comparisons	2026-12-14T18:43:58.2908283Z                                     ^^^^
+million	Paired native scan comparisons	2026-12-14T18:43:58.2908642Z AssertionError: ('A', 101)
+million	Paired native scan comparisons	2026-12-14T18:43:58.3087935Z ##[error]Process completed with exit code 1.
