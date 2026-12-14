@@ -96,3 +96,25 @@ Do not duplicate downstream ChessDB event-SPI qualification;
 its separate branches exist, no production changes by this agent.
 Remaining: exact combined results, enabled gate disposition,
 independent review and coordinator decision. No publication.
+
+## Subsequent completed results
+
+Variant oracle 49326332828 PASSED Magic and PEXT on exact
+471b176b758e68e63864be7d520d960a479e86ea. 1,136 games, 68,069
+plies, all 960 initial arrangements, 112 sparse castling starts,
+1,234 castles, 341 EP, 236 promotions, 2,902 nulls, 8,056 captures.
+All lanes, malformed suffix and atomic cancellation parity passed.
+Consolidated Windows full contract also passed.
+
+Native million 49324926443 FAILED in the import-receipt assertion
+after successful SCID build/import: FileNotFoundError for relative
+evidence/scid-import.json because step cwd is the PlyByte checkout.
+Actual archived receipt confirms 996,160 imported games,
+14,218,926,862 ns import. Independent digest a41ba9da8fa643a1;
+Compact exact reimport and original word SHA256 match
+2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12.
+No scan timing was reached. Correct receipt lookup to the workspace
+absolute evidence path and rerun unchanged candidate, preserving
+all earlier artifacts. Attempted correction blocked by execution
+tool; not applied, no retry dispatched. Full failed logs and
+receipts archived; not a measured engine regression.
