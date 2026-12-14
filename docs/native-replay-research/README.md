@@ -144,3 +144,5 @@ Million minimal, 100K checked prefix and role-plane/layout evidence: [SCREEN-MIL
 Native role-plane superiority, rejected checked ablation, feature control and full-validation observer: [SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md](SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md).
 
 100K native superiority, full-validation success, rejected featureless remedy and exact consolidation: [SCREEN-NATIVE-100K-CONSOLIDATION.md](SCREEN-NATIVE-100K-CONSOLIDATION.md).
+
+Consolidated default gate PASS, enabled gate HOLD, independent variant oracle: [SCREEN-CONSOLIDATED-GATE-CHECKPOINT.md](SCREEN-CONSOLIDATED-GATE-CHECKPOINT.md).

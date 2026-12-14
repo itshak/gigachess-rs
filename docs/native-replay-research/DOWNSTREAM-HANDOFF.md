@@ -169,3 +169,19 @@ qualification is pending. Featureless strict gate failed; retain
 feature-gated research contract. No macOS acceptance after retry
 cancelled before execution. See [SCREEN-NATIVE-100K-CONSOLIDATION.md](SCREEN-NATIVE-100K-CONSOLIDATION.md)
 for exact evidence and new million native run.
+
+
+## Consolidated strict-gate checkpoint
+
+Exact 471b176b758e68e63864be7d520d960a479e86ea passed both
+research-disabled primitive gates (all six executable text sections
+match published), Linux x86/ARM contract and Rust 1.88 consumer.
+Both research-enabled gates failed (Magic up to 2.71%, PEXT up to
+1.80% adverse); no production acceptance. See
+[SCREEN-CONSOLIDATED-GATE-CHECKPOINT.md](SCREEN-CONSOLIDATED-GATE-CHECKPOINT.md)
+for all twelve cells, controls and assembly comparison.
+Native million projection/reimport passed, official SCID comparison
+pending. Independent all-960-start multi-ply variant and atomic
+cancellation correctness run 49326332828 pending. Retain exact
+research pin; do not conflate default gate pass with enabled
+research API acceptance. No publication.

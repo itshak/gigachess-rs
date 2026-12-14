@@ -1,0 +1,263 @@
+{
+  "native_board_ab": {
+    "A3": {
+      "common": 459,
+      "identical_normalized": 459,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        },
+        "native_board_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 7204,
+          "instructions_candidate": 7204
+        },
+        "native_board_ab::main::{closure#1}": {
+          "identical_normalized": true,
+          "instructions_A": 2596,
+          "instructions_candidate": 2596
+        },
+        "native_board_ab::main::{closure#2}::{closure#0}": {
+          "identical_normalized": true,
+          "instructions_A": 4637,
+          "instructions_candidate": 4637
+        },
+        "native_board_ab::main::{closure#3}": {
+          "identical_normalized": true,
+          "instructions_A": 1702,
+          "instructions_candidate": 1702
+        }
+      }
+    },
+    "D": {
+      "common": 459,
+      "identical_normalized": 459,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        },
+        "native_board_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 7204,
+          "instructions_candidate": 7204
+        },
+        "native_board_ab::main::{closure#1}": {
+          "identical_normalized": true,
+          "instructions_A": 2596,
+          "instructions_candidate": 2596
+        },
+        "native_board_ab::main::{closure#2}::{closure#0}": {
+          "identical_normalized": true,
+          "instructions_A": 4637,
+          "instructions_candidate": 4637
+        },
+        "native_board_ab::main::{closure#3}": {
+          "identical_normalized": true,
+          "instructions_A": 1702,
+          "instructions_candidate": 1702
+        }
+      }
+    },
+    "F": {
+      "common": 459,
+      "identical_normalized": 454,
+      "changed": 5,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "<gigachess::board::Board>::play",
+        "<gigachess::board::Board>::to_fen",
+        "<gigachess::board::Board>::to_fen::push_u16",
+        "<gigachess::board::Board>::unmake_move",
+        "gigachess::fen::parse_fen"
+      ],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": false,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": false,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        },
+        "native_board_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 7204,
+          "instructions_candidate": 7204
+        },
+        "native_board_ab::main::{closure#1}": {
+          "identical_normalized": true,
+          "instructions_A": 2596,
+          "instructions_candidate": 2596
+        },
+        "native_board_ab::main::{closure#2}::{closure#0}": {
+          "identical_normalized": true,
+          "instructions_A": 4637,
+          "instructions_candidate": 4637
+        },
+        "native_board_ab::main::{closure#3}": {
+          "identical_normalized": true,
+          "instructions_A": 1702,
+          "instructions_candidate": 1702
+        }
+      }
+    }
+  },
+  "native_geometry_ab": {
+    "A3": {
+      "common": 463,
+      "identical_normalized": 463,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "native_geometry_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 12354,
+          "instructions_candidate": 12354
+        }
+      }
+    },
+    "D": {
+      "common": 463,
+      "identical_normalized": 463,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "native_geometry_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 12354,
+          "instructions_candidate": 12354
+        }
+      }
+    },
+    "F": {
+      "common": 463,
+      "identical_normalized": 460,
+      "changed": 3,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "<gigachess::board::Board>::play",
+        "<gigachess::board::Board>::unmake_move",
+        "native_geometry_ab::main"
+      ],
+      "focus": {
+        "native_geometry_ab::main": {
+          "identical_normalized": false,
+          "instructions_A": 12354,
+          "instructions_candidate": 12354
+        }
+      }
+    }
+  },
+  "native_full_witness": {
+    "A3": {
+      "common": 491,
+      "identical_normalized": 491,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        }
+      }
+    },
+    "D": {
+      "common": 491,
+      "identical_normalized": 491,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        }
+      }
+    },
+    "F": {
+      "common": 490,
+      "identical_normalized": 475,
+      "changed": 15,
+      "only_A": [
+        "core::ptr::drop_glue::<gigachess::fen::FenError>"
+      ],
+      "only_candidate": [
+        "core::ptr::drop_glue::<alloc::string::String> [duplicate 3]"
+      ],
+      "changed_names": [
+        "<gigachess::board::Board>::gen_pawn_moves_templated::<false, true, arrayvec::arrayvec::ArrayVec<gigachess::moves::Move, 256>>",
+        "<gigachess::board::Board>::gen_pawn_moves_templated::<true, true, arrayvec::arrayvec::ArrayVec<gigachess::moves::Move, 256>>",
+        "<gigachess::board::Board>::play",
+        "<gigachess::board::Board>::to_fen",
+        "<gigachess::board::Board>::to_fen::push_u16",
+        "<gigachess::board::Board>::unmake_move",
+        "__rustc::__rust_realloc",
+        "alloc::raw_vec::handle_error",
+        "core::panicking::assert_failed::<[u8; 96], [u8; 96]>",
+        "core::panicking::assert_failed::<alloc::string::String, alloc::string::String>",
+        "core::panicking::assert_failed::<core::option::Option<bool>, core::option::Option<bool>>",
+        "gigachess::fen::parse_fen_with_legality",
+        "main",
+        "native_full_witness::emit",
+        "native_full_witness::main"
+      ],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": false,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": false,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        }
+      }
+    }
+  }
+}

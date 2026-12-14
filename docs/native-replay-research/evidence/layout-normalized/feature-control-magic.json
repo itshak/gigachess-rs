@@ -1,0 +1,262 @@
+{
+  "native_board_ab": {
+    "A3": {
+      "common": 455,
+      "identical_normalized": 455,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        },
+        "native_board_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 6737,
+          "instructions_candidate": 6737
+        },
+        "native_board_ab::main::{closure#1}": {
+          "identical_normalized": true,
+          "instructions_A": 2075,
+          "instructions_candidate": 2075
+        },
+        "native_board_ab::main::{closure#2}::{closure#0}": {
+          "identical_normalized": true,
+          "instructions_A": 4054,
+          "instructions_candidate": 4054
+        },
+        "native_board_ab::main::{closure#3}": {
+          "identical_normalized": true,
+          "instructions_A": 1702,
+          "instructions_candidate": 1702
+        }
+      }
+    },
+    "D": {
+      "common": 455,
+      "identical_normalized": 449,
+      "changed": 6,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "<arrayvec::errors::CapacityError<gigachess::moves::Move> as core::fmt::Debug>::fmt",
+        "<arrayvec::errors::CapacityError<u8> as core::fmt::Debug>::fmt",
+        "<gigachess::board::Board>::perft",
+        "__rustc::__rust_realloc",
+        "alloc::raw_vec::handle_error",
+        "main"
+      ],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        },
+        "native_board_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 6737,
+          "instructions_candidate": 6737
+        },
+        "native_board_ab::main::{closure#1}": {
+          "identical_normalized": true,
+          "instructions_A": 2075,
+          "instructions_candidate": 2075
+        },
+        "native_board_ab::main::{closure#2}::{closure#0}": {
+          "identical_normalized": true,
+          "instructions_A": 4054,
+          "instructions_candidate": 4054
+        },
+        "native_board_ab::main::{closure#3}": {
+          "identical_normalized": true,
+          "instructions_A": 1702,
+          "instructions_candidate": 1702
+        }
+      }
+    },
+    "F": {
+      "common": 455,
+      "identical_normalized": 447,
+      "changed": 8,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "<arrayvec::errors::CapacityError<gigachess::moves::Move> as core::fmt::Debug>::fmt",
+        "<arrayvec::errors::CapacityError<u8> as core::fmt::Debug>::fmt",
+        "<gigachess::board::Board>::perft",
+        "<gigachess::board::Board>::play",
+        "<gigachess::board::Board>::unmake_move",
+        "__rustc::__rust_realloc",
+        "alloc::raw_vec::handle_error",
+        "main"
+      ],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        },
+        "native_board_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 6737,
+          "instructions_candidate": 6737
+        },
+        "native_board_ab::main::{closure#1}": {
+          "identical_normalized": true,
+          "instructions_A": 2075,
+          "instructions_candidate": 2075
+        },
+        "native_board_ab::main::{closure#2}::{closure#0}": {
+          "identical_normalized": true,
+          "instructions_A": 4054,
+          "instructions_candidate": 4054
+        },
+        "native_board_ab::main::{closure#3}": {
+          "identical_normalized": true,
+          "instructions_A": 1702,
+          "instructions_candidate": 1702
+        }
+      }
+    }
+  },
+  "native_geometry_ab": {
+    "A3": {
+      "common": 460,
+      "identical_normalized": 460,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "native_geometry_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 11197,
+          "instructions_candidate": 11197
+        }
+      }
+    },
+    "D": {
+      "common": 460,
+      "identical_normalized": 460,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "native_geometry_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 11197,
+          "instructions_candidate": 11197
+        }
+      }
+    },
+    "F": {
+      "common": 460,
+      "identical_normalized": 458,
+      "changed": 2,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "<gigachess::board::Board>::play",
+        "<gigachess::board::Board>::unmake_move"
+      ],
+      "focus": {
+        "native_geometry_ab::main": {
+          "identical_normalized": true,
+          "instructions_A": 11197,
+          "instructions_candidate": 11197
+        }
+      }
+    }
+  },
+  "native_full_witness": {
+    "A3": {
+      "common": 488,
+      "identical_normalized": 488,
+      "changed": 0,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        }
+      }
+    },
+    "D": {
+      "common": 488,
+      "identical_normalized": 485,
+      "changed": 3,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "__rustc::__rust_realloc",
+        "alloc::raw_vec::handle_error",
+        "main"
+      ],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        }
+      }
+    },
+    "F": {
+      "common": 488,
+      "identical_normalized": 483,
+      "changed": 5,
+      "only_A": [],
+      "only_candidate": [],
+      "changed_names": [
+        "<gigachess::board::Board>::play",
+        "<gigachess::board::Board>::unmake_move",
+        "__rustc::__rust_realloc",
+        "alloc::raw_vec::handle_error",
+        "main"
+      ],
+      "focus": {
+        "<gigachess::board::Board>::to_fen": {
+          "identical_normalized": true,
+          "instructions_A": 706,
+          "instructions_candidate": 706
+        },
+        "<gigachess::board::Board>::to_fen::push_u16": {
+          "identical_normalized": true,
+          "instructions_A": 131,
+          "instructions_candidate": 131
+        }
+      }
+    }
+  }
+}
