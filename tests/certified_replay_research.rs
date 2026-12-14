@@ -188,3 +188,86 @@ fn borrowed_bytes_exact_identity_and_checked_boundaries() {
         expected.to_board96().unwrap()
     );
 }
+
+#[test]
+fn fast_admission_matches_full_admission_on_all_words() {
+    use gigachess::replay::research::CertifiedBytes;
+    for fen in [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "4k3/P7/8/3pP3/8/8/7p/4K3 w - d6 12 40",
+        "4k3/8/8/8/8/8/8/R3K2R w KQ - 12 40",
+        "4k3/8/8/8/8/8/8/5KR1 w G - 12 40",
+        "4k3/8/8/8/8/8/8/2RK4 w C - 12 40",
+        "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/4R3/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 b - - 65535 65535",
+    ] {
+        let start = parse_fen(fen).unwrap();
+        for w in 0..=u16::MAX {
+            let bytes = w.to_le_bytes();
+            for allow_null in [false, true] {
+                let a = CertifiedBytes::certify(&start, &bytes, allow_null);
+                let b = CertifiedBytes::certify_fast(&start, &bytes, allow_null);
+                match (a, b) {
+                    (Ok(a), Ok(b)) => {
+                        let mut a = a.replay_fast_events_minimal(|_, _, _| Flow::Continue);
+                        let mut b = b.replay_fast_events_minimal(|_, _, _| Flow::Continue);
+                        a.refresh_caches().unwrap();
+                        b.refresh_caches().unwrap();
+                        assert_eq!(a.to_board96().unwrap(), b.to_board96().unwrap());
+                    }
+                    (Err(a), Err(b)) => {
+                        assert_eq!(format!("{a:?}"), format!("{b:?}"), "{fen} {w:04x}")
+                    }
+                    _ => panic!("admission mismatch {fen} {w:04x} {allow_null}"),
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn fast_admission_multimove_invalid_suffix_and_null() {
+    use gigachess::replay::research::CertifiedBytes;
+    let start = Board::startpos();
+    let mut board = start;
+    let mut words = Vec::new();
+    let mut rng = 0x419ab25872u64;
+    for _ in 0..100 {
+        let moves = board.legal_moves();
+        if moves.is_empty() {
+            break;
+        }
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        let m = moves[rng as usize % moves.len()];
+        board.play(m).unwrap();
+        words.push(m.word());
+    }
+    let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+    let cert = CertifiedBytes::certify_fast(&start, &bytes, false).unwrap();
+    let mut actual = cert.replay_fast_events_minimal(|_, _, _| Flow::Continue);
+    actual.refresh_caches().unwrap();
+    assert_eq!(actual.to_board96().unwrap(), board.to_board96().unwrap());
+    let mut bad = bytes;
+    bad.extend([0, 0]);
+    assert!(
+        matches!(CertifiedBytes::certify_fast(&start,&bad,false),Err(CertificationError::InvalidMove{ply}) if ply==words.len())
+    );
+    assert!(CertifiedBytes::certify_fast(&start, &[255, 255, 255, 255], true).is_ok());
+    assert!(matches!(
+        CertifiedBytes::certify_fast(&start, &[255, 255], false),
+        Err(CertificationError::NullForbidden { ply: 0 })
+    ));
+    assert!(matches!(
+        CertifiedBytes::certify_fast(&start, &[0], false),
+        Err(CertificationError::TruncatedBytes)
+    ));
+    let mut stale = start;
+    stale.play_fast(start.legal_moves()[0]).unwrap();
+    assert!(matches!(
+        CertifiedBytes::certify_fast(&stale, &[], false),
+        Err(CertificationError::InvalidStart(_))
+    ));
+}

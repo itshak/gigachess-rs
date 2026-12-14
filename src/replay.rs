@@ -152,6 +152,35 @@ pub mod research {
         Ok(())
     }
 
+    // Experimental alternative admission. The checked fast transition
+    // validates geometry and fresh king safety without updating caches.
+    // Explicitly retain the event path's prohibition on king capture;
+    // permissive input boards may otherwise expose such pseudo-moves.
+    fn certify_words_fast(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        for (ply, word) in words.enumerate() {
+            let mv = Move::from_word(word);
+            if mv.is_null() {
+                if !allow_null {
+                    return Err(CertificationError::NullForbidden { ply });
+                }
+            } else if mv.to() == board.king_square(board.turn().other()) {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+            if board.play_fast(mv).is_err() {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+        }
+        Ok(())
+    }
+
     /// Research-only certificate for the exact borrowed little-endian bytes.
     /// No allocation, alignment requirement, unchecked construction or conversion
     /// to an owned word vector. Lifetime is bounded by the backing record.
@@ -170,6 +199,29 @@ pub mod research {
                 return Err(CertificationError::TruncatedBytes);
             }
             certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self {
+                start: *start,
+                bytes,
+            })
+        }
+
+        /// Experimental checked admission without per-ply cache/event work.
+        /// Retains exact-byte binding and the same error/null contract.
+        pub fn certify_fast(
+            start: &Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast(
                 start,
                 bytes
                     .chunks_exact(2)
