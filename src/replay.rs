@@ -253,6 +253,7 @@ pub mod foundation {
             core::ptr::eq(self.bytes, bytes)
         }
 
+        #[inline(always)]
         pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
         where
             F: FnMut(&Board, MoveEvent, usize) -> Flow,
@@ -269,6 +270,7 @@ pub mod foundation {
             board
         }
 
+        #[inline(always)]
         #[inline(always)]
         pub fn replay_full<F>(&self, mut callback: F) -> Board
         where
@@ -377,6 +379,7 @@ pub mod foundation {
         }
 
         /// Observe each validated move with the published fast transition.
+        #[inline(always)]
         pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
         where
             F: FnMut(&Board, MoveEvent, usize) -> Flow,
@@ -392,6 +395,7 @@ pub mod foundation {
             board
         }
 
+        #[inline(always)]
         pub fn replay_positions_reference<F>(&self, mut callback: F) -> Board
         where
             F: FnMut(&Board, usize) -> Flow,
@@ -430,6 +434,7 @@ pub mod foundation {
 
         /// Full-state replay uses the existing trusted primitive, including
         /// initial ply-0 callback and early termination.
+        #[inline(always)]
         pub fn replay_full<F>(&self, callback: F) -> Board
         where
             F: FnMut(&Board, usize) -> Flow,
@@ -437,8 +442,8 @@ pub mod foundation {
             replay_moves2_trusted(&self.start, self.words, callback)
         }
 
-        /// Measurement control: same certified start/words and post-move
-        /// callback as the fused lane, but original separate event resolution.
+        /// Post-move event observation using the published separate operations.
+        #[inline(always)]
         #[inline(always)]
         pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
         where
@@ -460,6 +465,7 @@ pub mod foundation {
     /// Validate and observe the requested prefix using the established
     /// checked fast transition and separately resolved event facts.
     /// A stop does not validate the suffix.
+    #[inline(always)]
     pub fn replay_checked_prefix<F>(
         start: &Board,
         bytes: &[u8],
@@ -496,6 +502,7 @@ pub mod foundation {
     /// Reference whole-record observer. A stop suppresses subsequent
     /// callbacks; all remaining moves are still checked. Poll once before
     /// each move and after the record. Output is provisional until success.
+    #[inline(always)]
     pub fn replay_checked_observe_full<E, F, P>(
         start: &Board,
         bytes: &[u8],
@@ -531,9 +538,12 @@ pub mod foundation {
                 observing =
                     observe(&board, event, observed_plies).map_err(Consumer)? == Flow::Continue;
             } else {
-                // The same structural event check as the reference observed lane.
+                // Checked validation only, using the admitted fast-admission rule.
+                if !mv.is_null() && mv.to() == board.king_square(board.turn().other()) {
+                    return Err(Input(CertificationError::InvalidMove { ply }));
+                }
                 board
-                    .checked_special_event(mv)
+                    .play_fast(mv)
                     .map_err(|_| Input(CertificationError::InvalidMove { ply }))?;
             }
         }

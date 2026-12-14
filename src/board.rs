@@ -3369,6 +3369,7 @@ impl Board {
     }
 
     #[cfg(feature = "replay-foundation")]
+    #[inline(always)]
     pub(crate) fn checked_special_event(
         &mut self,
         mv: Move,
@@ -3380,6 +3381,7 @@ impl Board {
 
     #[cfg(feature = "replay-foundation")]
     #[allow(dead_code)]
+    #[inline(always)]
     pub(crate) fn certified_king_destination(&self, mv: Move) -> Move {
         if !mv.is_null()
             && self.occ_color(self.turn()) & bit(mv.to().0) != 0
@@ -3395,6 +3397,7 @@ impl Board {
     }
 
     #[cfg(feature = "replay-foundation")]
+    #[inline(always)]
     pub(crate) fn certified_special_event_reference(
         &mut self,
         mv: Move,
@@ -4245,5 +4248,50 @@ impl<F: FnMut(&Board)> MoveSink for FullLeafSink<'_, F> {
                 }
             }
         }
+    }
+}
+
+// These tests exercise the independently reviewed primitives alone. They are
+// not a replacement implementation of an optimized replay transition.
+#[cfg(all(test, feature = "replay-foundation"))]
+mod foundation_primitive_tests {
+    use super::*;
+
+    #[test]
+    fn occupied_roles_match_existing_lookup() {
+        let mut board = Board::startpos();
+        for _ in 0..120 {
+            for side in [Color::White, Color::Black] {
+                let mut bits = board.occ_color(side);
+                while bits != 0 {
+                    let sq = bits.trailing_zeros() as u8;
+                    bits &= bits - 1;
+                    assert_eq!(
+                        board.certified_role_at::<true>(sq, side),
+                        board.certified_role_at::<false>(sq, side)
+                    );
+                }
+            }
+            let moves = board.legal_moves();
+            if moves.is_empty() {
+                break;
+            }
+            board
+                .play(moves[(board.fullmove_number() as usize * 13) % moves.len()])
+                .unwrap();
+        }
+    }
+
+    #[test]
+    fn isolated_ordinary_state_update_matches_published_quiet_move() {
+        let mut a = Board::startpos();
+        let mut b = a;
+        let from = Square::from_alg("e2").unwrap();
+        let to = Square::from_alg("e4").unwrap();
+        a.update_ordinary_state(Color::White, from, to, Role::Pawn.index(), 0);
+        b.make_move_fast(Move::quiet(from, to));
+        a.refresh_caches().unwrap();
+        b.refresh_caches().unwrap();
+        assert_eq!(a.to_board96().unwrap(), b.to_board96().unwrap());
     }
 }
