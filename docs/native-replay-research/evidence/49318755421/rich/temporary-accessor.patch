@@ -1,0 +1,60 @@
+diff --git a/crates/plybyte-native/src/database.rs b/crates/plybyte-native/src/database.rs
+index 70b5e0c..7ff86f7 100644
+--- a/crates/plybyte-native/src/database.rs
++++ b/crates/plybyte-native/src/database.rs
+@@ -490,6 +490,8 @@ pub struct MainlineView<'a> {
+     words: &'a [u8],
+ }
+ impl MainlineView<'_> {
++    #[doc(hidden)]
++    pub fn research_words_bytes(&self) -> &[u8] { self.words }
+     pub fn start(&self) -> &Start {
+         &self.start
+     }
+@@ -603,6 +605,13 @@ impl ReadSnapshot<'_> {
+         })?;
+         Ok(out)
+     }
++    #[doc(hidden)]
++    pub fn research_visit_mainlines<'a>(
++        &'a self,
++        mut visit: impl FnMut(GameId, MainlineView<'a>) -> plybyte_core::Result<()>,
++    ) -> plybyte_core::Result<()> {
++        self.inner.research_visit_mainlines(self.cancel, |id,start,words| visit(id, MainlineView {start,words}))
++    }
+     pub fn mainline(&self, id: GameId) -> plybyte_core::Result<MainlineView<'_>> {
+         self.cancel.check()?;
+         let (start, words) = self.inner.borrowed_mainline(id)?;
+diff --git a/crates/plybyte-native/src/unified_api.rs b/crates/plybyte-native/src/unified_api.rs
+index e087357..3a1b048 100644
+--- a/crates/plybyte-native/src/unified_api.rs
++++ b/crates/plybyte-native/src/unified_api.rs
+@@ -2147,6 +2147,28 @@ impl Pinned<'_> {
+         }
+         Ok(view)
+     }
++    pub(crate) fn research_visit_mainlines<'a>(
++        &'a self, c: &Cancel,
++        mut visit: impl FnMut(GameId, Start, &'a [u8]) -> Result<()>,
++    ) -> Result<()> {
++        let mut moves = self.tables.moves.iter(self.tx).map_err(io)?;
++        for row in self.tables.header.iter(self.tx).map_err(io)? {
++            c.check()?;
++            let (k, header) = row.map_err(io)?;
++            let (mk, bytes) = moves.next().ok_or_else(|| bad("missing cursor moves"))?.map_err(io)?;
++            let (id, plies) = compact_record::header_identity(header)?;
++            if k != mk || k != key(id) {
++                return Err(bad("cursor native identity"));
++            }
++            let (start, words) = compact_record::borrowed(bytes, plies)?;
++            visit(id, start, words)?;
++        }
++        if let Some(row) = moves.next() {
++            row.map_err(io)?;
++            return Err(bad("orphan cursor moves"));
++        }
++        c.check()
++    }
+     pub(crate) fn borrowed_mainline(&self, id: GameId) -> Result<(Start, &[u8])> {
+         let bytes = self
+             .tables

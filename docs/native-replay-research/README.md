@@ -142,3 +142,5 @@ Checked single-pass results, existing primitive flags and demand-specific experi
 Million minimal, 100K checked prefix and role-plane/layout evidence: [SCREEN-MILLION-AND-LAYOUT.md](SCREEN-MILLION-AND-LAYOUT.md).
 
 Native role-plane superiority, rejected checked ablation, feature control and full-validation observer: [SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md](SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md).
+
+100K native superiority, full-validation success, rejected featureless remedy and exact consolidation: [SCREEN-NATIVE-100K-CONSOLIDATION.md](SCREEN-NATIVE-100K-CONSOLIDATION.md).

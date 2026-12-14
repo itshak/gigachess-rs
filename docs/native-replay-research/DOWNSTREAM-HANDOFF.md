@@ -150,3 +150,22 @@ Exact feature-only control demonstrated reproducible PEXT FEN
 regression despite unchanged Rust source. Featureless isolation
 experiment 4d977b58 is NOT an authorized public API or release.
 See [SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md](SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md).
+
+
+## 100K role planes and consolidated research revision
+
+95598d18 native role planes confirmed at 100K: 22.8% lower warm
+native latency than official SCID, 16.2% lower than same-run chain
+cursor, exact output parity. Demand-specific 100K confirms 20.7%
+additional full-event improvement and 31.5% position-only reduction
+vs existing fast transition. Full-record observer 1e7ecd82 passed
+25K, 16.7–28.5% latency reduction with every record fully checked.
+No-op timed cancellation poll; actual driver cancellation/order
+and staging must be preserved and independently qualified.
+Consolidation 471b176b758e68e63864be7d520d960a479e86ea combines
+certified planes with checked chain, optional full-record observer.
+Do not replace consumer pins automatically: exact combined
+qualification is pending. Featureless strict gate failed; retain
+feature-gated research contract. No macOS acceptance after retry
+cancelled before execution. See [SCREEN-NATIVE-100K-CONSOLIDATION.md](SCREEN-NATIVE-100K-CONSOLIDATION.md)
+for exact evidence and new million native run.

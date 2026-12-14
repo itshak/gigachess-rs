@@ -1,0 +1,1 @@
+parity_ns=642960757 games=24813 plies=1648660

@@ -29,3 +29,27 @@ platform/MSRV/consumer evidence and quantitative remaining-gap explanation.
 Report ACCEPT/HOLD/REJECT separately for each optimization and the proposed
 integrated revision, with exact immutable revisions and evidence links.
 Do not publish a crate or modify production consumer repositories.
+
+
+## Current exact review candidate (not yet qualified)
+
+Research consolidated 471b176b758e68e63864be7d520d960a479e86ea
+on published 76dab009. Read all SCREEN-* checkpoints and latest
+SCREEN-NATIVE-100K-CONSOLIDATION.md first. Independently verify
+49324756391, 49324756406, 49324756414 and 49324926443, their raw
+artifacts and exact source identities; do not treat queued/running
+jobs as success. Preserve featureless failure 49320748915, original
+regression 49315257727, feature/independent-build controls and
+rejected checked role-plane 49319058702. Review composition
+specifically: checked known mover uses chain capture lookup,
+certified planes retain exact immutable admission, observer tail
+validates every remaining word with fallible poll and staged
+results. Verify no altered prior public transition source.
+Separate warm native, cold checked-prefix, whole-record checked
+and full-state APIs, including initial endpoint and cache contracts.
+No approval of production feature/API until owner decision and
+actual consumer integration. Report macOS only if a job executes
+successfully; prior two jobs cancelled before start. Independent
+ACCEPT requires resolved strict gate or explicit owner disposition
+of independently reviewed evidence; reviewer must not silently
+relax it. No publication.
