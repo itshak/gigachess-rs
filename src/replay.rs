@@ -313,6 +313,61 @@ pub mod research {
         }
     }
 
+    /// Research-only compact certificate for a shared, immutable starting
+    /// board and a borrowed little-endian record. Useful when millions of
+    /// standard-start games share one board rather than copying 96 bytes
+    /// into every certificate. Both borrows must remain live and immutable.
+    pub struct SharedStartCertifiedBytes<'a> {
+        start: &'a Board,
+        bytes: &'a [u8],
+    }
+
+    impl<'a> SharedStartCertifiedBytes<'a> {
+        /// The established full checked admission remains the reference.
+        /// This constructor does not rely on the experimental fast admission.
+        pub fn certify(
+            start: &'a Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self { start, bytes })
+        }
+
+        /// Exact live range and starting-board identity. Not a durable proof
+        /// of record identity, snapshot identity, or external authenticity.
+        pub fn is_same_borrow(&self, start: &Board, bytes: &[u8]) -> bool {
+            core::ptr::eq(self.start, start) && core::ptr::eq(self.bytes, bytes)
+        }
+
+        #[inline(always)]
+        pub fn replay_fast_events_minimal<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event =
+                    board.certified_fast_event_minimal(Move::from_word(u16::from_le_bytes([
+                        b[0], b[1],
+                    ])));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+
     // No public construction or mutation; the exact start is copied and the
     // exact immutable words remain borrowed for the token's lifetime.
     pub struct CertifiedMoves<'a> {

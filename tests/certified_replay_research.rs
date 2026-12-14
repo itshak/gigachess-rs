@@ -271,3 +271,44 @@ fn fast_admission_multimove_invalid_suffix_and_null() {
         Err(CertificationError::InvalidStart(_))
     ));
 }
+
+#[test]
+fn shared_start_certificate_layout_identity_and_parity() {
+    use gigachess::replay::research::{CertifiedBytes, SharedStartCertifiedBytes};
+    let start = Board::startpos();
+    let copy = start;
+    let m = start.legal_moves()[0];
+    let bytes = m.word().to_le_bytes();
+    let other = bytes;
+    let token = SharedStartCertifiedBytes::certify(&start, &bytes, false).unwrap();
+    assert!(token.is_same_borrow(&start, &bytes));
+    assert!(!token.is_same_borrow(&copy, &bytes));
+    assert!(!token.is_same_borrow(&start, &other));
+    assert_eq!(
+        std::mem::size_of::<SharedStartCertifiedBytes<'_>>(),
+        3 * std::mem::size_of::<usize>()
+    );
+    assert!(
+        std::mem::size_of::<CertifiedBytes<'_>>()
+            > std::mem::size_of::<SharedStartCertifiedBytes<'_>>()
+    );
+    let mut expected = start;
+    expected.play(m).unwrap();
+    let event = MoveEvent::from_validated(&start, m).unwrap();
+    let mut actual = token.replay_fast_events_minimal(|post, e, i| {
+        assert_eq!(e, event);
+        assert_eq!(i, 1);
+        assert_eq!(post.to_fen(), expected.to_fen());
+        Flow::Break
+    });
+    actual.refresh_caches().unwrap();
+    assert_eq!(actual.to_board96().unwrap(), expected.to_board96().unwrap());
+    assert!(matches!(
+        SharedStartCertifiedBytes::certify(&start, &[1], false),
+        Err(CertificationError::TruncatedBytes)
+    ));
+    assert!(matches!(
+        SharedStartCertifiedBytes::certify(&start, &[0, 0], false),
+        Err(CertificationError::InvalidMove { ply: 0 })
+    ));
+}
