@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: MIT
 //! Feature-gated experimental same-sink observation comparison.
-#[cfg(not(feature = "replay-research"))]
-fn main() {}
-#[cfg(feature = "replay-research")]
 mod experiment {
     use gigachess::{
         move_event::{MoveAction, MoveEvent},
@@ -209,7 +206,6 @@ mod experiment {
         }
     }
 }
-#[cfg(feature = "replay-research")]
 fn main() {
     experiment::run()
 }

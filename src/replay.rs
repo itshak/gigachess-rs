@@ -116,8 +116,8 @@ pub fn replay_moves2_batch(games: &[&[u16]]) -> Vec<ReplayOutcome> {
 
 /// Experimental certification for a borrowed immutable moves2 slice.
 /// Database snapshot/record identity remains the storage adapter's responsibility.
-/// The ordinary release does not expose this research module.
-#[cfg(feature = "replay-research")]
+/// Research-only ABI experiment: do not publish or adopt this module.
+#[doc(hidden)]
 pub mod research {
     use super::*;
     use crate::{move_event::MoveEvent, Board96Error};

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-#![cfg(feature = "replay-research")]
 use gigachess::{
     fen::parse_fen,
     move_event::{MoveAction, MoveEvent},

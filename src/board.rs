@@ -3314,7 +3314,6 @@ impl Board {
     // This entry is restricted to the research certified-stream adapter.
     // It combines actual transition outputs with the already known mover;
     // the ordinary unchecked public API does not acquire a new contract.
-    #[cfg(feature = "replay-research")]
     #[inline(always)]
     pub(crate) fn certified_fast_event(&mut self, mv: Move) -> crate::move_event::MoveEvent {
         use crate::move_event::{CapturedPiece, MoveAction, MoveEvent, RookMove};
@@ -3378,7 +3377,6 @@ impl Board {
     // Rare special moves retain the existing fused event implementation.
     // No Undo is constructed on this path; all logical Board96 fields remain
     // current, and only the already-declared stale caches are skipped.
-    #[cfg(feature = "replay-research")]
     #[inline(always)]
     pub(crate) fn certified_fast_event_minimal(
         &mut self,
@@ -3461,7 +3459,6 @@ impl Board {
     // Only used after certification, and only for the explicit projection
     // that renders castling with the king's final square. This is not the
     // canonical moves2 word and must not be fed back into replay.
-    #[cfg(feature = "replay-research")]
     #[inline(always)]
     pub(crate) fn certified_king_destination(&self, mv: Move) -> Move {
         if !mv.is_null()
@@ -3477,7 +3474,6 @@ impl Board {
         mv
     }
 
-    #[cfg(feature = "replay-research")]
     #[inline(always)]
     fn certified_special_event_reference(&mut self, mv: Move) -> crate::move_event::MoveEvent {
         let event = crate::move_event::MoveEvent::from_validated(self, mv)
