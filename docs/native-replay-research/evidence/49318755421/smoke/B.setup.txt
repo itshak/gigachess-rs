@@ -1,0 +1,1 @@
+verify_ns=352814369 point_setup_ns=11356396 cursor_setup_ns=2330832 shared_cert_ns=79372115 parity_ns=917061375 games=24813 moves=1648660 shared_token_bytes=24 shared_capacity=24813

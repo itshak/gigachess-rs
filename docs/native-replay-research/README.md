@@ -140,3 +140,5 @@ Warm native parity and corrected isolated qualification: [SCREEN-NATIVE-PARITY.m
 Checked single-pass results, existing primitive flags and demand-specific experiments: [SCREEN-CHECKED-PREFIX.md](SCREEN-CHECKED-PREFIX.md).
 
 Million minimal, 100K checked prefix and role-plane/layout evidence: [SCREEN-MILLION-AND-LAYOUT.md](SCREEN-MILLION-AND-LAYOUT.md).
+
+Native role-plane superiority, rejected checked ablation, feature control and full-validation observer: [SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md](SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md).

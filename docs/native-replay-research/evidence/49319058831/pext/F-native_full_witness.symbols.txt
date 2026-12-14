@@ -1,0 +1,526 @@
+0000000000234b80 0000000000000001 d std::panicking::default_hook::{closure#0}::FIRST_PANIC
+0000000000235519 0000000000000001 b std::panic::SHOULD_CAPTURE
+0000000000235590 0000000000000001 b std::sys::pal::unix::stack_overflow::imp::NEED_ALTSTACK
+00000000002355a8 0000000000000001 b std::alloc::default_alloc_error_hook::PREV_ALLOC_FAILURE
+00000000002355c0 0000000000000001 b std::sys::fs::unix::try_statx::STATX_SAVED_STATE
+00000000002355c1 0000000000000001 b std::backtrace_rs::symbolize::gimli::elf::debug_path_exists::DEBUG_PATH_EXISTS
+0000000000229c00 0000000000000001 t <<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError as core::error::Error>::provide
+0000000000235518 0000000000000001 b completed.0
+000000000022b730 0000000000000003 t <std::panicking::begin_panic::Payload<&str> as core::panic::PanicPayload>::as_str
+0000000000229bf0 0000000000000003 t <<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError as core::error::Error>::cause
+0000000000235508 0000000000000004 d std::rt::cleanup::CLEANUP
+0000000000214330 0000000000000005 t core::ptr::drop_glue::<core::result::Result<&core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>, (&core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>, core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>)>>
+00000000001d6520 0000000000000005 t std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+0000000000205040 0000000000000005 t <std::sys::backtrace::_print_fmt::{closure#1} as core::ops::function::FnOnce<(&std::backtrace_rs::backtrace::Frame,)>>::call_once::{shim:vtable#0}
+00000000001e2c80 0000000000000006 t gigachess::attacks::pext
+0000000000235510 0000000000000008 d DW.ref.rust_eh_personality
+0000000000235538 0000000000000008 b std::thread::main_thread::MAIN
+0000000000235540 0000000000000008 b std::panicking::panic_count::GLOBAL_PANIC_COUNT
+00000000002355c8 0000000000000008 b std_detect::detect::cache::CACHE
+0000000000000010 0000000000000008 b std::thread::current::id::ID
+00000000002317b8 0000000000000008 D std::sys::args::unix::imp::ARGV_INIT_ARRAY
+0000000000235558 0000000000000008 b std::sys::args::unix::imp::ARGV
+0000000000235560 0000000000000008 b std::sys::pal::unix::stack_overflow::thread_info::THREAD_INFO
+0000000000235568 0000000000000008 b std::sys::pal::unix::stack_overflow::thread_info::THREAD_INFO
+0000000000235570 0000000000000008 b std::sys::pal::unix::stack_overflow::thread_info::THREAD_INFO
+0000000000235578 0000000000000008 b std::sys::pal::unix::stack_overflow::thread_info::LOCK
+0000000000235580 0000000000000008 b std::sys::pal::unix::stack_overflow::thread_info::SPIN_LOCK
+0000000000235588 0000000000000008 b std::sys::pal::unix::stack_overflow::imp::MAIN_ALTSTACK
+0000000000235598 0000000000000008 b std::sys::pal::unix::stack_overflow::imp::PAGE_SIZE
+00000000002355a0 0000000000000008 b <std::thread::id::ThreadId>::new::COUNTER
+00000000002355b0 0000000000000008 b std::sys::exit::unique_thread_exit::EXITING_THREAD_ID
+00000000002355b8 0000000000000008 b std::sys::backtrace::lock::LOCK
+0000000000234b78 0000000000000008 d memchr::arch::x86_64::memchr::memchr_raw::FN
+000000000022b790 0000000000000008 t std::sys::args::unix::imp::ARGV_INIT_ARRAY::init_wrapper
+000000000022bec0 0000000000000008 t <std::panicking::panic_handler::StaticStrPayload as core::panic::PanicPayload>::as_str
+000000000022b8b0 0000000000000009 t std::sys::backtrace::__rust_end_short_backtrace::<std::alloc::rust_oom::{closure#0}, !>
+000000000022ba10 0000000000000009 t std::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>
+0000000000204590 0000000000000009 t __rustc::rust_panic
+000000000022bed0 0000000000000009 t __rustc::__rust_abort
+00000000001fdce0 0000000000000009 t __rustc::__rust_start_panic
+000000000022bf20 0000000000000009 t std::alloc::rust_oom
+0000000000204550 0000000000000009 t std::process::abort
+00000000001e8fc0 0000000000000009 t core::str::slice_error_fail
+00000000001e9733 0000000000000009 t core::panicking::panic_in_cleanup
+000000000022b520 000000000000000a t std::sys::pal::unix::abort_internal
+000000000022beb0 000000000000000b t <std::panicking::panic_handler::StaticStrPayload as core::panic::PanicPayload>::get
+000000000022b760 000000000000000c t std::sys::personality::gcc::find_eh_action::{closure#0}
+000000000022b780 000000000000000c t std::sys::personality::gcc::find_eh_action::{closure#1}
+000000000022b750 000000000000000c t <std::sys::personality::gcc::find_eh_action::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+000000000022b770 000000000000000c t <std::sys::personality::gcc::find_eh_action::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+0000000000235548 000000000000000c b std::sys::env::unix::ENV_LOCK
+0000000000230740 000000000000000d t core::core_arch::x86::xsave::_xgetbv
+0000000000229be0 000000000000000d t <<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError as core::error::Error>::description
+000000000022b8c0 000000000000000e t std::alloc::rust_oom::{closure#0}
+0000000000204880 000000000000000e t std::panicking::panic_count::is_zero_slow_path
+000000000022bca0 000000000000000e t <alloc::string::String as core::any::Any>::type_id
+000000000022b740 000000000000000e t <&str as core::any::Any>::type_id
+0000000000229bd0 000000000000000e t <<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError as core::error::Error>::type_id
+00000000002242f0 000000000000000f t core::ptr::drop_glue::<std::backtrace_rs::symbolize::gimli::elf::Object>
+0000000000000000 0000000000000010 b std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+00000000001e9723 0000000000000010 t core::panicking::panic_cannot_unwind
+00000000001e6640 0000000000000010 t <&dyn core::fmt::Debug as core::fmt::Debug>::fmt
+000000000022a850 0000000000000011 t core::ptr::drop_glue::<std::sys::backtrace::_print_fmt::{closure#0}>
+00000000001e62a0 0000000000000011 t core::ptr::drop_glue::<alloc::string::String>
+000000000022bc80 0000000000000011 t core::ptr::drop_glue::<alloc::string::String>
+00000000001f7950 0000000000000011 t core::ptr::drop_glue::<alloc::string::String>
+0000000000229bb0 0000000000000011 t core::ptr::drop_glue::<<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError>
+00000000001e81d0 0000000000000011 t core::panicking::panic
+000000000022bf00 0000000000000012 t __rustc::__rust_alloc_error_handler
+00000000001e5e96 0000000000000012 t alloc::alloc::handle_alloc_error
+00000000001e6620 0000000000000012 t <&str as core::fmt::Display>::fmt
+00000000001e4230 0000000000000012 t <&str as core::fmt::Display>::fmt
+000000000020353d 0000000000000012 t <rustc_demangle::SizeLimitedFmtAdapter<&mut core::fmt::Formatter> as core::fmt::Write>::write_fmt
+000000000022b370 0000000000000012 t <std::io::default_write_fmt::Adapter<core::io::cursor::Cursor<&mut [u8]>> as core::fmt::Write>::write_fmt
+000000000022ffd0 0000000000000012 t <std::io::default_write_fmt::Adapter<std::io::stdio::StdoutLock> as core::fmt::Write>::write_fmt
+000000000022b710 0000000000000012 t <std::io::default_write_fmt::Adapter<std::sys::stdio::unix::Stderr> as core::fmt::Write>::write_fmt
+00000000001e6430 0000000000000012 t <alloc::string::String as core::fmt::Write>::write_fmt
+000000000022be30 0000000000000012 t <alloc::string::String as core::fmt::Write>::write_fmt
+00000000001f7ae0 0000000000000012 t <alloc::string::String as core::fmt::Write>::write_fmt
+00000000001e7740 0000000000000012 t <core::fmt::builders::PadAdapter as core::fmt::Write>::write_fmt
+00000000001e5d9c 0000000000000013 t alloc::raw_vec::handle_error
+00000000001e65a0 0000000000000013 t <<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError as core::fmt::Display>::fmt
+00000000001e51a0 0000000000000013 t <alloc::string::String as core::fmt::Display>::fmt
+000000000022e5b0 0000000000000013 t <alloc::string::String as core::fmt::Display>::fmt
+00000000001e9600 0000000000000014 t <core::cell::BorrowMutError as core::fmt::Display>::fmt
+00000000002017c7 0000000000000014 t <() as core::fmt::Debug>::fmt
+00000000001e96d0 0000000000000017 t core::panicking::panic_nounwind
+000000000022be50 0000000000000017 t <std::panicking::panic_handler::StaticStrPayload as core::fmt::Display>::fmt
+0000000000235520 0000000000000018 b std::panicking::HOOK
+00000000001e81b0 0000000000000018 t core::option::unwrap_failed
+00000000001e9870 0000000000000018 t core::panicking::panic_const::panic_const_rem_by_zero
+00000000002018b1 0000000000000019 t <&str as core::fmt::Debug>::fmt
+0000000000203460 0000000000000019 t <rustc_demangle::SizeLimitExhausted as core::fmt::Debug>::fmt
+00000000001e6280 0000000000000019 t <core::fmt::Error as core::fmt::Debug>::fmt
+00000000001f7930 0000000000000019 t <core::fmt::Error as core::fmt::Debug>::fmt
+00000000001ff1dc 0000000000000019 t <core::fmt::Error as core::fmt::Debug>::fmt
+00000000001e5180 0000000000000019 t <gigachess::board::IllegalMove as core::fmt::Debug>::fmt
+00000000001e6450 000000000000001a t <<alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync> as core::convert::From<alloc::string::String>>::from::StringError as core::fmt::Debug>::fmt
+00000000001e3280 000000000000001a t <&alloc::string::String as core::fmt::Debug>::fmt
+000000000022a8f0 000000000000001b t std::sys::backtrace::_print_fmt::{closure#0}
+0000000000205020 000000000000001c t core::ptr::drop_glue::<std::backtrace_rs::backtrace::libunwind::Bomb>
+000000000022bee0 000000000000001c t __rustc::rust_begin_unwind
+00000000001fdcf0 000000000000001c t __rustc::__rust_panic_cleanup
+00000000001e5eb0 000000000000001c t alloc::raw_vec::capacity_overflow
+00000000001e9850 000000000000001c t core::panicking::panic_const::panic_const_div_by_zero
+00000000001e9890 000000000000001c t core::slice::sort::shared::smallsort::panic_on_ord_violation
+000000000022bf30 000000000000001c t <std::thread::id::ThreadId>::new::exhausted
+000000000022e820 000000000000001e t <<std::sync::once::Once>::call_once<std::rt::cleanup::{closure#0}>::{closure#0} as core::ops::function::FnOnce<(&std::sync::once::OnceState,)>>::call_once::{shim:vtable#0}
+00000000001fe095 000000000000001f t <&u8 as core::fmt::Debug>::fmt
+00000000000002fc 0000000000000020 r __abi_tag
+00000000001e9740 0000000000000021 t core::panicking::panic_nounwind_nobacktrace
+00000000001fa61a 0000000000000025 t <alloc::boxed::Box<alloc::collections::btree::node::InternalNode<u64, gimli::read::abbrev::Abbreviation>>>::new_uninit_in
+00000000001fa5f5 0000000000000025 t <alloc::boxed::Box<alloc::collections::btree::node::LeafNode<u64, gimli::read::abbrev::Abbreviation>>>::new_uninit_in
+00000000001d4400 0000000000000026 T _start
+0000000000204560 0000000000000027 t core::ptr::drop_glue::<std::sync::nonpoison::rwlock::RwLockReadGuard<std::panicking::Hook>>
+00000000001e5b94 0000000000000027 t <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+00000000001d6499 0000000000000029 t core::panicking::assert_failed::<[u8; 96], [u8; 96]>
+00000000001d64c2 0000000000000029 t core::panicking::assert_failed::<core::option::Option<bool>, core::option::Option<bool>>
+00000000001e5150 000000000000002a t <gigachess::types::Color as core::fmt::Debug>::fmt
+0000000000229b80 000000000000002b t core::ptr::drop_glue::<std::io::error::Custom>
+00000000001e6650 000000000000002b t core::panicking::panic_fmt
+0000000000201945 000000000000002b t rustc_demangle::v0::basic_type
+00000000001e4250 000000000000002c t <gigachess::board::board96::Board96Error as core::fmt::Debug>::fmt
+00000000001e51c0 000000000000002c t <gigachess::types::Role as core::fmt::Debug>::fmt
+00000000001d64eb 000000000000002d t core::panicking::assert_failed::<alloc::string::String, alloc::string::String>
+00000000001e95d0 000000000000002e t core::cell::panic_already_borrowed
+00000000001e7752 000000000000002f t core::panicking::assert_failed::<u64, u64>
+00000000001fa8cd 000000000000002f t <alloc::raw_vec::RawVec<gimli::read::abbrev::Abbreviation>>::grow_one
+00000000001faa59 000000000000002f t <alloc::raw_vec::RawVec<gimli::read::abbrev::AttributeSpecification>>::grow_one
+00000000001e3820 000000000000002f t <&gigachess::types::Role as core::fmt::Debug>::fmt
+00000000002028be 000000000000002f t <&core::num::error::IntErrorKind as core::fmt::Debug>::fmt
+00000000001f7900 000000000000002f t <&gigachess::board::board96::Board96Error as core::fmt::Debug>::fmt
+00000000001e44c0 000000000000002f t <gigachess::see::ExchangeMode as core::fmt::Debug>::fmt
+00000000002017db 0000000000000031 t <core::str::iter::Chars as core::iter::traits::iterator::Iterator>::count
+000000000022b798 0000000000000032 t core::panicking::assert_failed::<i32, i32>
+00000000001e96f0 0000000000000033 t core::panicking::panic_nounwind_fmt
+00000000001e5d69 0000000000000033 t addr2line::line::has_backward_slash_root
+000000000022fd90 0000000000000035 t core::ptr::drop_glue::<std::io::stdio::StdoutLock>
+00000000001ea300 0000000000000036 t __rustc::__rust_alloc
+00000000002028ed 0000000000000036 t <rustc_demangle::SizeLimitedFmtAdapter<&mut core::fmt::Formatter> as core::fmt::Write>::write_str
+0000000000229960 0000000000000037 t core::ptr::drop_glue::<std::backtrace_rs::symbolize::gimli::Library>
+000000000022bab0 0000000000000038 t <std::panicking::panic_handler::FormatStringPayload as core::fmt::Display>::fmt
+00000000001fa745 0000000000000039 t <alloc::raw_vec::RawVecInner>::deallocate
+00000000001e2c90 0000000000000039 t <arrayvec::errors::CapacityError<gigachess::moves::Move> as core::fmt::Debug>::fmt
+00000000001fa0a0 0000000000000039 t <arrayvec::errors::CapacityError<gigachess::geometry::LineRelation> as core::fmt::Debug>::fmt
+00000000001fb3c6 000000000000003b t <gimli::read::abbrev::Attributes as core::ops::deref::Deref>::deref
+0000000000223d50 000000000000003c t <core::cell::once::OnceCell<core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>>>::get_or_init<<addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::dwarf_and_unit::{closure#2}>::{closure#0}, !>
+00000000001e73ab 000000000000003c t core::panicking::panic_bounds_check
+0000000000204fe0 000000000000003c t std::backtrace_rs::backtrace::libunwind::trace::trace_fn
+000000000022f050 000000000000003f t core::ptr::drop_glue::<std::sync::reentrant_lock::ReentrantLockGuard<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>
+0000000000234b88 0000000000000040 d std::io::stdio::STDOUT
+000000000022be70 0000000000000040 t <std::panicking::panic_handler::StaticStrPayload as core::panic::PanicPayload>::take_box
+00000000001ea1f0 0000000000000044 t <u64 as core::fmt::Display>::fmt
+00000000001e9620 0000000000000045 t core::option::expect_failed
+00000000001e98b0 0000000000000046 t core::slice::copy_from_slice_impl::len_mismatch_fail
+00000000001edb30 0000000000000047 t <gigachess::board::Board>::is_castling_move
+000000000022f2d0 0000000000000048 t <std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::cleanup::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+00000000001f7de0 0000000000000048 t gigachess::fen::parse_fen_with_legality::{closure#7}::{closure#0}
+000000000022f280 0000000000000048 t <<std::sync::once::Once>::call_once_force<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::cleanup::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0} as core::ops::function::FnOnce<(&std::sync::once::OnceState,)>>::call_once::{shim:vtable#0}
+000000000021d570 0000000000000049 t core::ptr::drop_glue::<core::result::Result<&core::result::Result<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>, (&core::result::Result<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>, core::result::Result<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>)>>
+0000000000220650 0000000000000049 t core::ptr::drop_glue::<addr2line::function::LazyFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>
+00000000001f7e30 0000000000000049 t gigachess::fen::parse_fen_with_legality::{closure#8}::{closure#0}
+00000000001e9670 0000000000000051 t core::result::unwrap_failed
+0000000000223d90 0000000000000052 t <core::cell::once::OnceCell<core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>>>::get_or_init<<addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::dwarf_and_unit::{closure#4}>::{closure#0}, !>
+00000000001f7b70 0000000000000052 t <core::slice::iter::Iter<u8> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::copied::copy_try_fold<u8, (), core::ops::control_flow::ControlFlow<()>, core::iter::traits::iterator::Iterator::all::check<u8, gigachess::fen::parse_fen_with_legality::{closure#4}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<()>>
+000000000022fa95 0000000000000053 t <std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>
+00000000001f7c60 0000000000000053 t gigachess::fen::parse_fen_with_legality::{closure#6}
+0000000000214260 0000000000000053 t <alloc::sync::Arc<gimli::read::abbrev::Abbreviations>>::drop_slow
+00000000001ff8f3 0000000000000055 t <rustc_demangle::v0::Printer>::skipping_printing::<<rustc_demangle::v0::Printer>::print_path::{closure#0}>
+00000000001e73f0 0000000000000056 t <core::fmt::Formatter>::pad_integral::write_prefix
+000000000022eff4 0000000000000057 t <std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::cleanup::{closure#0}>::{closure#0}, !>
+00000000002112d0 000000000000005a t core::ptr::drop_glue::<alloc::sync::ArcInner<gimli::read::dwarf::Dwarf<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>
+0000000000204be0 000000000000005a t std::sys::backtrace::lock
+00000000001e76e0 000000000000005f t <core::fmt::builders::PadAdapter as core::fmt::Write>::write_char
+0000000000225430 0000000000000060 t core::ptr::drop_glue::<addr2line::Context<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>
+0000000000204c40 0000000000000060 t core::ptr::drop_glue::<std::sys::backtrace::BacktraceLock>
+0000000000204350 0000000000000061 t <&core::panic::location::Location as core::fmt::Display>::fmt
+00000000001e62c0 0000000000000061 t <alloc::string::String as core::fmt::Write>::write_str
+00000000001f7970 0000000000000061 t <alloc::string::String as core::fmt::Write>::write_str
+000000000022c0d0 0000000000000063 t core::ptr::drop_glue::<core::result::Result<std::sync::poison::mutex::MutexGuard<()>, std::sync::poison::PoisonError<std::sync::poison::mutex::MutexGuard<()>>>>
+0000000000223c70 0000000000000063 t core::ptr::drop_glue::<<alloc::collections::btree::map::IntoIter<_, _, _> as core::ops::drop::Drop>::drop::DropGuard<u64, core::result::Result<alloc::sync::Arc<gimli::read::abbrev::Abbreviations>, gimli::read::Error>, alloc::alloc::Global>>
+0000000000216990 0000000000000064 t core::ptr::drop_glue::<alloc::boxed::Box<[alloc::string::String]>>
+000000000021ece0 0000000000000064 t <gimli::read::unit::AttributeValue<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>::u8_value
+00000000002168a0 0000000000000066 t core::ptr::drop_glue::<gimli::read::line::LineRows<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, gimli::read::line::IncompleteLineProgram<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>, usize>>
+00000000002237e0 0000000000000066 t <alloc::raw_vec::RawVec<alloc::vec::Vec<u8>>>::grow_one
+0000000000224800 0000000000000066 t <alloc::raw_vec::RawVec<addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>::grow_one
+0000000000224a60 0000000000000066 t <alloc::raw_vec::RawVec<addr2line::unit::SupUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>::grow_one
+00000000002205e0 0000000000000066 t <alloc::raw_vec::RawVec<addr2line::function::LazyFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>::grow_one
+000000000021f3a0 0000000000000066 t <alloc::raw_vec::RawVec<addr2line::function::InlinedFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>::grow_one
+0000000000216830 0000000000000066 t <alloc::raw_vec::RawVec<gimli::read::line::FileEntry<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>>::grow_one
+00000000002226d0 0000000000000066 t <alloc::raw_vec::RawVec<gimli::read::unit::AttributeValue<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>>::grow_one
+0000000000216be0 0000000000000066 t <alloc::raw_vec::RawVec<addr2line::line::LineSequence>>::grow_one
+0000000000223610 0000000000000066 t <alloc::raw_vec::RawVec<gimli::read::line::FileEntryFormat>>::grow_one
+00000000002298f0 0000000000000066 t <alloc::raw_vec::RawVec<std::backtrace_rs::symbolize::gimli::Library>>::grow_one
+0000000000211330 0000000000000066 t <alloc::raw_vec::RawVec<std::backtrace_rs::symbolize::gimli::mmap::Mmap>>::grow_one
+0000000000223ce0 0000000000000066 t <alloc::raw_vec::RawVec<&addr2line::function::InlinedFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>::grow_one
+0000000000224570 0000000000000066 t <alloc::raw_vec::RawVec<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)>>::grow_one
+00000000002142c0 000000000000006b t core::ptr::drop_glue::<core::option::Option<gimli::read::line::IncompleteLineProgram<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>>
+00000000001f62b0 000000000000006c t <alloc::raw_vec::RawVecInner>::finish_grow
+000000000021ed50 000000000000006c t <gimli::read::unit::AttributeValue<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>::u16_value
+00000000001e65b3 000000000000006c t core::panicking::assert_failed_inner
+000000000022bcb0 000000000000006c t <alloc::string::String as core::fmt::Write>::write_str
+00000000001f7b00 000000000000006d t <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+00000000001e5db0 0000000000000070 t <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+0000000000230060 0000000000000070 t <std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+000000000022fff0 0000000000000070 t <<std::sync::once::Once>::call_once_force<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0} as core::ops::function::FnOnce<(&std::sync::once::OnceState,)>>::call_once::{shim:vtable#0}
+00000000001ff2e1 0000000000000071 t <rustc_demangle::v0::Parser>::opt_integer_62
+00000000001ea0f0 0000000000000071 t <u8 as core::fmt::LowerHex>::fmt
+00000000001e9c50 0000000000000071 t <u8 as core::fmt::UpperHex>::fmt
+00000000001ea170 0000000000000072 t <u64 as core::fmt::LowerHex>::fmt
+00000000001e9cd0 0000000000000073 t <u16 as core::fmt::LowerHex>::fmt
+0000000000216c50 0000000000000076 t core::ptr::drop_glue::<alloc::vec::Vec<alloc::string::String>>
+0000000000216910 0000000000000076 t core::ptr::drop_glue::<alloc::vec::Vec<addr2line::line::LineSequence>>
+00000000001e5e20 0000000000000076 t <alloc::raw_vec::RawVecInner>::finish_grow
+000000000022f320 0000000000000077 t <std::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::write_all_cold
+000000000022a870 000000000000007b t <std::sys::backtrace::_print_fmt::{closure#0} as core::ops::function::FnOnce<(&mut core::fmt::Formatter, std::backtrace_rs::types::BytesOrWideString)>>::call_once::{shim:vtable#0}
+00000000002018ca 000000000000007b t <rustc_demangle::v0::Parser>::backref
+0000000000220440 000000000000007e t <gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian> as gimli::read::reader::Reader>::read_offset
+0000000000204890 0000000000000080 t <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+0000000000220740 0000000000000081 t core::ptr::drop_glue::<alloc::boxed::Box<[addr2line::function::LazyFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>]>>
+00000000000081a4 0000000000000084 r core::unicode::unicode_data::grapheme_extend::SHORT_OFFSET_RUNS
+00000000001f7bd0 0000000000000085 t <core::slice::iter::Iter<u8> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::copied::copy_try_fold<u8, (), core::ops::control_flow::ControlFlow<()>, core::iter::traits::iterator::Iterator::all::check<u8, gigachess::fen::parse_fen_with_legality::{closure#5}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<()>>
+0000000000204910 0000000000000087 t core::ptr::drop_glue::<std::io::error::Error>
+00000000001fa8fc 0000000000000087 t <alloc::raw_vec::RawVecInner>::grow_amortized
+00000000001e50c0 0000000000000087 t <gigachess::move_event::MoveEvent as core::fmt::Debug>::fmt
+0000000000201149 0000000000000089 t <rustc_demangle::v0::Printer>::print_sep_list::<<rustc_demangle::v0::Printer>::print_const::{closure#2}>
+00000000001ea340 0000000000000089 t __rustc::__rust_realloc
+0000000000211240 000000000000008a t <alloc::sync::Arc<gimli::read::dwarf::Dwarf<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>::drop_slow
+0000000000200ac8 000000000000008b t <rustc_demangle::v0::Parser>::hex_nibbles
+00000000002044c0 000000000000008c t core::ptr::drop_glue::<core::result::Result<(), std::io::error::Error>>
+000000000022ba20 000000000000008e t std::panicking::panic_handler::{closure#0}
+0000000000201bcc 000000000000008f t <rustc_demangle::v0::Printer>::print_sep_list::<<rustc_demangle::v0::Printer>::print_type>
+000000000022bbf0 000000000000008f t <std::panicking::panic_handler::FormatStringPayload as core::panic::PanicPayload>::get
+000000000022b050 0000000000000090 t core::ptr::drop_glue::<std::io::default_write_fmt::Adapter<core::io::cursor::Cursor<&mut [u8]>>>
+00000000002206a0 0000000000000093 t core::ptr::drop_glue::<alloc::vec::Vec<addr2line::function::LazyFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>
+0000000000222550 0000000000000093 t <gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian> as gimli::read::reader::Reader>::read_uleb128
+00000000002011d2 0000000000000094 t <rustc_demangle::v0::Printer>::print_sep_list::<<rustc_demangle::v0::Printer>::print_const::{closure#3}>
+00000000001e9a20 0000000000000094 t <u8 as core::fmt::Display>::fmt
+000000000020c260 0000000000000095 t std::sys::helpers::small_c_string::run_with_cstr_allocating::<std::path::PathBuf>
+0000000000223740 0000000000000098 t std::backtrace_rs::symbolize::gimli::elf::decompress_zlib
+00000000001e9340 0000000000000099 t <char as core::fmt::Debug>::fmt
+000000000022b670 0000000000000099 t <std::io::default_write_fmt::Adapter<std::sys::stdio::unix::Stderr> as core::fmt::Write>::write_char
+0000000000200034 000000000000009d t <rustc_demangle::v0::Parser>::integer_62
+0000000000220890 000000000000009e t core::ptr::drop_glue::<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>
+0000000000229510 00000000000000a1 t std::sys::helpers::small_c_string::run_with_cstr_allocating::<std::sys::fs::unix::File>
+000000000020c1b0 00000000000000a1 t std::sys::fs::unix::canonicalize
+000000000022b390 00000000000000a3 t <std::sys::stdio::unix::Stderr as std::io::Write>::write_all
+0000000000216b30 00000000000000a4 t core::slice::sort::shared::smallsort::insertion_sort_shift_left::<addr2line::line::LineSequence, <[addr2line::line::LineSequence]>::sort_by_key<u64, <addr2line::line::Lines>::parse<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>::{closure#1}>::{closure#0}>
+0000000000223fb0 00000000000000a5 t core::ptr::drop_glue::<addr2line::unit::SupUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>
+00000000002141b0 00000000000000a5 t core::ptr::drop_glue::<gimli::read::dwarf::Unit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>
+000000000020180c 00000000000000a5 t <&mut [u8] as core::fmt::Debug>::fmt
+0000000000224870 00000000000000a7 t core::ptr::drop_glue::<alloc::vec::Vec<addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>
+0000000000227a40 00000000000000ac t core::slice::sort::shared::pivot::median3_rec::<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset), <[(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)]>::sort_by_key<gimli::common::DebugInfoOffset, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+00000000002176a0 00000000000000ae t core::ptr::drop_glue::<core::result::Result<addr2line::line::Lines, gimli::read::Error>>
+0000000000223df0 00000000000000af t core::ptr::drop_glue::<addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>
+00000000002207d0 00000000000000b1 t core::ptr::drop_glue::<core::result::Result<&core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>, (&core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>, core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>)>>
+0000000000218990 00000000000000b2 t core::slice::sort::shared::pivot::median3_rec::<addr2line::line::LineSequence, <[addr2line::line::LineSequence]>::sort_by_key<u64, <addr2line::line::Lines>::parse<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>::{closure#1}>::{closure#0}>
+00000000002264e0 00000000000000b2 t core::slice::sort::shared::pivot::median3_rec::<addr2line::unit::UnitRange, <[addr2line::unit::UnitRange]>::sort_by_key<u64, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#4}>::{closure#0}>
+0000000000221900 00000000000000b3 t core::slice::sort::shared::pivot::median3_rec::<addr2line::function::FunctionAddress, <[addr2line::function::FunctionAddress]>::sort_by_key<u64, <addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#1}>::{closure#0}>
+0000000000229450 00000000000000b3 t core::slice::sort::shared::pivot::median3_rec::<std::backtrace_rs::symbolize::gimli::elf::ParsedSym, <[std::backtrace_rs::symbolize::gimli::elf::ParsedSym]>::sort_unstable_by_key<u64, <std::backtrace_rs::symbolize::gimli::elf::Object>::parse::{closure#3}>::{closure#0}>
+0000000000223680 00000000000000b3 t <std::backtrace_rs::symbolize::gimli::stash::Stash>::allocate
+000000000020280a 00000000000000b4 t <core::num::error::ParseIntError as core::fmt::Debug>::fmt
+000000000022fdd0 00000000000000b5 t <std::io::default_write_fmt::Adapter<std::io::stdio::StdoutLock> as core::fmt::Write>::write_str
+0000000000227ed0 00000000000000b6 t <std::sys::os_str::bytes::Slice>::try_check_public_boundary::slow_path
+00000000001ea240 00000000000000b6 t <char as core::fmt::Display>::fmt
+000000000020c990 00000000000000b7 t <std::path::Component as core::cmp::PartialEq>::eq
+000000000020170e 00000000000000b9 t core::escape::escape_unicode::<10>
+0000000000209cb0 00000000000000b9 t <*mut core::ffi::c_void as core::fmt::Debug>::fmt
+00000000001e3d00 00000000000000ba t <&i32 as core::fmt::Debug>::fmt
+0000000000223850 00000000000000bc t core::ptr::drop_glue::<gimli::read::abbrev::AbbreviationsCache>
+00000000002175e0 00000000000000be t core::ptr::drop_glue::<core::result::Result<&core::result::Result<addr2line::line::Lines, gimli::read::Error>, (&core::result::Result<addr2line::line::Lines, gimli::read::Error>, core::result::Result<addr2line::line::Lines, gimli::read::Error>)>>
+000000000021d4b0 00000000000000bf t core::slice::sort::shared::smallsort::insertion_sort_shift_left::<addr2line::function::InlinedFunctionAddress, <[addr2line::function::InlinedFunctionAddress]>::sort_by<<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+000000000020afa0 00000000000000c2 t core::ptr::drop_glue::<std::backtrace_rs::symbolize::gimli::stash::Stash>
+0000000000203479 00000000000000c4 t <rustc_demangle::SizeLimitedFmtAdapter<&mut core::fmt::Formatter> as core::fmt::Write>::write_char
+00000000001e80e0 00000000000000c5 t core::slice::index::slice_index_fail
+0000000000229e90 00000000000000cc t <std::backtrace_rs::symbolize::Symbol>::name
+00000000001e3670 00000000000000cf t <&gigachess::move_event::CapturedPiece as core::fmt::Debug>::fmt
+000000000022f090 00000000000000d1 t core::ptr::drop_glue::<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>
+00000000001e2cd0 00000000000000d1 t <(u64, u64) as core::fmt::Debug>::fmt
+00000000001e3740 00000000000000d2 t <&gigachess::move_event::RookMove as core::fmt::Debug>::fmt
+000000000022b7d0 00000000000000d2 t <&i32 as core::fmt::Debug>::fmt
+00000000001e9770 00000000000000d4 t core::slice::memchr::memchr_aligned
+000000000022b440 00000000000000d6 t <std::sys::sync::rwlock::futex::RwLock>::wake_writer_or_readers
+00000000001fa983 00000000000000d6 t <alloc::raw_vec::RawVecInner>::finish_grow
+0000000000229aa0 00000000000000d8 t <std::io::error::Error>::new::<&str>
+000000000022f3a0 00000000000000d9 t <std::io::stdio::StdoutRaw as std::io::Write>::write_all
+0000000000228910 00000000000000dc t core::slice::sort::unstable::ipnsort::<std::backtrace_rs::symbolize::gimli::elf::ParsedSym, <[std::backtrace_rs::symbolize::gimli::elf::ParsedSym]>::sort_unstable_by_key<u64, <std::backtrace_rs::symbolize::gimli::elf::Object>::parse::{closure#3}>::{closure#0}>
+00000000001e88c0 00000000000000dd t <core::fmt::Formatter>::debug_struct_field3_finish
+0000000000201aed 00000000000000df t <rustc_demangle::v0::Printer>::print_backref::<<rustc_demangle::v0::Printer>::print_type>
+00000000002225f0 00000000000000e0 t gimli::read::line::parse_directory_v5::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000001e7790 00000000000000e2 t <&u64 as core::fmt::Debug>::fmt
+00000000001e4140 00000000000000e2 t <&u64 as core::fmt::Debug>::fmt
+0000000000210660 00000000000000e7 t core::ptr::drop_glue::<(usize, std::backtrace_rs::symbolize::gimli::Mapping)>
+0000000000204af0 00000000000000e7 t <std::sys::sync::mutex::futex::Mutex>::lock_contended
+00000000001ff1f5 00000000000000ec t <rustc_demangle::v0::Printer>::print_backref::<<rustc_demangle::v0::Printer>::print_path::{closure#1}>
+00000000002009dc 00000000000000ec t <rustc_demangle::v0::Printer>::print_backref::<<rustc_demangle::v0::Printer>::print_const::{closure#6}>
+000000000022a760 00000000000000ed t core::str::pattern::simd_contains::{closure#2}
+00000000002165b0 00000000000000f0 t <std::backtrace_rs::symbolize::gimli::elf::Object>::search_symtab
+000000000022baf0 00000000000000f2 t <std::panicking::panic_handler::FormatStringPayload as core::panic::PanicPayload>::take_box
+00000000001f79e0 00000000000000f4 t <alloc::string::String as core::fmt::Write>::write_char
+0000000000229350 00000000000000f5 t core::slice::sort::unstable::heapsort::heapsort::<std::backtrace_rs::symbolize::gimli::elf::ParsedSym, <[std::backtrace_rs::symbolize::gimli::elf::ParsedSym]>::sort_unstable_by_key<u64, <std::backtrace_rs::symbolize::gimli::elf::Object>::parse::{closure#3}>::{closure#0}>
+00000000001e6330 00000000000000f8 t <alloc::string::String as core::fmt::Write>::write_char
+00000000002299a0 00000000000000f9 t std::io::default_read_to_end::small_probe_read::<&std::fs::File>
+00000000001e7fe0 00000000000000f9 t core::unicode::unicode_data::grapheme_extend::lookup_slow
+00000000001e8ec0 00000000000000fa t <u32 as core::fmt::Display>::fmt
+00000000002043c0 00000000000000fa t <std::sys::stdio::unix::Stderr as std::io::Write>::write_fmt
+00000000002219c0 00000000000000ff t core::ptr::drop_glue::<core::result::Result<core::option::Option<alloc::boxed::Box<addr2line::unit::DwoUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>, gimli::read::Error>>
+000000000022b0e0 0000000000000102 t <std::io::default_write_fmt::Adapter<core::io::cursor::Cursor<&mut [u8]>> as core::fmt::Write>::write_str
+000000000021e790 0000000000000103 t core::slice::sort::shared::pivot::median3_rec::<addr2line::function::InlinedFunctionAddress, <[addr2line::function::InlinedFunctionAddress]>::sort_by<<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+000000000022bd20 0000000000000103 t <alloc::string::String as core::fmt::Write>::write_char
+00000000001fa63f 0000000000000106 t <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, u64, gimli::read::abbrev::Abbreviation, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::insert_fit
+00000000001e4280 0000000000000107 t <gigachess::fen::FenError as core::fmt::Debug>::fmt
+000000000022f170 000000000000010c t <std::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+0000000000220330 000000000000010c t <gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian> as gimli::read::reader::Reader>::read_sized_offset
+0000000000223ea0 000000000000010f t core::ptr::drop_glue::<addr2line::unit::SupUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>
+00000000002246f0 0000000000000110 t core::slice::sort::stable::driftsort_main::<addr2line::unit::UnitRange, <[addr2line::unit::UnitRange]>::sort_by_key<u64, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#4}>::{closure#0}, alloc::vec::Vec<addr2line::unit::UnitRange>>
+000000000021d3a0 0000000000000110 t core::slice::sort::stable::driftsort_main::<addr2line::function::InlinedFunctionAddress, <[addr2line::function::InlinedFunctionAddress]>::sort_by<<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}, alloc::vec::Vec<addr2line::function::InlinedFunctionAddress>>
+00000000002245e0 0000000000000110 t core::slice::sort::stable::driftsort_main::<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset), <[(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)]>::sort_by_key<gimli::common::DebugInfoOffset, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}, alloc::vec::Vec<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)>>
+000000000020074b 0000000000000110 t <rustc_demangle::v0::Printer>::print_lifetime_from_index
+00000000001e87b0 0000000000000110 t <core::fmt::builders::DebugList>::entry
+00000000001e8690 0000000000000112 t <core::ffi::c_str::CStr>::from_bytes_with_nul
+00000000001e9900 0000000000000113 t <i32 as core::fmt::Display>::fmt
+00000000002204c0 0000000000000115 t core::slice::sort::stable::driftsort_main::<addr2line::function::FunctionAddress, <[addr2line::function::FunctionAddress]>::sort_by_key<u64, <addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#1}>::{closure#0}, alloc::vec::Vec<addr2line::function::FunctionAddress>>
+00000000001e8570 0000000000000116 t <core::fmt::builders::DebugTuple>::field
+0000000000227f90 000000000000011a t <std::path::StripPrefixError as core::fmt::Debug>::fmt
+00000000001f7cc0 000000000000011b t <u16>::from_ascii_radix
+00000000002287f0 000000000000011f t <std::path::Components>::parse_next_component_back
+00000000001e3a80 0000000000000121 t <&gigachess::types::Square as core::fmt::Debug>::fmt
+00000000001e4390 0000000000000121 t <gigachess::moves::Move as core::fmt::Debug>::fmt
+00000000001e4f90 0000000000000121 t <gigachess::types::Square as core::fmt::Debug>::fmt
+0000000000216a00 0000000000000123 t core::slice::sort::stable::driftsort_main::<addr2line::line::LineSequence, <[addr2line::line::LineSequence]>::sort_by_key<u64, <addr2line::line::Lines>::parse<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>::{closure#1}>::{closure#0}, alloc::vec::Vec<addr2line::line::LineSequence>>
+00000000001e6470 0000000000000129 t <&[u8] as <alloc::ffi::c_str::CString>::new::SpecNewImpl>::spec_new_impl
+0000000000224920 0000000000000136 t core::ptr::drop_glue::<alloc::vec::Vec<addr2line::unit::SupUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>>
+000000000022b8ce 000000000000013d t std::alloc::default_alloc_error_hook
+000000000022b530 000000000000013d t <std::io::default_write_fmt::Adapter<std::sys::stdio::unix::Stderr> as core::fmt::Write>::write_str
+000000000022fe90 000000000000013e t <std::io::default_write_fmt::Adapter<std::io::stdio::StdoutLock> as core::fmt::Write>::write_char
+0000000000205050 0000000000000145 t std::sys::backtrace::_print_fmt::{closure#1}
+0000000000200b53 0000000000000146 t <rustc_demangle::v0::HexNibbles>::try_parse_uint
+00000000001fdb93 0000000000000146 t miniz_oxide::inflate::core::apply_match
+00000000002021ff 0000000000000149 t <rustc_demangle::v0::Printer>::print_path_maybe_open_generics
+00000000001ffeea 000000000000014a t <rustc_demangle::v0::Printer>::print_sep_list::<<rustc_demangle::v0::Printer>::print_generic_arg>
+00000000002049a0 000000000000014a t <alloc::raw_vec::RawVecInner>::finish_grow
+00000000001e3bb0 000000000000014d t <&u8 as core::fmt::Debug>::fmt
+00000000001e4710 000000000000014d t <core::option::Option<gigachess::move_event::CapturedPiece> as core::fmt::Debug>::fmt
+00000000001fa77e 000000000000014f t <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, u64, gimli::read::abbrev::Abbreviation, alloc::collections::btree::node::marker::Internal>, alloc::collections::btree::node::marker::Edge>>::insert_fit
+00000000002286a0 0000000000000150 t std::sys::helpers::small_c_string::run_with_cstr_allocating::<std::sys::fs::unix::FileAttr>
+00000000001e49f0 0000000000000155 t <core::option::Option<i32> as core::fmt::Debug>::fmt
+00000000001e2f90 0000000000000156 t <&core::option::Option<gigachess::move_event::RookMove> as core::fmt::Debug>::fmt
+00000000002026b2 0000000000000158 t <core::str::iter::SplitInternal<char>>::next
+000000000021e620 0000000000000165 t core::slice::sort::shared::smallsort::sort4_stable::<addr2line::function::InlinedFunctionAddress, <[addr2line::function::InlinedFunctionAddress]>::sort_by<<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+0000000000201c5b 0000000000000174 t <rustc_demangle::v0::Printer>::in_binder::<<rustc_demangle::v0::Printer>::print_type::{closure#1}>
+000000000022bf50 000000000000017a t std::sys::pal::unix::stack_overflow::imp::make_handler
+00000000001e83f0 000000000000017c t <core::fmt::builders::DebugStruct>::field
+0000000000201970 000000000000017d t <rustc_demangle::v0::Printer>::in_binder::<<rustc_demangle::v0::Printer>::print_type::{closure#0}>
+000000000022b1f0 000000000000017f t <std::io::default_write_fmt::Adapter<core::io::cursor::Cursor<&mut [u8]>> as core::fmt::Write>::write_char
+00000000001e6100 0000000000000180 t alloc::fmt::format::format_inner
+000000000020085b 0000000000000181 t <rustc_demangle::v0::Printer>::print_const_uint
+00000000001e4860 0000000000000182 t <core::option::Option<bool> as core::fmt::Debug>::fmt
+00000000001e30f0 0000000000000184 t <&core::option::Option<bool> as core::fmt::Debug>::fmt
+00000000001e9ac0 000000000000018a t <core::str::lossy::Utf8Chunks as core::iter::traits::iterator::Iterator>::next
+00000000002166a0 000000000000018f t <gimli::read::line::FileEntry<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize> as core::clone::Clone>::clone
+000000000020b070 0000000000000192 t <std::backtrace_rs::symbolize::gimli::elf::Object>::build_id
+0000000000209f60 0000000000000192 t <std::sys::fs::unix::File>::open_c
+00000000002041b0 0000000000000194 t <std::sys::sync::rwlock::futex::RwLock>::read_contended
+00000000001fb5c0 000000000000019c t memchr::arch::x86_64::memchr::memchr_raw::find_sse2
+0000000000200c99 00000000000001ac t <rustc_demangle::v0::Printer>::print_quoted_escaped_chars::<core::iter::sources::once::Once<char>>
+00000000001fb410 00000000000001ac t memchr::arch::x86_64::memchr::memchr_raw::detect
+00000000001e5bbb 00000000000001ae t addr2line::line::path_push
+00000000001e3dc0 00000000000001b2 t <&u32 as core::fmt::Debug>::fmt
+00000000001ff352 00000000000001b7 t <rustc_demangle::v0::Parser>::ident
+00000000001e3f80 00000000000001bc t <&u16 as core::fmt::Debug>::fmt
+00000000001e6680 00000000000001c0 t core::fmt::write
+00000000001e2db0 00000000000001d8 t <&[u8; 96] as core::fmt::Debug>::fmt
+0000000000201266 00000000000001d9 t <rustc_demangle::v0::Printer>::print_sep_list::<<rustc_demangle::v0::Printer>::print_const::{closure#5}>
+0000000000201dcf 00000000000001db t <rustc_demangle::v0::Printer>::print_pat
+00000000001e93e0 00000000000001e4 t <core::ops::range::Range<usize> as core::fmt::Debug>::fmt
+0000000000217750 00000000000001e5 t <gimli::read::dwarf::Dwarf<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::attr_string
+0000000000209d70 00000000000001e7 t <std::backtrace_rs::symbolize::SymbolName as core::fmt::Display>::fmt
+00000000001f60c0 00000000000001ee t <gigachess::board::Board>::to_fen::push_u16
+00000000001e81f0 00000000000001f7 t core::str::converts::from_utf8
+00000000001ed930 00000000000001fb t gigachess::move_event::captured_piece
+000000000020ca50 000000000000021d t std::sys::fs::metadata
+00000000001e44f0 000000000000021f t <gigachess::types::Piece as core::fmt::Debug>::fmt
+000000000020cc70 0000000000000220 t std::backtrace_rs::symbolize::gimli::elf::debug_path_exists
+00000000001e3850 0000000000000222 t <&gigachess::types::Piece as core::fmt::Debug>::fmt
+00000000001e5ed0 0000000000000224 t <alloc::string::String>::from_utf8_lossy
+00000000001e7ae0 000000000000023d t <char>::escape_debug_ext
+000000000022e5d0 0000000000000248 t <std::sys::sync::once::futex::Once>::call
+000000000022e360 000000000000024a t <std::io::error::Error as core::fmt::Display>::fmt
+00000000001e7880 0000000000000253 t <u64>::_fmt_inner
+000000000020c730 0000000000000254 t <std::path::Components>::as_path
+0000000000222a30 0000000000000254 t <gimli::read::line::FileEntry<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>::parse
+0000000000201faa 0000000000000255 t <rustc_demangle::v0::Printer>::print_sep_list::<<rustc_demangle::v0::Printer>::print_dyn_trait>
+00000000001e7140 000000000000026b t <core::fmt::Formatter>::pad_integral
+0000000000224300 000000000000026f t <gimli::read::aranges::ArangeHeader<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>::parse
+0000000000229c10 0000000000000278 t std::sys::backtrace::_print_fmt::{closure#1}::{closure#0}
+00000000001f98a0 0000000000000279 t <gigachess::see::Position>::attackers
+0000000000224060 0000000000000284 t core::ptr::drop_glue::<addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>
+000000000022f810 0000000000000285 t std::io::stdio::_print
+00000000001f7e80 0000000000000286 t <gigachess::board::Board>::set_state
+00000000001e7450 000000000000028e t <core::fmt::builders::PadAdapter as core::fmt::Write>::write_str
+000000000020ce90 0000000000000296 t <std::path::Path>::_strip_prefix
+000000000022faf0 0000000000000299 t <std::io::stdio::StdoutLock as std::io::Write>::write_all
+00000000001e7d20 00000000000002b1 t core::unicode::printable::is_printable
+000000000021d0d0 00000000000002c2 t addr2line::function::name_attr::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000001d44f0 00000000000002c7 t <gigachess::board::Board>::gen_castling_sink::<arrayvec::arrayvec::ArrayVec<gigachess::moves::Move, 256>>
+00000000002283d0 00000000000002c8 t std::sys::fs::unix::try_statx
+000000000020143f 00000000000002cf t <core::iter::sources::from_fn::FromFn<<rustc_demangle::v0::HexNibbles>::try_parse_str_chars::{closure#2}> as core::iter::traits::iterator::Iterator>::next
+00000000002045a0 00000000000002d9 t std::panic::get_backtrace_style
+0000000000222740 00000000000002e8 t gimli::read::line::parse_file_v5::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000000073c3 00000000000002ff r core::unicode::unicode_data::grapheme_extend::OFFSETS
+0000000000200e45 0000000000000304 t <rustc_demangle::v0::Printer>::print_const_str_literal
+00000000002280b0 0000000000000317 t <std::path::Components as core::iter::traits::iterator::Iterator>::next
+000000000020b210 0000000000000320 t std::backtrace_rs::symbolize::gimli::elf::locate_build_id
+00000000002295c0 0000000000000330 t std::env::current_exe
+0000000000204ca0 0000000000000334 t <<std::sys::backtrace::BacktraceLock>::print::DisplayBacktrace as core::fmt::Display>::fmt
+0000000000221e90 000000000000033e t <gimli::read::unit::EntriesCursor<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::next_entry
+000000000022c930 0000000000000344 t <alloc::collections::btree::node::BalancingContext<usize, std::sys::pal::unix::stack_overflow::thread_info::ThreadInfo>>::bulk_steal_left
+0000000000223910 0000000000000355 t <alloc::collections::btree::map::IntoIter<u64, core::result::Result<alloc::sync::Arc<gimli::read::abbrev::Abbreviations>, gimli::read::Error>>>::dying_next
+0000000000202348 000000000000036a t <rustc_demangle::v0::Printer>::print_type::{closure#0}
+00000000001e8fd0 000000000000036c t core::str::slice_error_fail_rt
+00000000002221d0 0000000000000376 t <gimli::read::line::FileEntryFormat>::parse::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000002276c0 0000000000000376 t core::slice::sort::shared::smallsort::sort8_stable::<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset), <[(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)]>::sort_by_key<gimli::common::DebugInfoOffset, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+000000000020a100 0000000000000382 t std::backtrace_rs::symbolize::gimli::libs_dl_iterate_phdr::callback
+00000000001fdd0c 0000000000000389 t <core::str::pattern::StrSearcher as core::str::pattern::Searcher>::next
+000000000022f480 0000000000000390 t std::sys::pal::unix::stack_overflow::imp::signal_handler
+00000000001e9d50 0000000000000398 t <str as core::fmt::Debug>::fmt
+000000000022d0a0 0000000000000399 t <alloc::collections::btree::node::BalancingContext<usize, std::sys::pal::unix::stack_overflow::thread_info::ThreadInfo>>::bulk_steal_right
+000000000020a490 000000000000039f t std::backtrace_rs::symbolize::gimli::mmap
+00000000001fd7e8 00000000000003ab t miniz_oxide::inflate::core::transfer
+00000000001fd425 00000000000003c3 t miniz_oxide::inflate::core::init_tree
+0000000000221ac0 00000000000003c5 t core::ptr::drop_glue::<gimli::read::abbrev::Abbreviations>
+00000000001e32a0 00000000000003d0 t <&gigachess::move_event::MoveAction as core::fmt::Debug>::fmt
+0000000000227af0 00000000000003da t <&std::ffi::os_str::OsStr as core::fmt::Debug>::fmt
+00000000002098c0 00000000000003ea t <std::backtrace_rs::print::BacktraceFrameFmt>::print_raw_with_column
+00000000001ff509 00000000000003ea t <rustc_demangle::v0::Ident as core::fmt::Display>::fmt
+00000000002289f0 000000000000040a t core::slice::sort::unstable::quicksort::quicksort::<std::backtrace_rs::symbolize::gimli::elf::ParsedSym, <[std::backtrace_rs::symbolize::gimli::elf::ParsedSym]>::sort_unstable_by_key<u64, <std::backtrace_rs::symbolize::gimli::elf::Object>::parse::{closure#3}>::{closure#0}>
+000000000022cc80 000000000000041f t <alloc::collections::btree::node::BalancingContext<usize, std::sys::pal::unix::stack_overflow::thread_info::ThreadInfo>>::merge_tracking_child_edge::<alloc::alloc::Global>
+00000000002113a0 0000000000000420 t <std::backtrace_rs::symbolize::gimli::elf::Object>::section
+00000000001e6840 0000000000000429 t <core::fmt::Formatter>::pad
+000000000020c300 000000000000042d t <std::path::Components as core::iter::traits::double_ended::DoubleEndedIterator>::next_back
+000000000021e8a0 0000000000000435 t addr2line::function::name_entry::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000001e4b50 0000000000000435 t <[u32; 6] as core::fmt::Debug>::fmt
+00000000001e51f0 0000000000000457 t <arrayvec::arrayvec::ArrayVec<gigachess::geometry::LineRelation, 8> as core::fmt::Debug>::fmt
+0000000000214340 000000000000045b t <addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::find_function_or_location::{closure#0}
+00000000001e6c70 00000000000004c3 t core::str::count::do_count_chars
+00000000001fa0e0 0000000000000515 t gigachess::geometry::legal_capture_origins
+00000000001e89a0 000000000000051c t <core::str::pattern::StrSearcher>::new
+00000000001e5650 0000000000000544 T main
+0000000000228e00 000000000000054b t core::slice::sort::shared::smallsort::small_sort_general::<std::backtrace_rs::symbolize::gimli::elf::ParsedSym, <[std::backtrace_rs::symbolize::gimli::elf::ParsedSym]>::sort_unstable_by_key<u64, <std::backtrace_rs::symbolize::gimli::elf::Object>::parse::{closure#3}>::{closure#0}>
+0000000000210ce0 000000000000055d t <addr2line::lookup::LoopingLookup<core::result::Result<addr2line::frame::FrameIter<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>, addr2line::lookup::MappedLookup<core::result::Result<(core::option::Option<&addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>, core::option::Option<addr2line::frame::Location>), gimli::read::Error>, addr2line::lookup::SimpleLookup<core::result::Result<(addr2line::DebugFile, gimli::read::dwarf::UnitRef<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>), gimli::read::Error>, gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, <addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::dwarf_and_unit::{closure#6}>, <addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::find_function_or_location::{closure#0}>, <addr2line::Context<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::find_frames::{closure#0}>>::new_lookup
+00000000001f9b20 0000000000000574 t gigachess::see::evaluate_square_at_least
+0000000000210750 000000000000058b t <addr2line::unit::ResUnit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::find_function_or_location
+0000000000203550 000000000000059e T rust_eh_personality
+00000000001f8110 00000000000005a1 t gigachess::see::evaluate_square
+00000000001ff948 00000000000005a2 t <rustc_demangle::v0::Printer>::print_type
+00000000001f92d0 00000000000005cd t gigachess::see::reply
+000000000021edc0 00000000000005d5 t gimli::read::unit::skip_attributes::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000002117c0 0000000000000600 t <gimli::read::unit::DebugInfoUnitHeadersIter<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::next
+0000000000220930 0000000000000632 t core::slice::sort::stable::drift::sort::<addr2line::function::FunctionAddress, <[addr2line::function::FunctionAddress]>::sort_by_key<u64, <addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#1}>::{closure#0}>
+0000000000217940 0000000000000642 t core::slice::sort::stable::drift::sort::<addr2line::line::LineSequence, <[addr2line::line::LineSequence]>::sort_by_key<u64, <addr2line::line::Lines>::parse<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>::{closure#1}>::{closure#0}>
+0000000000225490 0000000000000642 t core::slice::sort::stable::drift::sort::<addr2line::unit::UnitRange, <[addr2line::unit::UnitRange]>::sort_by_key<u64, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#4}>::{closure#0}>
+000000000020d130 0000000000000653 t <std::backtrace_rs::symbolize::gimli::Mapping>::load_dwarf_package
+00000000002300d0 000000000000066c t std_detect::detect::cache::detect_and_initialize
+00000000002000d1 000000000000067a t <rustc_demangle::v0::Printer>::print_const
+00000000001edb80 000000000000067d t <gigachess::board::Board>::castle_path
+000000000021d5c0 000000000000068e t core::slice::sort::stable::drift::sort::<addr2line::function::InlinedFunctionAddress, <[addr2line::function::InlinedFunctionAddress]>::sort_by<<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+00000000002265a0 00000000000006a2 t core::slice::sort::stable::drift::sort::<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset), <[(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)]>::sort_by_key<gimli::common::DebugInfoOffset, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+0000000000203aee 00000000000006b4 t std::panicking::panic_with_hook
+00000000001fead6 0000000000000706 t <rustc_demangle::v0::Printer>::print_path
+00000000001efea0 000000000000070d t <gigachess::board::Board>::zobrist_full
+000000000022a910 0000000000000738 t std::sys::backtrace::output_filename
+000000000020a830 0000000000000761 t <std::backtrace_rs::symbolize::gimli::elf::Object>::parse
+000000000022e840 00000000000007b4 t <std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+00000000002199d0 00000000000007de t <core::cell::once::OnceCell<core::result::Result<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::get_or_init<<addr2line::function::LazyFunction<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::borrow::{closure#0}>::{closure#0}, !>
+000000000022c140 00000000000007e8 t <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, usize, std::sys::pal::unix::stack_overflow::thread_info::ThreadInfo, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>>::remove_leaf_kv::<<alloc::collections::btree::map::entry::OccupiedEntry<usize, std::sys::pal::unix::stack_overflow::thread_info::ThreadInfo>>::remove_kv::{closure#0}, alloc::alloc::Global>
+0000000000229f60 00000000000007f8 t <&str as core::str::pattern::Pattern>::is_contained_in
+00000000000f8950 0000000000000800 r gigachess::attacks::static_sliders::BISHOP_PEXT_DESC
+00000000001c1150 0000000000000800 r gigachess::attacks::static_sliders::ROOK_DESC
+000000000021c870 0000000000000852 t <gimli::read::unit::Attribute<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::value
+0000000000216cd0 0000000000000901 t addr2line::line::render_file::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000001faa88 000000000000093e t <gimli::read::abbrev::Abbreviations>::insert
+0000000000234bc8 0000000000000940 d <std::backtrace_rs::symbolize::gimli::Cache>::with_global::MAPPINGS_CACHE
+0000000000224ad0 0000000000000954 t <gimli::read::index::UnitIndex<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse
+0000000000222c90 000000000000097f t gimli::read::line::parse_attribute::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+0000000000220f70 0000000000000986 t core::slice::sort::stable::quicksort::quicksort::<addr2line::function::FunctionAddress, <[addr2line::function::FunctionAddress]>::sort_by_key<u64, <addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#1}>::{closure#0}>
+00000000001f4bf0 00000000000009a4 t <gigachess::board::Board>::unmake_move
+000000000021dc50 00000000000009c3 t core::slice::sort::stable::quicksort::quicksort::<addr2line::function::InlinedFunctionAddress, <[addr2line::function::InlinedFunctionAddress]>::sort_by<<addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+0000000000217f90 00000000000009f3 t core::slice::sort::stable::quicksort::quicksort::<addr2line::line::LineSequence, <[addr2line::line::LineSequence]>::sort_by_key<u64, <addr2line::line::Lines>::parse<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>::{closure#1}>::{closure#0}>
+0000000000225ae0 00000000000009f3 t core::slice::sort::stable::quicksort::quicksort::<addr2line::unit::UnitRange, <[addr2line::unit::UnitRange]>::sort_by_key<u64, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#4}>::{closure#0}>
+00000000001ef480 0000000000000a1f t <gigachess::board::Board>::validate_board96
+00000000001fe0b4 0000000000000a22 t rustc_demangle::try_demangle
+0000000000226c50 0000000000000a66 t core::slice::sort::stable::quicksort::quicksort::<(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset), <[(gimli::common::DebugInfoOffset, gimli::common::DebugArangesOffset)]>::sort_by_key<gimli::common::DebugInfoOffset, <addr2line::unit::ResUnits<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse::{closure#0}>::{closure#0}>
+00000000001f55a0 0000000000000b20 t <gigachess::board::Board>::to_fen
+0000000000202923 0000000000000b3d t <&rustc_demangle::DemangleStyle as core::fmt::Display>::fmt
+00000000001f86c0 0000000000000c0f t gigachess::see::prepare_capture
+000000000020b530 0000000000000c7f t <std::backtrace_rs::symbolize::gimli::Mapping>::new_debug
+00000000001ea3d0 0000000000000c88 t <gigachess::board::Board>::make_move_general::<true, true, true, 0, false>
+00000000001ebe40 0000000000000ceb t <gigachess::board::Board>::make_move_general::<true, true, false, 0, false>
+00000000001eb060 0000000000000ddb t <gigachess::board::Board>::make_move_general::<true, true, true, 1, false>
+00000000001ecb30 0000000000000df7 t <gigachess::board::Board>::make_move_general::<true, true, false, 1, false>
+00000000001d47c0 0000000000000e19 t <gigachess::board::Board>::gen_pawn_moves_templated::<false, true, arrayvec::arrayvec::ArrayVec<gigachess::moves::Move, 256>>
+00000000001d55e0 0000000000000eb9 t <gigachess::board::Board>::gen_pawn_moves_templated::<true, true, arrayvec::arrayvec::ArrayVec<gigachess::moves::Move, 256>>
+000000000021f410 0000000000000f19 t <gimli::read::rnglists::RngListIter<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::next
+000000000022d440 0000000000000f19 t std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+0000000000218a50 0000000000000f80 t <core::cell::once::OnceCell<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::get_or_init<<addr2line::function::LazyFunctions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::borrow::{closure#0}>::{closure#0}, !>
+00000000001ee200 000000000000127f t <gigachess::board::Board>::is_legal
+000000000021b580 00000000000012e4 t <addr2line::function::Function<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::parse_children
+000000000021a1b0 00000000000013c6 t gimli::read::unit::parse_attribute::<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>
+00000000001f6320 00000000000015d1 t gigachess::fen::parse_fen_with_legality
+00000000001c9950 0000000000001860 r gigachess::zobrist::piece_key_optional::ROWS
+00000000001fb75c 0000000000001cc9 t miniz_oxide::inflate::core::decompress
+00000000002147a0 0000000000001e03 t <core::cell::once::OnceCell<core::result::Result<addr2line::line::Lines, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<addr2line::line::Lines, gimli::read::Error>>>::get_or_init<<addr2line::line::LazyLines>::borrow<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>::{closure#0}>::{closure#0}, !>
+0000000000211dc0 00000000000023e2 t <gimli::read::dwarf::Unit<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>, usize>>::new
+000000000020d783 0000000000002edb t <std::backtrace_rs::symbolize::gimli::Context>::new
+00000000001f05b0 000000000000463f t <gigachess::board::Board>::play
+0000000000205195 0000000000004720 t <std::backtrace_rs::symbolize::gimli::Cache>::with_global::<std::backtrace_rs::symbolize::gimli::resolve::{closure#1}>
+00000000001ddcd0 0000000000004fa3 t native_full_witness::main
+00000000001d6530 0000000000007799 t native_full_witness::emit
+000000000000c150 0000000000008000 r gigachess::bitboard::LINE
+0000000000014150 0000000000008000 r gigachess::bitboard::BETWEEN
+00000000001c1950 0000000000008000 r gigachess::zobrist::pawn_fixed_hash::KEYS
+000000000001c150 000000000000a400 r gigachess::attacks::static_sliders::BISHOP_DATA
+00000000000ee550 000000000000a400 r gigachess::attacks::static_sliders::BISHOP_PEXT_DATA
+0000000000026550 00000000000c8000 r gigachess::attacks::static_sliders::ROOK_PEXT_DATA
+00000000000f9150 00000000000c8000 r gigachess::attacks::static_sliders::ROOK_DATA

@@ -131,3 +131,22 @@ requirements with ChessDB and PlyByte. See [SCREEN-MILLION-AND-LAYOUT.md](SCREEN
 Research disabled code text matches published across six tested
 binaries/backend combinations, but enabled feature changes layout
 and strict primitive gate remains HOLD. No production release.
+
+
+## Scope-specific role decoder and validation-tail update
+
+Native 25K matched scan using 95598d18e62021b79d0e61716257e401dd393e68
+with temporary sequential visitor: paired 19.3% lower latency than
+SCID (run 49318755421 smoke); 100K pending. Certified role planes
+accepted for promotion only. Checked role-plane branch 9489372a
+passed semantics but regressed all four modes (+2.9–7.6%), REJECT
+for performance adoption; retain checked chain 2832fde9.
+New optional full-record observer 1e7ecd82eb6616a7125fadcefab69d100fcd1785
+stops predicate observation but validates suffix and polls cancellation
+until terminal. Fallible callbacks; provisional results until success.
+Qualification 49320230333 pending. Do not confuse with prefix-only
+lane or assume it satisfies driver's existing error/cancel ordering.
+Exact feature-only control demonstrated reproducible PEXT FEN
+regression despite unchanged Rust source. Featureless isolation
+experiment 4d977b58 is NOT an authorized public API or release.
+See [SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md](SCREEN-NATIVE-PLANES-AND-FEATURE-CONTROL.md).
