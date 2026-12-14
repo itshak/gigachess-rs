@@ -1,0 +1,160 @@
+name: Clean replay foundation A A2 B C comparison
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/clean-replay-foundation-benchmark.yml','research/clean-replay-foundation/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: projected
+            tier: smoke
+            stem: realistic-25000
+            games: 24813
+            moves: 1648660
+            pgn: 7c69e8e5f9fdcfecbdd1a205246aa20e312fd126488d2d1d97a25f948e614783
+          - kind: projected
+            tier: rich
+            stem: rich-100000
+            games: 100000
+            moves: 6717385
+            pgn: e174c249258ad2966f2bd0cf91b90ff2b558d8a28f553f720b9acbe26fd96ec8
+          - kind: million
+            tier: million
+            games: 996160
+            moves: 66636922
+          - kind: variants
+            tier: rich-variants
+            games: 1136
+            moves: 68069
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Verify environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; free -m; df -h; } > evidence/environment.txt
+      - name: Reconstruct exact prior common corpus
+        if: matrix.kind == 'projected'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; } > evidence/environment.txt
+          rev=a41138aa9f818003b734ef548f39a02fa711e6d7
+          p="$RUNNER_TEMP/plybyte"
+          git init -q "$p"
+          git -C "$p" fetch --depth=1 https://github.com/forceply/plybyte.git "$rev"
+          git -C "$p" checkout --detach FETCH_HEAD
+          test "$(git -C "$p" rev-parse HEAD)" = "$rev"
+          (
+            cd "$p"
+            python3 scripts/verify-corpus.py ${{ matrix.tier }} "$RUNNER_TEMP/public-native"
+            cp "$RUNNER_TEMP/public-native/verified.json" "$GITHUB_WORKSPACE/evidence/source-members.json"
+            cargo +1.97.1 build --release --locked -p plybyte-cli --target-dir "$RUNNER_TEMP/plybuild"
+            cli="$RUNNER_TEMP/plybuild/release/plybyte"
+            "$cli" create "$RUNNER_TEMP/source.pb" compact
+            "$cli" import "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/public-native/native/${{ matrix.stem }}.cbh"
+            "$cli" export "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/source.jsonl"
+            cargo +1.97.1 build --release --locked --manifest-path research/current-driver-bench/Cargo.toml --bin project_mainlines --target-dir "$RUNNER_TEMP/plybuild"
+            "$RUNNER_TEMP/plybuild/release/project_mainlines" "$RUNNER_TEMP/source.jsonl" "$RUNNER_TEMP/source.pgn"
+            python3 -m venv "$RUNNER_TEMP/oracle"
+            "$RUNNER_TEMP/oracle/bin/pip" install 'chess==1.11.2'
+            "$RUNNER_TEMP/oracle/bin/python" research/current-driver-bench/external/realistic.py "$RUNNER_TEMP/source.pgn" "$RUNNER_TEMP/corpus"
+          )
+          echo "${{ matrix.pgn }}  $RUNNER_TEMP/corpus/common.pgn" | sha256sum -c
+          cp "$RUNNER_TEMP/corpus/derivation.json" evidence/
+          "$RUNNER_TEMP/oracle/bin/python" research/native-replay/encode.py "$RUNNER_TEMP/corpus/common.pgn" "$RUNNER_TEMP/games.bin" > evidence/encoded.json
+          sha256sum "$RUNNER_TEMP/games.bin" > evidence/words.sha256
+          python3 -c 'import json; assert json.load(open("evidence/encoded.json"))==dict(games=${{ matrix.games }},plies=${{ matrix.moves }})'
+
+
+      - name: Import verified million-record public source and extract mainlines
+        if: matrix.kind == 'million'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; free -m; df -h; } > evidence/environment.txt
+          rev=a41138aa9f818003b734ef548f39a02fa711e6d7
+          p="$RUNNER_TEMP/plybyte"
+          git init -q "$p"
+          git -C "$p" fetch --depth=1 https://github.com/forceply/plybyte.git "$rev"
+          git -C "$p" checkout --detach FETCH_HEAD
+          test "$(git -C "$p" rev-parse HEAD)" = "$rev"
+          cp research/native-replay-million/extract.rs "$p/research/current-driver-bench/src/bin/extract_million.rs"
+          (
+            cd "$p"
+            python3 scripts/verify-corpus.py standard "$RUNNER_TEMP/public-native"
+            cp "$RUNNER_TEMP/public-native/verified.json" "$GITHUB_WORKSPACE/evidence/source-members.json"
+            cargo +1.97.1 build --release --locked -p plybyte-cli --target-dir "$RUNNER_TEMP/plybuild"
+            cli="$RUNNER_TEMP/plybuild/release/plybyte"
+            "$cli" create "$RUNNER_TEMP/source.pb" compact > "$GITHUB_WORKSPACE/evidence/create.json"
+            "$cli" import "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/public-native/native/realistic-1000000.cbh" > "$GITHUB_WORKSPACE/evidence/import.json"
+            cargo +1.97.1 build --release --locked --manifest-path research/current-driver-bench/Cargo.toml --bin extract_million --target-dir "$RUNNER_TEMP/plybuild"
+            "$RUNNER_TEMP/plybuild/release/extract_million" "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/games.bin" > "$GITHUB_WORKSPACE/evidence/projection.json"
+          )
+          sha256sum "$RUNNER_TEMP/games.bin" > evidence/words.sha256
+          echo "2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12  $RUNNER_TEMP/games.bin" | sha256sum -c
+          cat evidence/projection.json
+      - name: Reconstruct established independent rich variant corpus
+        if: matrix.kind == 'variants'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/oracle"
+          "$RUNNER_TEMP/oracle/bin/pip" install 'chess==1.11.2'
+          "$RUNNER_TEMP/oracle/bin/python" research/native-replay-variant-oracle/generate.py "$RUNNER_TEMP/variants.tsv" > evidence/fixture.json
+          sha256sum "$RUNNER_TEMP/variants.tsv" > evidence/fixture.sha256
+          python3 -c 'import json; d=json.load(open("evidence/fixture.json")); assert (d["games"],d["plies"])==(${{ matrix.games }},${{ matrix.moves }})'
+      - name: Four isolated exact source builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bins"
+          for arm in A A2 B C; do
+            case "$arm" in
+              A|A2) rev=76dab009047e4e852b204f230fa4eb25ac49e82c; features=() ;;
+              B) rev=471b176b758e68e63864be7d520d960a479e86ea; features=(--features replay-research) ;;
+              C) rev=94974f0346cc99ae9ddd085b455ae11bd3ba2006; features=(--features replay-foundation) ;;
+            esac
+            d="$RUNNER_TEMP/arm-$arm"; mkdir -p "$d"
+            git archive "$rev" src tests examples benches scripts build.rs Cargo.toml Cargo.lock | tar -x -C "$d"
+            printf '%s %s %s\n' "$arm" "$rev" "$(git rev-parse "$rev^{tree}")" >> evidence/source-identities.txt
+            sha256sum "$d/Cargo.toml" "$d/Cargo.lock" >> evidence/source-hashes.txt
+            cp research/clean-replay-foundation/probe.rs "$d/examples/clean_foundation_probe.rs"
+            (cd "$d"; cargo +1.97.1 build --locked --release "${features[@]}" --example clean_foundation_probe; cargo +1.97.1 tree --locked "${features[@]}" -e normal,build > "$GITHUB_WORKSPACE/evidence/deps-$arm.txt")
+            cp "$d/target/release/examples/clean_foundation_probe" "$RUNNER_TEMP/bins/$arm"
+            sha256sum "$RUNNER_TEMP/bins/$arm" >> evidence/binaries.sha256
+            objcopy --dump-section ".text=$RUNNER_TEMP/$arm.text" "$RUNNER_TEMP/bins/$arm"
+            sha256sum "$RUNNER_TEMP/$arm.text" >> evidence/text.sha256
+          done
+          if cmp -s "$RUNNER_TEMP/A.text" "$RUNNER_TEMP/A2.text"; then echo identical; else echo different; fi > evidence/A-A2-text.txt
+      - name: Four-arm paired replay, complete observation and admission-inclusive operations
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/games.bin"
+          if [[ "${{ matrix.kind }}" == variants ]]; then input="$RUNNER_TEMP/variants.tsv"; fi
+          python3 research/clean-replay-foundation/paired.py "$RUNNER_TEMP/bins" "$input" evidence/paired
+          python3 -c 'import json; d=json.load(open("evidence/paired/ready.json")); assert all((v["games"],v["plies"])==(${{ matrix.games }},${{ matrix.moves }}) for v in d.values())'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: clean-foundation-four-arm-${{ matrix.tier }}
+          path: evidence/
