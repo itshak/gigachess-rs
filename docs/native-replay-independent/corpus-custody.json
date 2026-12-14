@@ -1,0 +1,15 @@
+{
+  "source_revision": "a41138aa9f818003b734ef548f39a02fa711e6d7",
+  "manifest_sha256": "6fc5bd6331926d21639a2aa9e65d13a335f894c98799c314de12a32521add8c8",
+  "matched_receipts": {
+    "rich": 11,
+    "smoke": 20,
+    "standard": 6
+  },
+  "license": "Lichess CC0 and maintainer original annotations; no private Mega data",
+  "release": {
+    "body": "Test data only, not a cbvault software release. Source: Lichess Open Database CC0 (https://database.lichess.org/), original deterministic synthetic annotations. Maintainer-converted native CBH and 2CBH. No Mega Database or commercial opening book content. SHA-256 pinned in the benchmark manifest.",
+    "tagName": "benchmark-corpus-20261125-v1",
+    "url": "https://github.com/itshak/cbvault/releases/tag/benchmark-corpus-20261125-v1"
+  }
+}
