@@ -103,6 +103,7 @@ jobs:
           cmake --build "$RUNNER_TEMP/scid-build" --target plybyte_external_bench --parallel 2
           family=SCID5; suffix=si5
           (cd "$RUNNER_TEMP/corpus"; "$RUNNER_TEMP/scid-build/plybyte_external_bench" import "$family" "official.$suffix") > "$GITHUB_WORKSPACE/evidence/scid-import.json"
+          cd "$GITHUB_WORKSPACE"
           python3 -c 'import json; assert json.load(open("evidence/scid-import.json"))["games"]==996160'
       - name: Build diagnostic adapter with exact GigaChess revision
         shell: bash
