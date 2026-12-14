@@ -199,7 +199,7 @@ fn fast_admission_matches_full_admission_on_all_words() {
         "4k3/8/8/8/8/8/8/5KR1 w G - 12 40",
         "4k3/8/8/8/8/8/8/2RK4 w C - 12 40",
         "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1",
-        "4k3/8/8/8/8/8/4R3/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/3R4/4K3 w - - 0 1",
         "4k3/8/8/8/8/8/8/4K3 b - - 65535 65535",
     ] {
         let start = parse_fen(fen).unwrap();
