@@ -181,6 +181,46 @@ pub mod research {
         Ok(())
     }
 
+    /// Checked prefix replay, without an up-front full-stream certificate.
+    /// Start coherence and even byte framing are checked before any callback.
+    /// Each emitted event is legal for its exact predecessor board. A Break
+    /// leaves the suffix UNVALIDATED; a subsequent error may follow successful
+    /// earlier callbacks, so callers must stage any externally visible output.
+    /// Returned fast board has stale caches after a move.
+    #[inline(always)]
+    pub fn replay_checked_prefix<F>(
+        start: &Board,
+        bytes: &[u8],
+        allow_null: bool,
+        mut callback: F,
+    ) -> Result<(Board, usize), CertificationError>
+    where
+        F: FnMut(&Board, MoveEvent, usize) -> Flow,
+    {
+        if bytes.len() % 2 != 0 {
+            return Err(CertificationError::TruncatedBytes);
+        }
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        let mut observed = 0;
+        for (ply, b) in bytes.chunks_exact(2).enumerate() {
+            let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+            if mv.is_null() && !allow_null {
+                return Err(CertificationError::NullForbidden { ply });
+            }
+            let event = board
+                .checked_fast_event_minimal(mv)
+                .map_err(|_| CertificationError::InvalidMove { ply })?;
+            observed = ply + 1;
+            if callback(&board, event, observed) == Flow::Break {
+                break;
+            }
+        }
+        Ok((board, observed))
+    }
+
     /// Research-only certificate for the exact borrowed little-endian bytes.
     /// No allocation, alignment requirement, unchecked construction or conversion
     /// to an owned word vector. Lifetime is bounded by the backing record.
