@@ -117,12 +117,73 @@ for p in sorted((root/'49361634912').rglob('diagnostic.json')):
                 count+=1
     assert len({digest(p.parent/f'{a}-witness.txt') for a in ['A','A3','D','F']})==1
     out['layout'][str(p.parent.relative_to(root))]=dict(arm_cells=count,adverse=flags)
+# Reproduce the exact historical strict gate, including the shared RNG
+# consumption order (warmup shuffle, block shuffles, then each bootstrap).
+# Unlike the other diagnostic CI helpers this gate uses 3000 draws.
+# This is offline verification, not a new performance measurement.
 for p in sorted((root/'49324756414').rglob('paired-gate.json')):
     d=json.loads(p.read_text())
-    out['strict_gate'][str(p.parent.relative_to(root))]=dict(blocks=d['blocks'],cells=len(d['cells']),flags=d['flags'],inconclusive=d['inconclusive'],aa_drift=d['aa_drift'])
+    assert (d['blocks'],d['seed'])==(30,4824)
+    rng=random.Random(d['seed'])
+    arms=['A','A2','B']
+    flags=[];inconclusive=[];drift=[];cell_count=0;raw_medians=0
+    for family in ['core','geometry']:
+        records={};signatures=None;orders=[]
+        for block in range(-1,30):
+            order=list(arms);rng.shuffle(order)
+            if block>=0:orders.append(order)
+            for arm in order:
+                current={}
+                for line in (p.parent/f'{family}-{block}-{arm}.tsv').read_text().splitlines():
+                    row=line.split('\t')
+                    if row[0]=='workload' or line.startswith('#'):continue
+                    if family=='core':
+                        name,median,sig,samples=row
+                    else:
+                        name,_,median,sig,samples=row
+                    assert name not in current
+                    raw=json.loads(samples)
+                    value=float(median)
+                    assert raw and all(math.isfinite(x) and x>0 for x in raw)
+                    assert len(raw)==7 and raw==sorted(raw)
+                    # Geometry witness prints its median rounded to 2 decimals.
+                    # Historical gate consumes that printed median, not raw[3].
+                    if family=='core':check(value,statistics.median(raw))
+                    else:check(value,float(format(statistics.median(raw),'.2f')))
+                    raw_medians+=1
+                    current[name]=(value,sig)
+                sigs={k:v[1] for k,v in current.items()}
+                if signatures is None:signatures=sigs
+                assert sigs==signatures
+                if block>=0:
+                    for name,(value,_) in current.items():
+                        records.setdefault(name,{k:[] for k in arms})[arm].append(value)
+        assert orders==d[family+'_orders']
+        for name,rows in records.items():
+            cell=d['cells'][cell_count];cell_count+=1
+            key=[family,name]
+            assert cell['key']==key and cell['signature']==signatures[name]
+            assert cell['samples']==rows
+            stats={}
+            for arm,values in rows.items():
+                ratios=[v/b for v,b in zip(values,rows['A'])]
+                draws=sorted(statistics.median(rng.choices(ratios,k=len(ratios))) for _ in range(3000))
+                stats[arm]={'ratio':statistics.median(ratios),'ci95':[draws[75],draws[2925]]}
+                check(stats[arm]['ratio'],cell['stats'][arm]['ratio'])
+                check_ci(stats[arm]['ci95'],cell['stats'][arm]['ci95'])
+            b=stats['B']['ci95'];aa=stats['A2']['ci95']
+            if b[0]>1:flags.append([key,b])
+            elif b[1]>1:inconclusive.append([key,b])
+            if not aa[0]<=1<=aa[1]:drift.append([key,aa])
+    assert cell_count==len(d['cells'])
+    assert (flags,inconclusive,drift)==(d['flags'],d['inconclusive'],d['aa_drift'])
+    assert digest(p.parent/'baseline-witness.txt')==digest(p.parent/'candidate-witness.txt')
+    assert (p.parent/'candidate.txt').read_text().strip()=='471b176b758e68e63864be7d520d960a479e86ea'
+    assert (p.parent/'baseline.txt').read_text().strip()=='76dab009047e4e852b204f230fa4eb25ac49e82c'
+    out['strict_gate'][str(p.parent.relative_to(root))]=dict(blocks=d['blocks'],cells=cell_count,raw_medians=raw_medians,arm_cells=cell_count*3,flags=flags,inconclusive=inconclusive,aa_drift=drift,witness_sha256=digest(p.parent/'baseline-witness.txt'),disposition='FAIL' if flags else 'PASS')
 # Validate all present archived files for the relevant completed runs.
 # Original compressed assembly is deliberately not committed; report omissions.
-for run in ['49324756391','49324756406','49318755421','49361634912','49361991369','49361419806','49361634881','49363950730','49364172431']:
+for run in ['49324756414','49324756391','49324756406','49318755421','49361634912','49361991369','49361419806','49361634881','49363950730','49364172431']:
     for p in sorted((root/run).rglob('SHA256SUMS-original-artifact')):
         checked=0;omitted=[]
         for row in p.read_text().splitlines():

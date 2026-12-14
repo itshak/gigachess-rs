@@ -143,3 +143,14 @@ Cancellable admission and macOS ARM completed. All bounded retries
 closed. Strict enabled gate remains HOLD; no waiver. Preserve
 released 0.5.1 for current production, research pin 471b176b,
 separate optional 2b250ba6. No independent acceptance or publication.
+
+## Complete strict-gate offline audit
+
+[STRICT-GATE-OFFLINE-AUDIT.md](STRICT-GATE-OFFLINE-AUDIT.md)
+supersedes prior verifier coverage statements: all 92 strict
+workload/configuration cells, 8,556 medians and 59,892 inner samples
+recomputed, 1,608 artifact hashes checked in total. Original strict
+Magic/PEXT disabled PASS, enabled FAIL (3/9 adverse cells) reproduced
+exactly, including original RNG and reported median rounding.
+No new benchmark, threshold change, independent acceptance or
+candidate change.

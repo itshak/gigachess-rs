@@ -66,6 +66,10 @@
       "checked": 15,
       "omitted_assembly": []
     },
+    "49324756414/initial-gates": {
+      "checked": 789,
+      "omitted_assembly": []
+    },
     "49361419806/completed": {
       "checked": 27,
       "omitted_assembly": []
@@ -278,8 +282,10 @@
           ]
         ]
       ],
+      "arm_cells": 69,
       "blocks": 30,
       "cells": 23,
+      "disposition": "PASS",
       "flags": [],
       "inconclusive": [
         [
@@ -502,12 +508,16 @@
             1.0019756797352588
           ]
         ]
-      ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
     },
     "49324756414/initial-gates/consolidated-replay-primitive-magic-enabled": {
       "aa_drift": [],
+      "arm_cells": 69,
       "blocks": 30,
       "cells": 23,
+      "disposition": "FAIL",
       "flags": [
         [
           [
@@ -721,7 +731,9 @@
             1.0092870366556455
           ]
         ]
-      ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
     },
     "49324756414/initial-gates/consolidated-replay-primitive-pext-disabled": {
       "aa_drift": [
@@ -746,8 +758,10 @@
           ]
         ]
       ],
+      "arm_cells": 69,
       "blocks": 30,
       "cells": 23,
+      "disposition": "PASS",
       "flags": [],
       "inconclusive": [
         [
@@ -970,12 +984,16 @@
             1.0027503464034448
           ]
         ]
-      ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
     },
     "49324756414/initial-gates/consolidated-replay-primitive-pext-enabled": {
       "aa_drift": [],
+      "arm_cells": 69,
       "blocks": 30,
       "cells": 23,
+      "disposition": "FAIL",
       "flags": [
         [
           [
@@ -1199,7 +1217,9 @@
             1.0014096679571334
           ]
         ]
-      ]
+      ],
+      "raw_medians": 2139,
+      "witness_sha256": "6b8ae62bf4cc94d53e3bea7d1d0e667546fac8109a1a1793983fb5554057957d"
     }
   }
 }
