@@ -1,0 +1,51 @@
+name: Consolidated replay independent Chess960 and cancellation oracle
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-variant-oracle.yml','research/native-replay-variant-oracle/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  oracle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Independent legal fixture generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m venv "$RUNNER_TEMP/oracle"
+          "$RUNNER_TEMP/oracle/bin/pip" install 'chess==1.11.2'
+          "$RUNNER_TEMP/oracle/bin/python" research/native-replay-variant-oracle/generate.py "$RUNNER_TEMP/variants.tsv" > evidence/fixture.json
+          sha256sum "$RUNNER_TEMP/variants.tsv" > evidence/fixture.sha256
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; } > evidence/environment.txt
+      - name: Exact consolidated candidate both backends
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev=471b176b758e68e63864be7d520d960a479e86ea
+          git fetch --no-tags origin "$rev"
+          d="$RUNNER_TEMP/demand"; mkdir -p "$d"
+          git archive "$rev" src tests examples benches scripts build.rs Cargo.toml Cargo.lock | tar -x -C "$d"
+          cp research/native-replay-variant-oracle/probe.rs "$d/examples/native_replay_variant_oracle.rs"
+          printf '%s\n' "$rev" > evidence/revision.txt
+          for features in replay-research replay-research,pext; do
+            (cd "$d"; cargo +1.97.1 build --locked --release --features "$features" --example native_replay_variant_oracle)
+            "$d/target/release/examples/native_replay_variant_oracle" "$RUNNER_TEMP/variants.tsv" | tee "evidence/$features.txt"
+            sha256sum "$d/target/release/examples/native_replay_variant_oracle" >> evidence/binaries.sha256
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-replay-variant-oracle
+          path: evidence/
