@@ -1,0 +1,64 @@
+name: Featureless replay isolation strict primitive gate
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-featureless.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  paired:
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [magic, pext]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4d977b586a0ae35066f865f394aa6e1e2417e912
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Exact published baseline and unchanged primitive witness
+        shell: bash
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/candidate.txt
+          git worktree add --detach "$RUNNER_TEMP/baseline" 76dab009047e4e852b204f230fa4eb25ac49e82c
+          git -C "$RUNNER_TEMP/baseline" rev-parse HEAD > evidence/baseline.txt
+          { rustc +1.97.1 -vV; uname -a; lscpu; } > evidence/environment.txt
+          base_features=()
+          candidate_features=()
+          if [[ "$BACKEND" == pext ]]; then
+            base_features=(--features pext)
+            candidate_features=(--features pext)
+          fi
+          cmp Cargo.toml "$RUNNER_TEMP/baseline/Cargo.toml"
+          cargo +1.97.1 test --locked --release "${candidate_features[@]}" --test certified_replay_research
+          cargo +1.97.1 build --locked --release "${candidate_features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness
+          (cd "$RUNNER_TEMP/baseline"; cargo +1.97.1 build --locked --release "${base_features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+          "$RUNNER_TEMP/baseline/target/release/examples/native_full_witness" > evidence/baseline-witness.txt
+          target/release/examples/native_full_witness > evidence/candidate-witness.txt
+          cmp evidence/baseline-witness.txt evidence/candidate-witness.txt
+          sha256sum evidence/*witness.txt > evidence/witness.sha256
+          sha256sum "$RUNNER_TEMP/baseline/target/release/examples/native_board_ab" "$RUNNER_TEMP/baseline/target/release/examples/native_geometry_ab" target/release/examples/native_board_ab target/release/examples/native_geometry_ab > evidence/binaries.sha256
+          for bin in native_board_ab native_geometry_ab native_full_witness; do
+            objcopy --dump-section .text="$RUNNER_TEMP/base-$bin.text" "$RUNNER_TEMP/baseline/target/release/examples/$bin"
+            objcopy --dump-section .text="$RUNNER_TEMP/candidate-$bin.text" "target/release/examples/$bin"
+            sha256sum "$RUNNER_TEMP/base-$bin.text" "$RUNNER_TEMP/candidate-$bin.text" >> evidence/text-hashes.txt
+            if cmp -s "$RUNNER_TEMP/base-$bin.text" "$RUNNER_TEMP/candidate-$bin.text"; then printf '%s identical\n' "$bin" >> evidence/text-parity.txt; else printf '%s different\n' "$bin" >> evidence/text-parity.txt; fi
+          done
+          python3 scripts/prepublication-paired-gate.py --baseline "$RUNNER_TEMP/baseline/target/release/examples" --candidate target/release/examples --evidence evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: featureless-replay-primitive-${{ matrix.backend }}
+          path: evidence/
