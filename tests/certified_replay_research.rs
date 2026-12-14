@@ -312,3 +312,104 @@ fn shared_start_certificate_layout_identity_and_parity() {
         Err(CertificationError::InvalidMove { ply: 0 })
     ));
 }
+
+#[test]
+fn checked_prefix_exhaustive_word_and_event_parity() {
+    use gigachess::replay::research::replay_checked_prefix;
+    for fen in [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "4k3/P7/8/3pP3/8/8/7p/4K3 w - d6 12 40",
+        "4k3/8/8/8/8/8/8/R3K2R w KQ - 12 40",
+        "4k3/8/8/8/8/8/8/5KR1 w G - 12 40",
+        "4k3/8/8/8/8/8/8/2RK4 w C - 12 40",
+        "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/3R4/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 b - - 65535 65535",
+    ] {
+        let start = parse_fen(fen).unwrap();
+        for w in 0..=u16::MAX {
+            let m = Move::from_word(w);
+            let bytes = w.to_le_bytes();
+            for allow_null in [false, true] {
+                let mut reference = start;
+                let event = MoveEvent::from_validated(&reference, m);
+                let valid =
+                    (allow_null || !m.is_null()) && event.is_some() && reference.play(m).is_ok();
+                let mut calls = 0;
+                let actual = replay_checked_prefix(&start, &bytes, allow_null, |b, e, i| {
+                    assert!(valid, "illegal callback {fen} {w:04x}");
+                    assert_eq!(i, 1);
+                    assert_eq!(Some(e), event);
+                    assert_eq!(b.to_fen(), reference.to_fen());
+                    calls += 1;
+                    Flow::Continue
+                });
+                if valid {
+                    let (mut b, n) = actual.unwrap();
+                    assert_eq!((n, calls), (1, 1));
+                    b.refresh_caches().unwrap();
+                    assert_eq!(b.to_board96().unwrap(), reference.to_board96().unwrap());
+                } else {
+                    assert_eq!(calls, 0);
+                    if m.is_null() && !allow_null {
+                        assert!(matches!(
+                            actual,
+                            Err(CertificationError::NullForbidden { ply: 0 })
+                        ));
+                    } else {
+                        assert!(matches!(
+                            actual,
+                            Err(CertificationError::InvalidMove { ply: 0 })
+                        ));
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn checked_prefix_early_stop_suffix_and_framing() {
+    use gigachess::replay::research::replay_checked_prefix;
+    let start = Board::startpos();
+    let m = start.legal_moves()[0];
+    let [a, b] = m.word().to_le_bytes();
+    let bytes = [a, b, 0, 0];
+    let mut calls = 0;
+    let (mut board, n) = replay_checked_prefix(&start, &bytes, false, |_, _, i| {
+        calls += 1;
+        assert_eq!(i, 1);
+        Flow::Break
+    })
+    .unwrap();
+    assert_eq!((calls, n), (1, 1));
+    let mut reference = start;
+    reference.play(m).unwrap();
+    board.refresh_caches().unwrap();
+    assert_eq!(board.to_board96().unwrap(), reference.to_board96().unwrap());
+    let mut calls = 0;
+    assert!(matches!(
+        replay_checked_prefix(&start, &bytes, false, |_, _, _| {
+            calls += 1;
+            Flow::Continue
+        }),
+        Err(CertificationError::InvalidMove { ply: 1 })
+    ));
+    assert_eq!(calls, 1);
+    assert!(matches!(
+        replay_checked_prefix(&start, &bytes[..3], false, |_, _, _| panic!(
+            "odd framing callback"
+        )),
+        Err(CertificationError::TruncatedBytes)
+    ));
+    let mut stale = start;
+    stale.play_fast(m).unwrap();
+    assert!(matches!(
+        replay_checked_prefix(&stale, &[], false, |_, _, _| panic!("stale start callback")),
+        Err(CertificationError::InvalidStart(_))
+    ));
+    let (b, n) =
+        replay_checked_prefix(&start, &[], false, |_, _, _| panic!("empty callback")).unwrap();
+    assert_eq!(n, 0);
+    assert_eq!(b.to_board96().unwrap(), start.to_board96().unwrap());
+}
