@@ -3501,6 +3501,16 @@ impl Board {
         if !self.is_pseudo_legal_with_code(mv, code) {
             return Err(IllegalMove);
         }
+        // The established hypothetical king-safety primitive handles
+        // ordinary moves before mutation. Keep the existing post-move
+        // validation/rollback for special moves it cannot establish.
+        if let Some(safe) = self.king_safe_hypothetical_role(mv, code % 6) {
+            return if safe {
+                Ok(self.make_move_fast_known(mv, code))
+            } else {
+                Err(IllegalMove)
+            };
+        }
         let undo = self.make_move_fast_known(mv, code);
         let mover = self.turn().other();
         if self.attackers_to(self.king_index(mover.index()), self.turn(), self.occupied()) != 0 {
