@@ -51,7 +51,18 @@ pub(crate) fn captured_piece(
     to: Square,
     mover: Piece,
 ) -> Option<CapturedPiece> {
-    match board.piece_at(to) {
+    captured_piece_with_destination(board, from, to, mover, board.piece_at(to))
+}
+
+#[inline]
+fn captured_piece_with_destination(
+    board: &Board,
+    from: Square,
+    to: Square,
+    mover: Piece,
+    destination: Option<Piece>,
+) -> Option<CapturedPiece> {
+    match destination {
         Some(piece) if piece.color != mover.color && piece.role != Role::King => {
             Some(CapturedPiece { square: to, piece })
         }
@@ -147,7 +158,7 @@ impl MoveEvent {
                 return None;
             }
         }
-        let captured = captured_piece(board, from, encoded_to, mover);
+        let captured = captured_piece_with_destination(board, from, encoded_to, mover, destination);
         if mover.role == Role::Pawn && from.file() != encoded_to.file() && captured.is_none() {
             return None;
         }
