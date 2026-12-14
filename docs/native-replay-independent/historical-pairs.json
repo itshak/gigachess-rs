@@ -1,0 +1,193 @@
+[
+  {
+    "path": "49241574928/samples.jsonl",
+    "rows": 1800,
+    "arm_cells": 60,
+    "native": false
+  },
+  {
+    "path": "49244043781/samples.jsonl",
+    "rows": 1200,
+    "arm_cells": 40,
+    "native": false
+  },
+  {
+    "path": "49244315361/samples.jsonl",
+    "rows": 150,
+    "arm_cells": 5,
+    "native": true
+  },
+  {
+    "path": "49247148678/rich/samples.jsonl",
+    "rows": 150,
+    "arm_cells": 5,
+    "native": true
+  },
+  {
+    "path": "49247148678/smoke/samples.jsonl",
+    "rows": 150,
+    "arm_cells": 5,
+    "native": true
+  },
+  {
+    "path": "49247549858/samples.jsonl",
+    "rows": 240,
+    "arm_cells": 8,
+    "native": false
+  },
+  {
+    "path": "49248107631/samples.jsonl",
+    "rows": 1440,
+    "arm_cells": 48,
+    "native": false
+  },
+  {
+    "path": "49249010651/rich/samples.jsonl",
+    "rows": 210,
+    "arm_cells": 7,
+    "native": true
+  },
+  {
+    "path": "49249010651/smoke/samples.jsonl",
+    "rows": 210,
+    "arm_cells": 7,
+    "native": true
+  },
+  {
+    "path": "49251005036/native-replay-isolated-smoke/admission/samples.jsonl",
+    "rows": 90,
+    "arm_cells": 3,
+    "native": false
+  },
+  {
+    "path": "49251005036/native-replay-isolated-smoke/minimal/samples.jsonl",
+    "rows": 240,
+    "arm_cells": 8,
+    "native": false
+  },
+  {
+    "path": "49251005232/native-replay-admission-rich/admission/samples.jsonl",
+    "rows": 90,
+    "arm_cells": 3,
+    "native": false
+  },
+  {
+    "path": "49251005232/native-replay-admission-rich/minimal/samples.jsonl",
+    "rows": 240,
+    "arm_cells": 8,
+    "native": false
+  },
+  {
+    "path": "49251005232/native-replay-admission-smoke/admission/samples.jsonl",
+    "rows": 90,
+    "arm_cells": 3,
+    "native": false
+  },
+  {
+    "path": "49251367438/native-replay-cursor-rich/samples.jsonl",
+    "rows": 180,
+    "arm_cells": 6,
+    "native": true
+  },
+  {
+    "path": "49251367438/native-replay-cursor-smoke/samples.jsonl",
+    "rows": 180,
+    "arm_cells": 6,
+    "native": true
+  },
+  {
+    "path": "49314541787/million/native-replay-minimal-million/samples.jsonl",
+    "rows": 240,
+    "arm_cells": 8,
+    "native": false
+  },
+  {
+    "path": "49314873854/rich/samples.jsonl",
+    "rows": 600,
+    "arm_cells": 20,
+    "native": false
+  },
+  {
+    "path": "49314873854/smoke/samples.jsonl",
+    "rows": 600,
+    "arm_cells": 20,
+    "native": false
+  },
+  {
+    "path": "49316362449/smoke/native-replay-demands-smoke/samples.jsonl",
+    "rows": 420,
+    "arm_cells": 14,
+    "native": false
+  },
+  {
+    "path": "49318755411/rich/native-replay-demands-rich/samples.jsonl",
+    "rows": 420,
+    "arm_cells": 14,
+    "native": false
+  },
+  {
+    "path": "49318755421/rich/samples.jsonl",
+    "rows": 180,
+    "arm_cells": 6,
+    "native": true
+  },
+  {
+    "path": "49318755421/smoke/samples.jsonl",
+    "rows": 180,
+    "arm_cells": 6,
+    "native": true
+  },
+  {
+    "path": "49319058702/smoke/native-replay-checked-planes-smoke/samples.jsonl",
+    "rows": 480,
+    "arm_cells": 16,
+    "native": false
+  },
+  {
+    "path": "49320230333/smoke/native-replay-full-observation-smoke/samples.jsonl",
+    "rows": 480,
+    "arm_cells": 16,
+    "native": false
+  },
+  {
+    "path": "49324756391/completed/native-replay-consolidated-rich/full-observation/samples.jsonl",
+    "rows": 480,
+    "arm_cells": 16,
+    "native": false
+  },
+  {
+    "path": "49324756391/completed/native-replay-consolidated-rich/prefix/samples.jsonl",
+    "rows": 600,
+    "arm_cells": 20,
+    "native": false
+  },
+  {
+    "path": "49324756391/completed/native-replay-consolidated-rich/samples.jsonl",
+    "rows": 420,
+    "arm_cells": 14,
+    "native": false
+  },
+  {
+    "path": "49324756406/completed/native-replay-consolidated-million/samples.jsonl",
+    "rows": 420,
+    "arm_cells": 14,
+    "native": false
+  },
+  {
+    "path": "49361419806/completed/native-replay-consolidated-native-million/samples.jsonl",
+    "partial": true,
+    "rows": 14
+  },
+  {
+    "path": "49363950730/completed/native-replay-cancellable-admission-smoke/samples.jsonl",
+    "rows": 90,
+    "arm_cells": 3,
+    "native": false
+  },
+  {
+    "path": "49364172431/completed/native-replay-consolidated-native-million/samples.jsonl",
+    "rows": 180,
+    "arm_cells": 6,
+    "native": true
+  }
+]
