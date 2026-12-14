@@ -1,0 +1,89 @@
+{
+  "reference": "471b176b758e68e63864be7d520d960a479e86ea",
+  "fragments": [
+    {
+      "path": "src/replay.rs",
+      "start": 126,
+      "end": 153,
+      "sha256": "e5e8dd5ed971d615469222f29a90b4230785742834330dd2f0da384c8551ed7d"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 159,
+      "end": 190,
+      "sha256": "f03cb44d47286d16a19b92857fb525088797083768817bf41f8450a6613a26f5"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 235,
+      "end": 253,
+      "sha256": "d55244da1af9f566e4b41e5bd32bf6b448b61b090c507f1f8b9fac00440c48d5"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 327,
+      "end": 382,
+      "sha256": "1f78b54ebbbbfe6e688cd5b7e394075ccfdc13b09ba006bd915766b1977aaba6"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 421,
+      "end": 453,
+      "sha256": "3b4ef809d317e78d0c8ede73d0bcd4d82042d223507999001704518695d09275"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 459,
+      "end": 493,
+      "sha256": "1d66030e6d10fc2719937840207694dd48f452f886f6ed4e4fb8750d3dfefc5b"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 499,
+      "end": 549,
+      "sha256": "3e401be594102d429ca9be7f30815b2186cb3ae041e07a3969456c6a00b02909"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 589,
+      "end": 604,
+      "sha256": "cb5a6351b63f7398046c5c249894625bd2778f7669b01122165bf43d62dc35cd"
+    },
+    {
+      "path": "src/replay.rs",
+      "start": 631,
+      "end": 675,
+      "sha256": "928d858c81bc4e0c8c97b63c5c4ff711c6a7d1bc4c862af5065ae1cfd65d51b9"
+    },
+    {
+      "path": "src/board.rs",
+      "start": 3395,
+      "end": 3405,
+      "sha256": "4b2663539cf2202f6f892d5a5618c26bdf68299cc5568010e71f8bc477425912"
+    },
+    {
+      "path": "src/board.rs",
+      "start": 3460,
+      "end": 3481,
+      "sha256": "d8675b58902b8430dc42eb69a1d4c2b6c44bb49930eb4045b6ba72665b3a39f9"
+    },
+    {
+      "path": "src/board.rs",
+      "start": 3532,
+      "end": 3539,
+      "sha256": "6992b4e87e0acfa5697b397f100d8401654a4f7d6dc8cf5d7825d45258f2a41c"
+    },
+    {
+      "path": "src/board.rs",
+      "start": 3546,
+      "end": 3559,
+      "sha256": "9274eef8574e66837ca153847520af5bde4668a4da5d0a0ee07aa3e14562a3a5"
+    },
+    {
+      "path": "src/board.rs",
+      "start": 3562,
+      "end": 3567,
+      "sha256": "aafaf35787d84167556c8239aacc1b40b08831124204c7550d7e180f83d269f6"
+    }
+  ]
+}
