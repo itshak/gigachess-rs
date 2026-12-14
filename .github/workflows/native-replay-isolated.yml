@@ -1,0 +1,92 @@
+name: Isolated certified kernel on published baseline
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/native-replay-isolated.yml', 'research/native-replay-isolated/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  promote:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tier: smoke
+            stem: realistic-25000
+            games: 24813
+            moves: 1648660
+            pgn: 7c69e8e5f9fdcfecbdd1a205246aa20e312fd126488d2d1d97a25f948e614783
+            digest: 4ae8c796c4800468
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Reconstruct exact prior common corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc +1.97.1 -vV; uname -a; lscpu; } > evidence/environment.txt
+          rev=a41138aa9f818003b734ef548f39a02fa711e6d7
+          p="$RUNNER_TEMP/plybyte"
+          git init -q "$p"
+          git -C "$p" fetch --depth=1 https://github.com/forceply/plybyte.git "$rev"
+          git -C "$p" checkout --detach FETCH_HEAD
+          test "$(git -C "$p" rev-parse HEAD)" = "$rev"
+          (
+            cd "$p"
+            python3 scripts/verify-corpus.py ${{ matrix.tier }} "$RUNNER_TEMP/public-native"
+            cp "$RUNNER_TEMP/public-native/verified.json" "$GITHUB_WORKSPACE/evidence/source-members.json"
+            cargo +1.97.1 build --release --locked -p plybyte-cli --target-dir "$RUNNER_TEMP/plybuild"
+            cli="$RUNNER_TEMP/plybuild/release/plybyte"
+            "$cli" create "$RUNNER_TEMP/source.pb" compact
+            "$cli" import "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/public-native/native/${{ matrix.stem }}.cbh"
+            "$cli" export "$RUNNER_TEMP/source.pb" "$RUNNER_TEMP/source.jsonl"
+            cargo +1.97.1 build --release --locked --manifest-path research/current-driver-bench/Cargo.toml --bin project_mainlines --target-dir "$RUNNER_TEMP/plybuild"
+            "$RUNNER_TEMP/plybuild/release/project_mainlines" "$RUNNER_TEMP/source.jsonl" "$RUNNER_TEMP/source.pgn"
+            python3 -m venv "$RUNNER_TEMP/oracle"
+            "$RUNNER_TEMP/oracle/bin/pip" install 'chess==1.11.2'
+            "$RUNNER_TEMP/oracle/bin/python" research/current-driver-bench/external/realistic.py "$RUNNER_TEMP/source.pgn" "$RUNNER_TEMP/corpus"
+          )
+          echo "${{ matrix.pgn }}  $RUNNER_TEMP/corpus/common.pgn" | sha256sum -c
+          cp "$RUNNER_TEMP/corpus/derivation.json" evidence/
+          "$RUNNER_TEMP/oracle/bin/python" research/native-replay/encode.py "$RUNNER_TEMP/corpus/common.pgn" "$RUNNER_TEMP/games.bin" > evidence/encoded.json
+          sha256sum "$RUNNER_TEMP/games.bin" > evidence/words.sha256
+          python3 -c 'import json; assert json.load(open("evidence/encoded.json"))==dict(games=${{ matrix.games }},plies=${{ matrix.moves }})'
+
+      - name: Build exact fast admission and minimal candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev=fcedc64df704b4d6ac4a444334b11abd60afef42
+          git fetch --no-tags origin "$rev"
+          git diff --stat 76dab009047e4e852b204f230fa4eb25ac49e82c "$rev" > evidence/production-diff-stat.txt
+          git diff --unified=0 76dab009047e4e852b204f230fa4eb25ac49e82c "$rev" -- src/board.rs src/replay.rs Cargo.toml > evidence/research-source.patch
+          test "$(git diff --numstat 76dab009047e4e852b204f230fa4eb25ac49e82c "$rev" -- src/board.rs src/replay.rs Cargo.toml | awk '{s+=$2} END{print s}')" = 0
+          d="$RUNNER_TEMP/demand"
+          mkdir -p "$d" evidence/admission evidence/minimal
+          git archive "$rev" src tests examples benches scripts build.rs Cargo.toml Cargo.lock | tar -x -C "$d"
+          cp research/native-replay-admission/probe.rs "$d/examples/native_replay_admission.rs"
+          (cd "$d"; cargo +1.97.1 test --release --locked --features replay-research --test certified_replay_research; cargo +1.97.1 test --release --locked --features replay-research,pext --test certified_replay_research; cargo +1.97.1 build --release --locked --features replay-research --example native_replay_admission --example native_replay_demand)
+          printf '%s\n' "$rev" > evidence/revision.txt
+          sha256sum "$d/target/release/examples/native_replay_admission" "$d/target/release/examples/native_replay_demand" > evidence/binaries.sha256
+      - name: Paired checked admission cost
+        run: python3 research/native-replay-admission/paired.py "$RUNNER_TEMP/demand/target/release/examples/native_replay_admission" "$RUNNER_TEMP/games.bin" evidence/admission "${{ matrix.games }}" "${{ matrix.moves }}"
+      - name: Minimal UCI and full event promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/native-replay-admission/minimal-paired.py "$RUNNER_TEMP/demand/target/release/examples/native_replay_demand" "$RUNNER_TEMP/games.bin" evidence/minimal "${{ matrix.digest }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-replay-isolated-${{ matrix.tier }}
+          path: evidence/
