@@ -97,3 +97,32 @@ minimal kernel at million scale. Measure complete event, early stop,
 no-event and actual ChessDB advanced consumer workloads. Retain checked
 fallback, scope of proof, memory and admission cost; no release without
 independent review and coordinator authorization.
+
+## Integrated native 100K: successful promotion
+
+Both jobs of run 49249010651 passed. Rich corpus contains
+100,000 games and 6,717,385 plies; exact digest 6b6afd2db17db829.
+Same candidate and source as smoke; 30 paired blocks, direct
+event/FEN/final refreshed Board96 parity.
+
+| Arm | Median ms | Paired ratio to A | Paired ratio to SCID [CI] |
+|---|---:|---:|---:|
+| A borrowed fused | 159.993 | 1 | 1.28530 [1.28434,1.28738] |
+| A2 identical | 159.219 | 0.99553 | 1.27983 [1.27782,1.28045] |
+| B borrowed minimal | 147.143 | 0.92037 | 1.18246 [1.18066,1.18500] |
+| C copied fused | 163.749 | 1.02284 | 1.31431 [1.31284,1.31676] |
+| R borrowed separate | 208.863 | 1.30568 | 1.67833 [1.67730,1.67962] |
+| P prepared minimal | 115.870 | 0.72371 | 0.93037 [0.92935,0.93263] |
+| SCID GameView | 124.457 | 0.77803 | 1 |
+
+B/A 0.920365 [0.918544,0.921216], an 8.0% paired reduction
+relative to fused. B/SCID 1.18246; about 15.4% further reduction
+needed to reach native parity. Prepared view P is 7.0% faster
+than native SCID but excludes repeated retrieval and is NOT a
+comparable native scan. Difference B-P ~31.27 ms, 21.3% of B.
+Reproduces the 25K evidence; no definitive attribution to a
+single operation or guarantee of cursor improvement.
+Preparation measurements vary with concurrent setup; verify
+1.56-1.84 s, byte certification 0.43-0.87 s. No cold-query
+or production admission claims. A2 drift ~0.45%, much smaller
+than the observed minimal-lane improvement.
