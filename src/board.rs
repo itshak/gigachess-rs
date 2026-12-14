@@ -3190,6 +3190,51 @@ impl Board {
         let is_pawn = role == Role::Pawn as u8;
         let diag = from & 7 != to & 7;
 
+        // Common forward transition: the destination occupancy resolves
+        // captures without decoding an empty square or re-deriving color.
+        // Keep all special moves on the original fast path, including the
+        // overlap-safe Chess960 relocation. The public Undo/cache contract
+        // is unchanged; unused Undo fields can disappear after inlining.
+        let ui = us.index();
+        let ti = them.index();
+        let f = bit(from);
+        let t = bit(to);
+        let enemy = self.occ[ti] & t;
+        if from != to
+            && mv.word() >> 12 == 0
+            && self.occ[ui] & t == 0
+            && !(is_pawn && diag && enemy == 0)
+            && moved != EMPTY
+        {
+            if enemy != 0 {
+                let cap = self.role_at_occupied(to, them) as usize;
+                undo.captured = (ti * 6 + cap) as u8;
+                self.bb_remove(ti, cap, t);
+                self.occ[ti] &= !t;
+            }
+            self.bb_toggle(ui, role as usize, f ^ t);
+            self.occ[ui] ^= f ^ t;
+            if role == Role::King as u8 {
+                self.set_king_index(ui, to);
+            }
+            if self.rights_raw() != 0 {
+                self.set_castling(self.rights_raw() & self.castle_rights_after(role, us, from, to));
+            }
+            self.ep = if is_pawn && to.abs_diff(from) == 16 {
+                (from + to) / 2
+            } else {
+                NO_EP
+            };
+            self.halfmove = if is_pawn || enemy != 0 {
+                0
+            } else {
+                self.halfmove.saturating_add(1)
+            };
+            self.fullmove = self.fullmove.saturating_add((us == Color::Black) as u16);
+            self.set_turn(them);
+            return undo;
+        }
+
         // Castling encoded king-from → rook-square — fast dest.
         let dest = if self.occ[us.index()] & bit(to) != 0 {
             self.piece_code_at_color(to, us)
