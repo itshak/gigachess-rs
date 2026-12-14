@@ -167,6 +167,26 @@ pub mod research {
         certify_words_fast_from_valid_start(start, words, allow_null)
     }
 
+    #[inline(always)]
+    fn certify_fast_word(
+        board: &mut Board,
+        word: u16,
+        allow_null: bool,
+        ply: usize,
+    ) -> Result<(), CertificationError> {
+        let mv = Move::from_word(word);
+        if mv.is_null() {
+            if !allow_null {
+                return Err(CertificationError::NullForbidden { ply });
+            }
+        } else if mv.to() == board.king_square(board.turn().other()) {
+            return Err(CertificationError::InvalidMove { ply });
+        }
+        board
+            .play_fast(mv)
+            .map_err(|_| CertificationError::InvalidMove { ply })
+    }
+
     fn certify_words_fast_from_valid_start(
         start: &Board,
         words: impl Iterator<Item = u16>,
@@ -174,17 +194,7 @@ pub mod research {
     ) -> Result<(), CertificationError> {
         let mut board = *start;
         for (ply, word) in words.enumerate() {
-            let mv = Move::from_word(word);
-            if mv.is_null() {
-                if !allow_null {
-                    return Err(CertificationError::NullForbidden { ply });
-                }
-            } else if mv.to() == board.king_square(board.turn().other()) {
-                return Err(CertificationError::InvalidMove { ply });
-            }
-            if board.play_fast(mv).is_err() {
-                return Err(CertificationError::InvalidMove { ply });
-            }
+            certify_fast_word(&mut board, word, allow_null, ply)?;
         }
         Ok(())
     }
@@ -485,6 +495,41 @@ pub mod research {
                     .map(|b| u16::from_le_bytes([b[0], b[1]])),
                 allow_null,
             )?;
+            Ok(SharedStartCertifiedBytes {
+                start: self.start,
+                bytes,
+            })
+        }
+        /// Cancellable admission of the exact borrowed bytes. Poll before each
+        /// word and after the last (including empty streams). Odd framing
+        /// precedes polling; cancellation/error yields no certificate.
+        /// The start was checked by new(). No durable record/snapshot identity
+        /// or cross-transaction trust is inferred by this method.
+        pub fn certify_fast_with_poll<'b, E, P>(
+            &'b self,
+            bytes: &'b [u8],
+            allow_null: bool,
+            mut poll: P,
+        ) -> Result<SharedStartCertifiedBytes<'b>, CheckedObservationError<E>>
+        where
+            P: FnMut() -> Result<(), E>,
+        {
+            use CheckedObservationError::{Consumer, Input};
+            if bytes.len() % 2 != 0 {
+                return Err(Input(CertificationError::TruncatedBytes));
+            }
+            let mut board = *self.start;
+            for (ply, b) in bytes.chunks_exact(2).enumerate() {
+                poll().map_err(Consumer)?;
+                certify_fast_word(
+                    &mut board,
+                    u16::from_le_bytes([b[0], b[1]]),
+                    allow_null,
+                    ply,
+                )
+                .map_err(Input)?;
+            }
+            poll().map_err(Consumer)?;
             Ok(SharedStartCertifiedBytes {
                 start: self.start,
                 bytes,

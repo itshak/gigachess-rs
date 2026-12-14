@@ -656,3 +656,97 @@ fn checked_observe_full_exhaustive_invalid_suffix_parity() {
         }
     }
 }
+
+#[test]
+fn cancellable_admission_exact_scope_and_error_order() {
+    use gigachess::replay::research::{CheckedObservationError as E, ValidatedReplayStart};
+    use std::cell::Cell;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let start = Board::startpos();
+    let proof = ValidatedReplayStart::new(&start).unwrap();
+    let mut reference = start;
+    let mut bytes = Vec::new();
+    for i in 0..30 {
+        let moves = reference.legal_moves();
+        if moves.is_empty() {
+            break;
+        }
+        let m = moves[(i * 7 + 3) % moves.len()];
+        bytes.extend_from_slice(&m.word().to_le_bytes());
+        reference.play(m).unwrap();
+    }
+    assert!(bytes.len() > 8);
+    let n = bytes.len() / 2;
+    let polls = Cell::new(0);
+    let cancelled = AtomicBool::new(false);
+    let c = proof
+        .certify_fast_with_poll(&bytes, false, || {
+            polls.set(polls.get() + 1);
+            if cancelled.load(Ordering::Acquire) {
+                Err("cancel")
+            } else {
+                Ok(())
+            }
+        })
+        .unwrap();
+    assert_eq!(polls.get(), n + 1);
+    assert!(c.is_same_borrow(&start, &bytes));
+    let mut b = c.replay_fast_events_planes(|_, _, _| Flow::Continue);
+    b.refresh_caches().unwrap();
+    assert_eq!(b.to_board96().unwrap(), reference.to_board96().unwrap());
+
+    // Every cancellation boundary, including terminal and empty record.
+    for stop in 1..=n + 1 {
+        let polls = Cell::new(0);
+        let result = proof.certify_fast_with_poll(&bytes, false, || {
+            polls.set(polls.get() + 1);
+            if polls.get() == stop {
+                cancelled.store(true, Ordering::Release);
+            }
+            if cancelled.load(Ordering::Acquire) {
+                Err("cancel")
+            } else {
+                Ok(())
+            }
+        });
+        assert!(matches!(result, Err(E::Consumer("cancel"))));
+        assert_eq!(polls.get(), stop);
+        cancelled.store(false, Ordering::Release);
+    }
+    assert!(matches!(
+        proof.certify_fast_with_poll(&[], false, || Err("cancel")),
+        Err(E::Consumer("cancel"))
+    ));
+    assert!(matches!(
+        proof.certify_fast_with_poll(&[0], false, || Err("cancel")),
+        Err(E::Input(CertificationError::TruncatedBytes))
+    ));
+    let mut corrupt = bytes.clone();
+    corrupt[4..6].copy_from_slice(&[0, 0]);
+    assert!(matches!(
+        proof.certify_fast_with_poll(&corrupt, false, || Ok::<_, ()>(())),
+        Err(E::Input(CertificationError::InvalidMove { ply: 2 }))
+    ));
+    let polls = Cell::new(0);
+    assert!(matches!(
+        proof.certify_fast_with_poll(&corrupt, false, || {
+            polls.set(polls.get() + 1);
+            if polls.get() == 3 {
+                Err("cancel")
+            } else {
+                Ok(())
+            }
+        }),
+        Err(E::Consumer("cancel"))
+    ));
+    corrupt[4..6].copy_from_slice(&Move::NULL.word().to_le_bytes());
+    assert!(matches!(
+        proof.certify_fast_with_poll(&corrupt, false, || Ok::<_, ()>(())),
+        Err(E::Input(CertificationError::NullForbidden { ply: 2 }))
+    ));
+    // A copied range must not reuse the original certificate.
+    let copy = bytes.clone();
+    assert!(!c.is_same_borrow(&start, &copy));
+    let other = start;
+    assert!(!c.is_same_borrow(&other, &bytes));
+}
