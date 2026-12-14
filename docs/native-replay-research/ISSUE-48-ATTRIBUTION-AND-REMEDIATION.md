@@ -103,3 +103,11 @@ only. 471b176b remains frozen diagnostic pin.
   Existing published dependency remains preferred by actual
   current downstream consumer evidence.
 - Do not publish or merge, do not restart broad experiments.
+
+## macOS ARM gate closed
+
+49361634881 SUCCESS on exact 471b176b758e68e63864be7d520d960a479e86ea,
+hosted macos-15, architecture arm64, full default/all-features release
+tests and all-targets check. Complete platform contract now passes Linux
+x86/ARM, Windows, macOS ARM and external Rust 1.88 consumer. Earlier
+cancelled jobs retained. Enabled performance gate still HOLD.
