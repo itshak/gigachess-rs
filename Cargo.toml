@@ -16,6 +16,8 @@ include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs"
 
 [features]
 default = []
+# Experimental, not a stable/publication API.
+replay-research = []
 parallel = ["dep:rayon"]
 pext = [] # Enables hardware PEXT (BMI2) 1-cycle bitboards
 

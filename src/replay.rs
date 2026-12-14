@@ -114,6 +114,102 @@ pub fn replay_moves2_batch(games: &[&[u16]]) -> Vec<ReplayOutcome> {
     }
 }
 
+/// Experimental certification for a borrowed immutable moves2 slice.
+/// Database snapshot/record identity remains the storage adapter's responsibility.
+/// The ordinary release does not expose this research module.
+#[cfg(feature = "replay-research")]
+pub mod research {
+    use super::*;
+    use crate::{move_event::MoveEvent, Board96Error};
+
+    #[derive(Debug)]
+    pub enum CertificationError {
+        InvalidStart(Board96Error),
+        InvalidMove { ply: usize },
+        NullForbidden { ply: usize },
+    }
+
+    // No public construction or mutation; the exact start is copied and the
+    // exact immutable words remain borrowed for the token's lifetime.
+    pub struct CertifiedMoves<'a> {
+        start: Board,
+        words: &'a [u16],
+    }
+
+    impl<'a> CertifiedMoves<'a> {
+        pub fn certify(
+            start: &Board,
+            words: &'a [u16],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            start
+                .to_board96()
+                .map_err(CertificationError::InvalidStart)?;
+            let mut board = *start;
+            for (ply, &word) in words.iter().enumerate() {
+                let mv = Move::from_word(word);
+                if mv.is_null() && !allow_null {
+                    return Err(CertificationError::NullForbidden { ply });
+                }
+                if MoveEvent::from_validated(&board, mv).is_none() || board.play(mv).is_err() {
+                    return Err(CertificationError::InvalidMove { ply });
+                }
+            }
+            Ok(Self {
+                start: *start,
+                words,
+            })
+        }
+
+        /// Full-state replay uses the existing trusted primitive, including
+        /// initial ply-0 callback and early termination.
+        pub fn replay_full<F>(&self, callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            replay_moves2_trusted(&self.start, self.words, callback)
+        }
+
+        /// Research lane: callback sees post-transition position and event.
+        /// No ply-0 event. Hash/checkers are stale in the fast board; use
+        /// refresh_caches before handing it to a full-state consumer.
+        #[inline(always)]
+        pub fn replay_fast_events<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let event = board.certified_fast_event(Move::from_word(word));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Research lane: same fast transition, narrower observation.
+        /// Emits king-destination projection, not canonical moves2.
+        /// No ply-0 event; cache contract identical to replay_fast_events.
+        #[inline(always)]
+        pub fn replay_fast_projected<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, Move, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let mv = Move::from_word(word);
+                let projected = board.certified_king_destination(mv);
+                board.make_move_fast(mv);
+                if callback(&board, projected, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

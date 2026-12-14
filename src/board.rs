@@ -3362,6 +3362,87 @@ impl Board {
         undo
     }
 
+    // This entry is restricted to the research certified-stream adapter.
+    // It combines actual transition outputs with the already known mover;
+    // the ordinary unchecked public API does not acquire a new contract.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_fast_event(&mut self, mv: Move) -> crate::move_event::MoveEvent {
+        use crate::move_event::{CapturedPiece, MoveAction, MoveEvent, RookMove};
+        let side = self.turn();
+        if mv.is_null() {
+            self.make_move_fast(mv);
+            return MoveEvent {
+                side,
+                encoded: mv,
+                action: MoveAction::Null,
+            };
+        }
+        let from = mv.from();
+        let encoded_to = mv.to();
+        let code = self.piece_code_at_color(from.0, side);
+        let mover = Piece::from_code(code).expect("certified mover");
+        let undo = self.make_move_fast_known(mv, code);
+        let (to, castle_rook) = if undo.castled {
+            let kingside = encoded_to.file() > from.file();
+            (
+                Square::from_coords(if kingside { 6 } else { 2 }, from.rank()),
+                Some(RookMove {
+                    from: encoded_to,
+                    to: Square::from_coords(if kingside { 5 } else { 3 }, from.rank()),
+                }),
+            )
+        } else {
+            (encoded_to, None)
+        };
+        let captured = Piece::from_code(undo.captured).map(|piece| {
+            let square = if mover.role == Role::Pawn
+                && undo.ep == encoded_to.0
+                && from.file() != encoded_to.file()
+            {
+                Square(if side == Color::White {
+                    encoded_to.0 - 8
+                } else {
+                    encoded_to.0 + 8
+                })
+            } else {
+                encoded_to
+            };
+            CapturedPiece { square, piece }
+        });
+        MoveEvent {
+            side,
+            encoded: mv,
+            action: MoveAction::Piece {
+                mover,
+                from,
+                to,
+                resulting_role: mv.promotion().unwrap_or(mover.role),
+                captured,
+                castle_rook,
+            },
+        }
+    }
+
+    // Only used after certification, and only for the explicit projection
+    // that renders castling with the king's final square. This is not the
+    // canonical moves2 word and must not be fed back into replay.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_king_destination(&self, mv: Move) -> Move {
+        if !mv.is_null()
+            && self.occ_color(self.turn()) & bit(mv.to().0) != 0
+            && self.king_square(self.turn()) == mv.from()
+        {
+            let kingside = mv.to().file() > mv.from().file();
+            return Move::quiet(
+                mv.from(),
+                Square::from_coords(if kingside { 6 } else { 2 }, mv.from().rank()),
+            );
+        }
+        mv
+    }
+
     /// Reverts a fast move (paired with `make_move_fast`).
     #[inline(always)]
     pub fn unmake_move_fast(&mut self, mv: Move, undo: Undo) {
