@@ -3410,6 +3410,20 @@ impl Board {
         &mut self,
         mv: Move,
     ) -> crate::move_event::MoveEvent {
+        if mv.word() >> 12 != 0 {
+            return self.certified_special_event_reference(mv);
+        }
+        let role = self.certified_role_at::<PLANES>(mv.from().0, self.turn());
+        self.certified_fast_event_known::<PLANES>(mv, role)
+    }
+
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    fn certified_fast_event_known<const PLANES: bool>(
+        &mut self,
+        mv: Move,
+        role: usize,
+    ) -> crate::move_event::MoveEvent {
         use crate::move_event::{CapturedPiece, MoveAction, MoveEvent};
         const ROLES: [Role; 6] = [
             Role::Pawn,
@@ -3419,9 +3433,6 @@ impl Board {
             Role::Queen,
             Role::King,
         ];
-        if mv.word() >> 12 != 0 {
-            return self.certified_special_event_reference(mv);
-        }
         let side = self.turn();
         let them = side.other();
         let ui = side.index();
@@ -3430,7 +3441,6 @@ impl Board {
         let to = mv.to();
         let f = bit(from.0);
         let t = bit(to.0);
-        let role = self.certified_role_at::<PLANES>(from.0, side);
         let enemy = self.occ[ti] & t;
         let pawn = role == Role::Pawn.index();
         if self.occ[ui] & t != 0 || (pawn && from.file() != to.file() && enemy == 0) {
@@ -3482,6 +3492,50 @@ impl Board {
                 castle_rook: None,
             },
         }
+    }
+
+    // Checked single-pass event replay. Ordinary moves validate geometry
+    // and hypothetical king safety before mutation; no Undo or second
+    // role lookup. Rare special moves retain checked reference behavior.
+    // Error leaves the input board unchanged (including stale cache bits).
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn checked_fast_event_minimal(
+        &mut self,
+        mv: Move,
+    ) -> Result<crate::move_event::MoveEvent, IllegalMove> {
+        let side = self.turn();
+        if mv.is_null() || mv.word() >> 12 != 0 {
+            return self.checked_special_event(mv);
+        }
+        let code = self.piece_code_at_color(mv.from().0, side);
+        if !self.is_pseudo_legal_with_code(mv, code) || mv.to() == self.king_square(side.other()) {
+            return Err(IllegalMove);
+        }
+        let role = (code % 6) as usize;
+        let to_mask = bit(mv.to().0);
+        if self.occ[side.index()] & to_mask != 0
+            || (role == Role::Pawn.index()
+                && mv.from().file() != mv.to().file()
+                && self.occ[side.other().index()] & to_mask == 0)
+        {
+            return self.checked_special_event(mv);
+        }
+        if self.king_safe_hypothetical_role(mv, role as u8) != Some(true) {
+            return Err(IllegalMove);
+        }
+        Ok(self.certified_fast_event_known::<false>(mv, role))
+    }
+
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    fn checked_special_event(
+        &mut self,
+        mv: Move,
+    ) -> Result<crate::move_event::MoveEvent, IllegalMove> {
+        let event = crate::move_event::MoveEvent::from_validated(self, mv).ok_or(IllegalMove)?;
+        self.play_fast(mv)?;
+        Ok(event)
     }
 
     // Only used after certification, and only for the explicit projection

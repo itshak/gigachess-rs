@@ -385,3 +385,274 @@ fn validated_start_admission_and_position_stop() {
     assert_eq!(n, 1);
     assert_eq!(b.to_board96().unwrap(), start.to_board96().unwrap());
 }
+
+#[test]
+fn checked_prefix_exhaustive_word_and_event_parity() {
+    use gigachess::replay::research::replay_checked_prefix;
+    for fen in [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "4k3/P7/8/3pP3/8/8/7p/4K3 w - d6 12 40",
+        "4k3/8/8/8/8/8/8/R3K2R w KQ - 12 40",
+        "4k3/8/8/8/8/8/8/5KR1 w G - 12 40",
+        "4k3/8/8/8/8/8/8/2RK4 w C - 12 40",
+        "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/3R4/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 b - - 65535 65535",
+    ] {
+        let start = parse_fen(fen).unwrap();
+        for w in 0..=u16::MAX {
+            let m = Move::from_word(w);
+            let bytes = w.to_le_bytes();
+            for allow_null in [false, true] {
+                let mut reference = start;
+                let event = MoveEvent::from_validated(&reference, m);
+                let valid =
+                    (allow_null || !m.is_null()) && event.is_some() && reference.play(m).is_ok();
+                let mut calls = 0;
+                let actual = replay_checked_prefix(&start, &bytes, allow_null, |b, e, i| {
+                    assert!(valid, "illegal callback {fen} {w:04x}");
+                    assert_eq!(i, 1);
+                    assert_eq!(Some(e), event);
+                    assert_eq!(b.to_fen(), reference.to_fen());
+                    calls += 1;
+                    Flow::Continue
+                });
+                if valid {
+                    let (mut b, n) = actual.unwrap();
+                    assert_eq!((n, calls), (1, 1));
+                    b.refresh_caches().unwrap();
+                    assert_eq!(b.to_board96().unwrap(), reference.to_board96().unwrap());
+                } else {
+                    assert_eq!(calls, 0);
+                    if m.is_null() && !allow_null {
+                        assert!(matches!(
+                            actual,
+                            Err(CertificationError::NullForbidden { ply: 0 })
+                        ));
+                    } else {
+                        assert!(matches!(
+                            actual,
+                            Err(CertificationError::InvalidMove { ply: 0 })
+                        ));
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn checked_prefix_early_stop_suffix_and_framing() {
+    use gigachess::replay::research::replay_checked_prefix;
+    let start = Board::startpos();
+    let m = start.legal_moves()[0];
+    let [a, b] = m.word().to_le_bytes();
+    let bytes = [a, b, 0, 0];
+    let mut calls = 0;
+    let (mut board, n) = replay_checked_prefix(&start, &bytes, false, |_, _, i| {
+        calls += 1;
+        assert_eq!(i, 1);
+        Flow::Break
+    })
+    .unwrap();
+    assert_eq!((calls, n), (1, 1));
+    let mut reference = start;
+    reference.play(m).unwrap();
+    board.refresh_caches().unwrap();
+    assert_eq!(board.to_board96().unwrap(), reference.to_board96().unwrap());
+    let mut calls = 0;
+    assert!(matches!(
+        replay_checked_prefix(&start, &bytes, false, |_, _, _| {
+            calls += 1;
+            Flow::Continue
+        }),
+        Err(CertificationError::InvalidMove { ply: 1 })
+    ));
+    assert_eq!(calls, 1);
+    assert!(matches!(
+        replay_checked_prefix(&start, &bytes[..3], false, |_, _, _| panic!(
+            "odd framing callback"
+        )),
+        Err(CertificationError::TruncatedBytes)
+    ));
+    let mut stale = start;
+    stale.play_fast(m).unwrap();
+    assert!(matches!(
+        replay_checked_prefix(&stale, &[], false, |_, _, _| panic!("stale start callback")),
+        Err(CertificationError::InvalidStart(_))
+    ));
+    let (b, n) =
+        replay_checked_prefix(&start, &[], false, |_, _, _| panic!("empty callback")).unwrap();
+    assert_eq!(n, 0);
+    assert_eq!(b.to_board96().unwrap(), start.to_board96().unwrap());
+}
+
+#[test]
+fn checked_observe_full_validates_suffix_and_distinguishes_cancel() {
+    use gigachess::replay::research::{replay_checked_observe_full, CheckedObservationError as E};
+    use std::cell::Cell;
+    let start = Board::startpos();
+    let mut expected = start;
+    let mut bytes = Vec::new();
+    for i in 0..40 {
+        let moves = expected.legal_moves();
+        if moves.is_empty() {
+            break;
+        }
+        let m = moves[(i * 13 + 3) % moves.len()];
+        bytes.extend_from_slice(&m.word().to_le_bytes());
+        expected.play(m).unwrap();
+    }
+    assert!(bytes.len() > 8);
+    fn run<const TAIL: bool>(start: &Board, bytes: &[u8], expected: &Board) {
+        let calls = Cell::new(0);
+        let polls = Cell::new(0);
+        let result = replay_checked_observe_full::<TAIL, _, _, _>(
+            start,
+            bytes,
+            false,
+            |_, _, ply| {
+                calls.set(calls.get() + 1);
+                assert_eq!(ply, 1);
+                Ok(Flow::Break)
+            },
+            || {
+                polls.set(polls.get() + 1);
+                Ok::<_, &str>(())
+            },
+        )
+        .unwrap();
+        assert_eq!(result.observed_plies, 1);
+        assert_eq!(result.validated_plies, bytes.len() / 2);
+        assert_eq!(calls.get(), 1);
+        assert_eq!(polls.get(), bytes.len() / 2 + 1);
+        let mut final_board = result.terminal;
+        final_board.refresh_caches().unwrap();
+        assert_eq!(
+            final_board.to_board96().unwrap(),
+            expected.to_board96().unwrap()
+        );
+
+        let mut corrupt = bytes.to_vec();
+        corrupt[4..6].copy_from_slice(&[0, 0]);
+        assert!(matches!(
+            replay_checked_observe_full::<TAIL, _, _, _>(
+                start,
+                &corrupt,
+                false,
+                |_, _, _| Ok(Flow::Break),
+                || Ok::<_, &str>(())
+            ),
+            Err(E::Input(CertificationError::InvalidMove { ply: 2 }))
+        ));
+        corrupt[4..6].copy_from_slice(&Move::NULL.word().to_le_bytes());
+        assert!(matches!(
+            replay_checked_observe_full::<TAIL, _, _, _>(
+                start,
+                &corrupt,
+                false,
+                |_, _, _| Ok(Flow::Break),
+                || Ok::<_, &str>(())
+            ),
+            Err(E::Input(CertificationError::NullForbidden { ply: 2 }))
+        ));
+        let p = Cell::new(0);
+        assert!(matches!(
+            replay_checked_observe_full::<TAIL, _, _, _>(
+                start,
+                bytes,
+                false,
+                |_, _, _| Ok(Flow::Break),
+                || {
+                    p.set(p.get() + 1);
+                    if p.get() == 3 {
+                        Err("cancel")
+                    } else {
+                        Ok(())
+                    }
+                }
+            ),
+            Err(E::Consumer("cancel"))
+        ));
+        assert!(matches!(
+            replay_checked_observe_full::<TAIL, _, _, _>(
+                start,
+                bytes,
+                false,
+                |_, _, _| Err("consumer"),
+                || Ok(())
+            ),
+            Err(E::Consumer("consumer"))
+        ));
+        assert!(matches!(
+            replay_checked_observe_full::<TAIL, _, _, _>(
+                start,
+                &[0],
+                false,
+                |_, _, _| panic!("callback"),
+                || Err("poll")
+            ),
+            Err(E::Input(CertificationError::TruncatedBytes))
+        ));
+        assert!(matches!(
+            replay_checked_observe_full::<TAIL, _, _, _>(
+                start,
+                &[],
+                false,
+                |_, _, _| panic!("callback"),
+                || Err("cancel")
+            ),
+            Err(E::Consumer("cancel"))
+        ));
+    }
+    run::<false>(&start, &bytes, &expected);
+    run::<true>(&start, &bytes, &expected);
+}
+
+#[test]
+fn checked_observe_full_exhaustive_invalid_suffix_parity() {
+    use gigachess::replay::research::{replay_checked_observe_full, CheckedObservationError as E};
+    // Each setup enters a legal predecessor with a null move. Test every
+    // encoded suffix word including all reserved promotion nibbles, with
+    // the observer already stopped. Compare against the full checked oracle.
+    for fen in [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
+        "4k3/P7/8/3pP3/8/8/7p/4K3 b - - 12 40",
+        "4k3/8/8/8/8/8/8/5KR1 b G - 12 40",
+    ] {
+        let start = parse_fen(fen).unwrap();
+        let mut predecessor = start;
+        predecessor.play(Move::NULL).unwrap();
+        for w in 0..=u16::MAX {
+            let m = Move::from_word(w);
+            let [a, b] = w.to_le_bytes();
+            let [c, d] = Move::NULL.word().to_le_bytes();
+            let bytes = [c, d, a, b];
+            let mut reference = predecessor;
+            let valid =
+                MoveEvent::from_validated(&reference, m).is_some() && reference.play(m).is_ok();
+            let cb = |_: &Board, _: MoveEvent, ply: usize| {
+                assert_eq!(ply, 1);
+                Ok::<_, ()>(Flow::Break)
+            };
+            let p = || Ok::<_, ()>(());
+            for result in [
+                replay_checked_observe_full::<false, _, _, _>(&start, &bytes, true, cb, p),
+                replay_checked_observe_full::<true, _, _, _>(&start, &bytes, true, cb, p),
+            ] {
+                if valid {
+                    let r = result.unwrap();
+                    assert_eq!((r.observed_plies, r.validated_plies), (1, 2));
+                    let mut b = r.terminal;
+                    b.refresh_caches().unwrap();
+                    assert_eq!(b.to_board96().unwrap(), reference.to_board96().unwrap());
+                } else {
+                    assert!(matches!(
+                        result,
+                        Err(E::Input(CertificationError::InvalidMove { ply: 1 }))
+                    ));
+                }
+            }
+        }
+    }
+}

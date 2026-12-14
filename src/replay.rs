@@ -189,6 +189,138 @@ pub mod research {
         Ok(())
     }
 
+    /// Checked prefix replay, without an up-front full-stream certificate.
+    /// Start coherence and even byte framing are checked before any callback.
+    /// Each emitted event is legal for its exact predecessor board. A Break
+    /// leaves the suffix UNVALIDATED; a subsequent error may follow successful
+    /// earlier callbacks, so callers must stage any externally visible output.
+    /// Returned fast board has stale caches after a move.
+    #[inline(always)]
+    pub fn replay_checked_prefix<F>(
+        start: &Board,
+        bytes: &[u8],
+        allow_null: bool,
+        mut callback: F,
+    ) -> Result<(Board, usize), CertificationError>
+    where
+        F: FnMut(&Board, MoveEvent, usize) -> Flow,
+    {
+        if bytes.len() % 2 != 0 {
+            return Err(CertificationError::TruncatedBytes);
+        }
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        let mut observed = 0;
+        for (ply, b) in bytes.chunks_exact(2).enumerate() {
+            let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+            if mv.is_null() && !allow_null {
+                return Err(CertificationError::NullForbidden { ply });
+            }
+            let event = board
+                .checked_fast_event_minimal(mv)
+                .map_err(|_| CertificationError::InvalidMove { ply })?;
+            observed = ply + 1;
+            if callback(&board, event, observed) == Flow::Break {
+                break;
+            }
+        }
+        Ok((board, observed))
+    }
+
+    /// A whole-record checked scan may stop observing without stopping
+    /// validation. Distinguish bad input from a consumer/cancellation error.
+    #[derive(Debug)]
+    pub enum CheckedObservationError<E> {
+        Input(CertificationError),
+        Consumer(E),
+    }
+
+    /// Full successful validation outcome. The board is the terminal board,
+    /// not the board at the last callback. Fast caches are stale after a move.
+    pub struct CheckedObservation {
+        pub terminal: Board,
+        pub observed_plies: usize,
+        pub validated_plies: usize,
+    }
+
+    /// Fully check an exact borrowed record in one pass.
+    ///
+    /// A callback returns Break to stop *observing*, not to stop validation.
+    /// A consumer error or cancellation aborts immediately. Poll is invoked
+    /// before each move and once after the last move (including an empty
+    /// record); invalid framing/start is reported first. Callback output is
+    /// provisional until this function returns Ok. No initial event at ply 0.
+    /// No certificate or cross-snapshot trust is granted.
+    ///
+    /// The const parameter is research-only: select the minimal checked
+    /// kernel with the unused event discarded for the suffix, versus the
+    /// established play_fast checked tail with explicit king-capture check.
+    #[inline(always)]
+    pub fn replay_checked_observe_full<const MINIMAL_TAIL: bool, E, F, P>(
+        start: &Board,
+        bytes: &[u8],
+        allow_null: bool,
+        mut observe: F,
+        mut poll: P,
+    ) -> Result<CheckedObservation, CheckedObservationError<E>>
+    where
+        F: FnMut(&Board, MoveEvent, usize) -> Result<Flow, E>,
+        P: FnMut() -> Result<(), E>,
+    {
+        use CheckedObservationError::{Consumer, Input};
+        if bytes.len() % 2 != 0 {
+            return Err(Input(CertificationError::TruncatedBytes));
+        }
+        start
+            .to_board96()
+            .map_err(|e| Input(CertificationError::InvalidStart(e)))?;
+        let mut board = *start;
+        let mut observed = 0;
+        let mut words = bytes.chunks_exact(2).enumerate();
+        for (ply, b) in words.by_ref() {
+            poll().map_err(Consumer)?;
+            let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+            if mv.is_null() && !allow_null {
+                return Err(Input(CertificationError::NullForbidden { ply }));
+            }
+            let event = board
+                .checked_fast_event_minimal(mv)
+                .map_err(|_| Input(CertificationError::InvalidMove { ply }))?;
+            observed = ply + 1;
+            if observe(&board, event, observed).map_err(Consumer)? == Flow::Break {
+                break;
+            }
+        }
+        // No per-ply observer-active test or query callbacks in this loop.
+        for (ply, b) in words {
+            poll().map_err(Consumer)?;
+            let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+            if mv.is_null() && !allow_null {
+                return Err(Input(CertificationError::NullForbidden { ply }));
+            }
+            if MINIMAL_TAIL {
+                board
+                    .checked_fast_event_minimal(mv)
+                    .map_err(|_| Input(CertificationError::InvalidMove { ply }))?;
+            } else {
+                if !mv.is_null() && mv.to() == board.king_square(board.turn().other()) {
+                    return Err(Input(CertificationError::InvalidMove { ply }));
+                }
+                board
+                    .play_fast(mv)
+                    .map_err(|_| Input(CertificationError::InvalidMove { ply }))?;
+            }
+        }
+        poll().map_err(Consumer)?;
+        Ok(CheckedObservation {
+            terminal: board,
+            observed_plies: observed,
+            validated_plies: bytes.len() / 2,
+        })
+    }
+
     /// Research-only certificate for the exact borrowed little-endian bytes.
     /// No allocation, alignment requirement, unchecked construction or conversion
     /// to an owned word vector. Lifetime is bounded by the backing record.
