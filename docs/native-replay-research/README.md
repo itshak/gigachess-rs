@@ -136,3 +136,5 @@ Research-only downstream interface and trust requirements: [DOWNSTREAM-HANDOFF.m
 Integrated native minimal replay, rejected fixture, and sequential cursor experiment: [SCREEN-INTEGRATED-NATIVE.md](SCREEN-INTEGRATED-NATIVE.md).
 
 Warm native parity and corrected isolated qualification: [SCREEN-NATIVE-PARITY.md](SCREEN-NATIVE-PARITY.md).
+
+Checked single-pass results, existing primitive flags and demand-specific experiments: [SCREEN-CHECKED-PREFIX.md](SCREEN-CHECKED-PREFIX.md).

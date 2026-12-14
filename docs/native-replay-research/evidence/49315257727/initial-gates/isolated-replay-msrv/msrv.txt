@@ -1,0 +1,41 @@
+    Updating crates.io index
+     Locking 2 packages to latest compatible versions
+ Downloading crates ...
+  Downloaded arrayvec v0.7.9
+   Compiling gigachess v0.5.1 (/home/runner/work/gigachess-rs/gigachess-rs)
+   Compiling arrayvec v0.7.9
+warning: value assigned to `h` is never read
+   --> /home/runner/work/gigachess-rs/gigachess-rs/src/board.rs:943:17
+    |
+943 |         let mut h = 0u64;
+    |                 ^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` on by default
+
+warning: unused variable: `capture_hint`
+    --> /home/runner/work/gigachess-rs/gigachess-rs/src/board.rs:2267:9
+     |
+2267 |         capture_hint: u8,
+     |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_capture_hint`
+     |
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: function `pext` is never used
+  --> /home/runner/work/gigachess-rs/gigachess-rs/src/attacks.rs:73:11
+   |
+73 | unsafe fn pext(x: u64, mask: u64) -> u64 {
+   |           ^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: constant `STATIC_PEXT` is never used
+ --> /home/runner/work/_temp/consumer/target/release/build/gigachess-3575ae2110f4c9e5/out/static_sliders.rs:1:11
+  |
+1 | pub const STATIC_PEXT: bool = false;
+  |           ^^^^^^^^^^^
+
+warning: `gigachess` (lib) generated 4 warnings
+   Compiling replay-research-consumer v0.0.0 (/home/runner/work/_temp/consumer)
+    Finished `release` profile [optimized] target(s) in 7.27s
+     Running `target/release/replay-research-consumer`

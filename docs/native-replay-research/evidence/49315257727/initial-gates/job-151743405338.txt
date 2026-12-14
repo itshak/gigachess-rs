@@ -1,0 +1,602 @@
+﻿2026-12-14T14:57:03.8707063Z Current runner version: '2.338.2'
+2026-12-14T14:57:03.8726385Z ##[group]Runner Image Provisioner
+2026-12-14T14:57:03.8727082Z Hosted Compute Agent
+2026-12-14T14:57:03.8727551Z Version: 20261111.635
+2026-12-14T14:57:03.8728341Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T14:57:03.8728881Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T14:57:03.8729411Z Worker ID: {a6c3dfcb-f1e5-44a0-83d8-034ccb531b4e}
+2026-12-14T14:57:03.8729932Z Region: us-west-2
+2026-12-14T14:57:03.8730322Z Cloud: AWS
+2026-12-14T14:57:03.8730696Z ##[endgroup]
+2026-12-14T14:57:03.8731845Z ##[group]Operating System
+2026-12-14T14:57:03.8732338Z Ubuntu
+2026-12-14T14:57:03.8732696Z 24.04.5
+2026-12-14T14:57:03.8733053Z LTS
+2026-12-14T14:57:03.8733417Z ##[endgroup]
+2026-12-14T14:57:03.8733790Z ##[group]Runner Image
+2026-12-14T14:57:03.8734229Z Image: ubuntu-24.04
+2026-12-14T14:57:03.8734621Z Version: 20261129.29.1
+2026-12-14T14:57:03.8735703Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-14T14:57:03.8736779Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-14T14:57:03.8737473Z ##[endgroup]
+2026-12-14T14:57:03.8738524Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T14:57:03.8740477Z Contents: read
+2026-12-14T14:57:03.8740891Z Metadata: read
+2026-12-14T14:57:03.8741271Z ##[endgroup]
+2026-12-14T14:57:03.8742950Z Secret source: Actions
+2026-12-14T14:57:03.8743578Z Cache mode: write
+2026-12-14T14:57:03.8744174Z Prepare workflow directory
+2026-12-14T14:57:03.9017463Z Prepare all required actions
+2026-12-14T14:57:03.9072918Z Getting action download info
+2026-12-14T14:57:04.3465291Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-14T14:57:05.8729680Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-14T14:57:06.2170474Z Complete job name: paired (pext)
+2026-12-14T14:57:06.2765576Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-14T14:57:06.2766134Z with:
+2026-12-14T14:57:06.2766477Z   ref: 2e19b9816aa1472db2dac6d5247176e6a34e24c7
+2026-12-14T14:57:06.2766842Z   persist-credentials: false
+2026-12-14T14:57:06.2767164Z   fetch-depth: 0
+2026-12-14T14:57:06.2767441Z   repository: itshak/gigachess-rs
+2026-12-14T14:57:06.2769730Z   token: ***
+2026-12-14T14:57:06.2770008Z   ssh-strict: true
+2026-12-14T14:57:06.2770287Z   ssh-user: git
+2026-12-14T14:57:06.2770527Z   clean: true
+2026-12-14T14:57:06.2770847Z   sparse-checkout-cone-mode: true
+2026-12-14T14:57:06.2771140Z   fetch-tags: false
+2026-12-14T14:57:06.2771417Z   show-progress: true
+2026-12-14T14:57:06.2771685Z   lfs: false
+2026-12-14T14:57:06.2771919Z   submodules: false
+2026-12-14T14:57:06.2772202Z   set-safe-directory: true
+2026-12-14T14:57:06.2772614Z env:
+2026-12-14T14:57:06.2772852Z   CARGO_BUILD_JOBS: 2
+2026-12-14T14:57:06.2773134Z   CARGO_INCREMENTAL: 0
+2026-12-14T14:57:06.2773522Z ##[endgroup]
+2026-12-14T14:57:09.0523888Z Syncing repository: itshak/gigachess-rs
+2026-12-14T14:57:09.0525199Z ##[group]Getting Git version info
+2026-12-14T14:57:09.0525596Z Working directory is '/home/runner/work/gigachess-rs/gigachess-rs'
+2026-12-14T14:57:09.0526111Z [command]/usr/bin/git version
+2026-12-14T14:57:09.1751137Z git version 2.56.1
+2026-12-14T14:57:09.1764707Z ##[endgroup]
+2026-12-14T14:57:09.1775145Z Temporarily overriding HOME='/home/runner/work/_temp/ba6de7b9-b631-4e7f-8b25-61057549764a' before making global git config changes
+2026-12-14T14:57:09.1776075Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T14:57:09.1778698Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/gigachess-rs/gigachess-rs
+2026-12-14T14:57:09.2143017Z Deleting the contents of '/home/runner/work/gigachess-rs/gigachess-rs'
+2026-12-14T14:57:09.2145816Z ##[group]Initializing the repository
+2026-12-14T14:57:09.2149351Z [command]/usr/bin/git init /home/runner/work/gigachess-rs/gigachess-rs
+2026-12-14T14:57:09.3792750Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T14:57:09.3793672Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T14:57:09.3794312Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T14:57:09.3794792Z hint: call:
+2026-12-14T14:57:09.3795125Z hint:
+2026-12-14T14:57:09.3795519Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T14:57:09.3796020Z hint:
+2026-12-14T14:57:09.3796712Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T14:57:09.3797330Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T14:57:09.3798114Z hint:
+2026-12-14T14:57:09.3798444Z hint: 	git branch -m <name>
+2026-12-14T14:57:09.3798804Z hint:
+2026-12-14T14:57:09.3799231Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T14:57:09.3809243Z Initialized empty Git repository in /home/runner/work/gigachess-rs/gigachess-rs/.git/
+2026-12-14T14:57:09.3822010Z [command]/usr/bin/git remote add origin https://github.com/itshak/gigachess-rs
+2026-12-14T14:57:09.3883028Z ##[endgroup]
+2026-12-14T14:57:09.3883705Z ##[group]Disabling automatic garbage collection
+2026-12-14T14:57:09.3885678Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T14:57:09.3910658Z ##[endgroup]
+2026-12-14T14:57:09.3911553Z ##[group]Setting up auth
+2026-12-14T14:57:09.3915520Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T14:57:09.3944588Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T14:57:09.5816148Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T14:57:09.5840506Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T14:57:09.5992328Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T14:57:09.6022530Z ##[endgroup]
+2026-12-14T14:57:09.6022951Z ##[group]Fetching the repository
+2026-12-14T14:57:09.6038304Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-14T14:57:12.0874922Z From https://github.com/itshak/gigachess-rs
+2026-12-14T14:57:12.0875785Z  * [new branch]        docs/final-native-geometry-variant-evidence -> origin/docs/final-native-geometry-variant-evidence
+2026-12-14T14:57:12.0876595Z  * [new branch]        docs/forceply-library-emblems-20261214 -> origin/docs/forceply-library-emblems-20261214
+2026-12-14T14:57:12.0877545Z  * [new branch]        docs/prepublication-041-final-receipt -> origin/docs/prepublication-041-final-receipt
+2026-12-14T14:57:12.0878439Z  * [new branch]        experiment/050-board-attribution -> origin/experiment/050-board-attribution
+2026-12-14T14:57:12.0879021Z  * [new branch]        experiment/050-fen-ascii -> origin/experiment/050-fen-ascii
+2026-12-14T14:57:12.0879607Z  * [new branch]        experiment/050-fen-attribution -> origin/experiment/050-fen-attribution
+2026-12-14T14:57:12.0880225Z  * [new branch]        experiment/050-fen-single-pass -> origin/experiment/050-fen-single-pass
+2026-12-14T14:57:12.0880727Z  * [new branch]        experiment/050-full-witness -> origin/experiment/050-full-witness
+2026-12-14T14:57:12.0881156Z  * [new branch]        experiment/050-input-layout -> origin/experiment/050-input-layout
+2026-12-14T14:57:12.0881570Z  * [new branch]        experiment/050-last-pass -> origin/experiment/050-last-pass
+2026-12-14T14:57:12.0881996Z  * [new branch]        experiment/050-orthodox-fen -> origin/experiment/050-orthodox-fen
+2026-12-14T14:57:12.0882710Z  * [new branch]        experiment/050-package-contract -> origin/experiment/050-package-contract
+2026-12-14T14:57:12.0883238Z  * [new branch]        experiment/050-perf-attribution -> origin/experiment/050-perf-attribution
+2026-12-14T14:57:12.0883709Z  * [new branch]        experiment/050-pext-attribution -> origin/experiment/050-pext-attribution
+2026-12-14T14:57:12.0884196Z  * [new branch]        experiment/050-release-assessment -> origin/experiment/050-release-assessment
+2026-12-14T14:57:12.0884718Z  * [new branch]        experiment/050-release-authorization -> origin/experiment/050-release-authorization
+2026-12-14T14:57:12.0885260Z  * [new branch]        experiment/050-remediation-integration -> origin/experiment/050-remediation-integration
+2026-12-14T14:57:12.0885828Z  * [new branch]        experiment/050-rights-fast-path -> origin/experiment/050-rights-fast-path
+2026-12-14T14:57:12.0886407Z  * [new branch]        experiment/050-see-bounds -> origin/experiment/050-see-bounds
+2026-12-14T14:57:12.0886857Z  * [new branch]        experiment/050-see-reuse -> origin/experiment/050-see-reuse
+2026-12-14T14:57:12.0887313Z  * [new branch]        experiment/050-stage-attribution -> origin/experiment/050-stage-attribution
+2026-12-14T14:57:12.0887945Z  * [new branch]        experiment/final-051-registry -> origin/experiment/final-051-registry
+2026-12-14T14:57:12.0888655Z  * [new branch]        experiment/final-production-remediation-050 -> origin/experiment/final-production-remediation-050
+2026-12-14T14:57:12.0889229Z  * [new branch]        experiment/final-release-050 -> origin/experiment/final-release-050
+2026-12-14T14:57:12.0889746Z  * [new branch]        experiment/p0-geometry-consumer-source -> origin/experiment/p0-geometry-consumer-source
+2026-12-14T14:57:12.0890325Z  * [new branch]        experiment/p0-prepublication-primitives -> origin/experiment/p0-prepublication-primitives
+2026-12-14T14:57:12.0890955Z  * [new branch]        experiment/post050-event-probe -> origin/experiment/post050-event-probe
+2026-12-14T14:57:12.0891449Z  * [new branch]        experiment/post050-nonregression -> origin/experiment/post050-nonregression
+2026-12-14T14:57:12.0891981Z  * [new branch]        experiment/post050-see-terminal -> origin/experiment/post050-see-terminal
+2026-12-14T14:57:12.0892432Z  * [new branch]        experiment/safety-review-050 -> origin/experiment/safety-review-050
+2026-12-14T14:57:12.0892924Z  * [new branch]        feat/shared-native-board-96 -> origin/feat/shared-native-board-96
+2026-12-14T14:57:12.0893426Z  * [new branch]        fix/dual-engine-hardening-20261123 -> origin/fix/dual-engine-hardening-20261123
+2026-12-14T14:57:12.0893933Z  * [new branch]        fix/null-move-fullmove-031 -> origin/fix/null-move-fullmove-031
+2026-12-14T14:57:12.0894565Z  * [new branch]        implementation/chessdb-optional-parallel -> origin/implementation/chessdb-optional-parallel
+2026-12-14T14:57:12.0895003Z  * [new branch]        main       -> origin/main
+2026-12-14T14:57:12.0895495Z  * [new branch]        openspec/final-native-geometry-variant -> origin/openspec/final-native-geometry-variant
+2026-12-14T14:57:12.0896080Z  * [new branch]        openspec/finalize-rust-v0.2.0 -> origin/openspec/finalize-rust-v0.2.0
+2026-12-14T14:57:12.0896594Z  * [new branch]        openspec/native-attack-geometry-see -> origin/openspec/native-attack-geometry-see
+2026-12-14T14:57:12.0897168Z  * [new branch]        openspec/share-native-performance-findings -> origin/openspec/share-native-performance-findings
+2026-12-14T14:57:12.0897720Z  * [new branch]        perf/replay-head-to-head-20261129 -> origin/perf/replay-head-to-head-20261129
+2026-12-14T14:57:12.0898504Z  * [new branch]        perf/rust-competitive-matrix-20261126 -> origin/perf/rust-competitive-matrix-20261126
+2026-12-14T14:57:12.0899138Z  * [new branch]        perf/rust-geometry-bakeoff-20261126 -> origin/perf/rust-geometry-bakeoff-20261126
+2026-12-14T14:57:12.0899811Z  * [new branch]        perf/rust-kernel-bakeoff-20261126 -> origin/perf/rust-kernel-bakeoff-20261126
+2026-12-14T14:57:12.0900398Z  * [new branch]        perf/rust-layout-bakeoff-20261126 -> origin/perf/rust-layout-bakeoff-20261126
+2026-12-14T14:57:12.0900940Z  * [new branch]        perf/rust-optimization-bakeoff-20261126 -> origin/perf/rust-optimization-bakeoff-20261126
+2026-12-14T14:57:12.0901583Z  * [new branch]        perf/rust-provisional-combination-20261126 -> origin/perf/rust-provisional-combination-20261126
+2026-12-14T14:57:12.0902109Z  * [new branch]        perf/rust-round10-20261126 -> origin/perf/rust-round10-20261126
+2026-12-14T14:57:12.0902536Z  * [new branch]        perf/rust-round11-20261126 -> origin/perf/rust-round11-20261126
+2026-12-14T14:57:12.0902975Z  * [new branch]        perf/rust-round12-20261126 -> origin/perf/rust-round12-20261126
+2026-12-14T14:57:12.0903370Z  * [new branch]        perf/rust-round13-20261126 -> origin/perf/rust-round13-20261126
+2026-12-14T14:57:12.0904212Z  * [new branch]        perf/rust-round14-20261126 -> origin/perf/rust-round14-20261126
+2026-12-14T14:57:12.0904636Z  * [new branch]        perf/rust-round15-20261126 -> origin/perf/rust-round15-20261126
+2026-12-14T14:57:12.0905052Z  * [new branch]        perf/rust-round16-20261126 -> origin/perf/rust-round16-20261126
+2026-12-14T14:57:12.0905488Z  * [new branch]        perf/rust-round17-20261126 -> origin/perf/rust-round17-20261126
+2026-12-14T14:57:12.0905902Z  * [new branch]        perf/rust-round18-20261126 -> origin/perf/rust-round18-20261126
+2026-12-14T14:57:12.0906337Z  * [new branch]        perf/rust-round19-20261127 -> origin/perf/rust-round19-20261127
+2026-12-14T14:57:12.0906751Z  * [new branch]        perf/rust-round2-20261126 -> origin/perf/rust-round2-20261126
+2026-12-14T14:57:12.0907344Z  * [new branch]        perf/rust-round2-layout-20261126 -> origin/perf/rust-round2-layout-20261126
+2026-12-14T14:57:12.0908074Z  * [new branch]        perf/rust-round2-mutation-20261126 -> origin/perf/rust-round2-mutation-20261126
+2026-12-14T14:57:12.0908671Z  * [new branch]        perf/rust-round2-prepared-20261126 -> origin/perf/rust-round2-prepared-20261126
+2026-12-14T14:57:12.0909224Z  * [new branch]        perf/rust-round2-rolemap-20261126 -> origin/perf/rust-round2-rolemap-20261126
+2026-12-14T14:57:12.0909709Z  * [new branch]        perf/rust-round20-20261127 -> origin/perf/rust-round20-20261127
+2026-12-14T14:57:12.0910198Z  * [new branch]        perf/rust-round21-20261127 -> origin/perf/rust-round21-20261127
+2026-12-14T14:57:12.0910724Z  * [new branch]        perf/rust-round22-20261127 -> origin/perf/rust-round22-20261127
+2026-12-14T14:57:12.0911197Z  * [new branch]        perf/rust-round23-20261127 -> origin/perf/rust-round23-20261127
+2026-12-14T14:57:12.0911732Z  * [new branch]        perf/rust-round24-20261127 -> origin/perf/rust-round24-20261127
+2026-12-14T14:57:12.0912169Z  * [new branch]        perf/rust-round25-20261128 -> origin/perf/rust-round25-20261128
+2026-12-14T14:57:12.0912748Z  * [new branch]        perf/rust-round26-20261128 -> origin/perf/rust-round26-20261128
+2026-12-14T14:57:12.0913197Z  * [new branch]        perf/rust-round27-20261128 -> origin/perf/rust-round27-20261128
+2026-12-14T14:57:12.0913586Z  * [new branch]        perf/rust-round28-20261128 -> origin/perf/rust-round28-20261128
+2026-12-14T14:57:12.0914021Z  * [new branch]        perf/rust-round29-20261128 -> origin/perf/rust-round29-20261128
+2026-12-14T14:57:12.0914423Z  * [new branch]        perf/rust-round3-20261126 -> origin/perf/rust-round3-20261126
+2026-12-14T14:57:12.0914903Z  * [new branch]        perf/rust-round3-slider-planes-20261126 -> origin/perf/rust-round3-slider-planes-20261126
+2026-12-14T14:57:12.0915467Z  * [new branch]        perf/rust-round3-verification-20261126 -> origin/perf/rust-round3-verification-20261126
+2026-12-14T14:57:12.0916033Z  * [new branch]        perf/rust-round30-20261128 -> origin/perf/rust-round30-20261128
+2026-12-14T14:57:12.0916510Z  * [new branch]        perf/rust-round31-20261128 -> origin/perf/rust-round31-20261128
+2026-12-14T14:57:12.0916916Z  * [new branch]        perf/rust-round32-20261129 -> origin/perf/rust-round32-20261129
+2026-12-14T14:57:12.0917365Z  * [new branch]        perf/rust-round33-20261129 -> origin/perf/rust-round33-20261129
+2026-12-14T14:57:12.0917891Z  * [new branch]        perf/rust-round34-20261129 -> origin/perf/rust-round34-20261129
+2026-12-14T14:57:12.0918350Z  * [new branch]        perf/rust-round35-20261129 -> origin/perf/rust-round35-20261129
+2026-12-14T14:57:12.0918769Z  * [new branch]        perf/rust-round36-20261129 -> origin/perf/rust-round36-20261129
+2026-12-14T14:57:12.0919190Z  * [new branch]        perf/rust-round37-20261129 -> origin/perf/rust-round37-20261129
+2026-12-14T14:57:12.0919594Z  * [new branch]        perf/rust-round38-20261129 -> origin/perf/rust-round38-20261129
+2026-12-14T14:57:12.0919991Z  * [new branch]        perf/rust-round39-20261129 -> origin/perf/rust-round39-20261129
+2026-12-14T14:57:12.0920413Z  * [new branch]        perf/rust-round4-20261126 -> origin/perf/rust-round4-20261126
+2026-12-14T14:57:12.0920845Z  * [new branch]        perf/rust-round4-cold-20261126 -> origin/perf/rust-round4-cold-20261126
+2026-12-14T14:57:12.0921293Z  * [new branch]        perf/rust-round4-copy-20261126 -> origin/perf/rust-round4-copy-20261126
+2026-12-14T14:57:12.0921766Z  * [new branch]        perf/rust-round4-undo-20261126 -> origin/perf/rust-round4-undo-20261126
+2026-12-14T14:57:12.0922200Z  * [new branch]        perf/rust-round40-20261129 -> origin/perf/rust-round40-20261129
+2026-12-14T14:57:12.0922612Z  * [new branch]        perf/rust-round41-20261129 -> origin/perf/rust-round41-20261129
+2026-12-14T14:57:12.0923015Z  * [new branch]        perf/rust-round42-20261129 -> origin/perf/rust-round42-20261129
+2026-12-14T14:57:12.0923404Z  * [new branch]        perf/rust-round43-20261129 -> origin/perf/rust-round43-20261129
+2026-12-14T14:57:12.0923781Z  * [new branch]        perf/rust-round5-20261126 -> origin/perf/rust-round5-20261126
+2026-12-14T14:57:12.0924216Z  * [new branch]        perf/rust-round5-role-20261126 -> origin/perf/rust-round5-role-20261126
+2026-12-14T14:57:12.0924724Z  * [new branch]        perf/rust-round6-20261126 -> origin/perf/rust-round6-20261126
+2026-12-14T14:57:12.0925123Z  * [new branch]        perf/rust-round7-20261126 -> origin/perf/rust-round7-20261126
+2026-12-14T14:57:12.0925547Z  * [new branch]        perf/rust-round7-j-20261126 -> origin/perf/rust-round7-j-20261126
+2026-12-14T14:57:12.0925945Z  * [new branch]        perf/rust-round8-20261126 -> origin/perf/rust-round8-20261126
+2026-12-14T14:57:12.0926377Z  * [new branch]        perf/rust-round9-20261126 -> origin/perf/rust-round9-20261126
+2026-12-14T14:57:12.0926906Z  * [new branch]        qualification/final-native-geometry-variant -> origin/qualification/final-native-geometry-variant
+2026-12-14T14:57:12.0927517Z  * [new branch]        qualification/native-geometry-see-evidence -> origin/qualification/native-geometry-see-evidence
+2026-12-14T14:57:12.0928308Z  * [new branch]        qualification/optional-parallel-042 -> origin/qualification/optional-parallel-042
+2026-12-14T14:57:12.0928820Z  * [new branch]        qualification/prepublication-041 -> origin/qualification/prepublication-041
+2026-12-14T14:57:12.0929415Z  * [new branch]        release/final-native-geometry-variant-0.4.0 -> origin/release/final-native-geometry-variant-0.4.0
+2026-12-14T14:57:12.0929937Z  * [new branch]        release/finalize-rust-v0.2.0 -> origin/release/finalize-rust-v0.2.0
+2026-12-14T14:57:12.0930439Z  * [new branch]        release/native-geometry-see-0.4.0 -> origin/release/native-geometry-see-0.4.0
+2026-12-14T14:57:12.0930993Z  * [new branch]        research/maximum-native-replay-performance -> origin/research/maximum-native-replay-performance
+2026-12-14T14:57:12.0931555Z  * [new branch]        research/native-replay-borrowed-bytes -> origin/research/native-replay-borrowed-bytes
+2026-12-14T14:57:12.0932154Z  * [new branch]        research/native-replay-checked-ablation -> origin/research/native-replay-checked-ablation
+2026-12-14T14:57:12.0932743Z  * [new branch]        research/native-replay-checked-rights-only -> origin/research/native-replay-checked-rights-only
+2026-12-14T14:57:12.0933405Z  * [new branch]        research/native-replay-checked-single-pass -> origin/research/native-replay-checked-single-pass
+2026-12-14T14:57:12.0933999Z  * [new branch]        research/native-replay-demand-output -> origin/research/native-replay-demand-output
+2026-12-14T14:57:12.0934535Z  * [new branch]        research/native-replay-fast-admission -> origin/research/native-replay-fast-admission
+2026-12-14T14:57:12.0935094Z  * [new branch]        research/native-replay-integrated -> origin/research/native-replay-integrated
+2026-12-14T14:57:12.0935621Z  * [new branch]        research/native-replay-isolated-kernel -> origin/research/native-replay-isolated-kernel
+2026-12-14T14:57:12.0936161Z  * [new branch]        research/native-replay-minimal-event -> origin/research/native-replay-minimal-event
+2026-12-14T14:57:12.0936694Z  * [new branch]        research/native-replay-reachability -> origin/research/native-replay-reachability
+2026-12-14T14:57:12.0937220Z  * [new branch]        research/native-replay-shared-start -> origin/research/native-replay-shared-start
+2026-12-14T14:57:12.0937915Z  * [new branch]        review/independent-final-gigachess-050 -> origin/review/independent-final-gigachess-050
+2026-12-14T14:57:12.0938522Z  * [new branch]        review/post050-nonregression-results -> origin/review/post050-nonregression-results
+2026-12-14T14:57:12.0938935Z  * [new tag]           v0.1.0     -> v0.1.0
+2026-12-14T14:57:12.0939198Z  * [new tag]           v0.1.1     -> v0.1.1
+2026-12-14T14:57:12.0939589Z  * [new tag]           v0.1.10    -> v0.1.10
+2026-12-14T14:57:12.0939891Z  * [new tag]           v0.1.11    -> v0.1.11
+2026-12-14T14:57:12.0940144Z  * [new tag]           v0.1.2     -> v0.1.2
+2026-12-14T14:57:12.0940429Z  * [new tag]           v0.1.3     -> v0.1.3
+2026-12-14T14:57:12.0940689Z  * [new tag]           v0.1.4     -> v0.1.4
+2026-12-14T14:57:12.0940952Z  * [new tag]           v0.1.5     -> v0.1.5
+2026-12-14T14:57:12.0941288Z  * [new tag]           v0.1.6     -> v0.1.6
+2026-12-14T14:57:12.0941548Z  * [new tag]           v0.1.7     -> v0.1.7
+2026-12-14T14:57:12.0941809Z  * [new tag]           v0.1.8     -> v0.1.8
+2026-12-14T14:57:12.0942077Z  * [new tag]           v0.1.9     -> v0.1.9
+2026-12-14T14:57:12.0942352Z  * [new tag]           v0.2.0     -> v0.2.0
+2026-12-14T14:57:12.0942639Z  * [new tag]           v0.2.1     -> v0.2.1
+2026-12-14T14:57:12.0942888Z  * [new tag]           v0.3.0     -> v0.3.0
+2026-12-14T14:57:12.0943120Z  * [new tag]           v0.3.1     -> v0.3.1
+2026-12-14T14:57:12.0943377Z  * [new tag]           v0.4.0     -> v0.4.0
+2026-12-14T14:57:12.0943631Z  * [new tag]           v0.4.1     -> v0.4.1
+2026-12-14T14:57:12.0943875Z  * [new tag]           v0.5.0     -> v0.5.0
+2026-12-14T14:57:12.0944125Z  * [new tag]           v0.5.1     -> v0.5.1
+2026-12-14T14:57:12.0945019Z [command]/usr/bin/git rev-parse --verify --quiet 2e19b9816aa1472db2dac6d5247176e6a34e24c7^{object}
+2026-12-14T14:57:12.0945498Z 2e19b9816aa1472db2dac6d5247176e6a34e24c7
+2026-12-14T14:57:12.0946160Z ##[endgroup]
+2026-12-14T14:57:12.0946526Z ##[group]Determining the checkout info
+2026-12-14T14:57:12.0946917Z ##[endgroup]
+2026-12-14T14:57:12.0947161Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T14:57:12.0990456Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T14:57:12.1011879Z ##[group]Checking out the ref
+2026-12-14T14:57:12.1014228Z [command]/usr/bin/git checkout --progress --force 2e19b9816aa1472db2dac6d5247176e6a34e24c7
+2026-12-14T14:57:12.6718788Z Note: switching to '2e19b9816aa1472db2dac6d5247176e6a34e24c7'.
+2026-12-14T14:57:12.6719101Z 
+2026-12-14T14:57:12.6719279Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-14T14:57:12.6719859Z changes and commit them, and you can discard any commits you make in this
+2026-12-14T14:57:12.6720294Z state without impacting any branches by switching back to a branch.
+2026-12-14T14:57:12.6720490Z 
+2026-12-14T14:57:12.6720759Z If you want to create a new branch to retain commits you create, you may
+2026-12-14T14:57:12.6721299Z do so (now or later) by using -c with the switch command. Example:
+2026-12-14T14:57:12.6721530Z 
+2026-12-14T14:57:12.6721645Z   git switch -c <new-branch-name>
+2026-12-14T14:57:12.6721843Z 
+2026-12-14T14:57:12.6721938Z Or undo this operation with:
+2026-12-14T14:57:12.6722099Z 
+2026-12-14T14:57:12.6722180Z   git switch -
+2026-12-14T14:57:12.6722321Z 
+2026-12-14T14:57:12.6722562Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-14T14:57:12.6722878Z 
+2026-12-14T14:57:12.6723277Z HEAD is now at 2e19b981 [compact-native-index-and-replay] Correct illegal FEN fixture in exhaustive admission test
+2026-12-14T14:57:12.6746952Z ##[endgroup]
+2026-12-14T14:57:12.6790856Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T14:57:12.6819125Z 2e19b9816aa1472db2dac6d5247176e6a34e24c7
+2026-12-14T14:57:12.6823358Z ##[group]Removing auth
+2026-12-14T14:57:12.6830857Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T14:57:12.6847527Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T14:57:12.7045489Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T14:57:12.7069094Z http.https://github.com/.extraheader
+2026-12-14T14:57:12.7073345Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-14T14:57:12.7096468Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T14:57:12.7281084Z ##[endgroup]
+2026-12-14T14:57:12.7434003Z ##[group]Run rustup toolchain install 1.97.1 --profile minimal
+2026-12-14T14:57:12.7434474Z [36;1mrustup toolchain install 1.97.1 --profile minimal[0m
+2026-12-14T14:57:13.3776134Z shell: /usr/bin/bash -e {0}
+2026-12-14T14:57:13.3776562Z env:
+2026-12-14T14:57:13.3776792Z   CARGO_BUILD_JOBS: 2
+2026-12-14T14:57:13.3777030Z   CARGO_INCREMENTAL: 0
+2026-12-14T14:57:13.3777272Z ##[endgroup]
+2026-12-14T14:57:14.1982284Z info: syncing channel updates for 1.97.1-x86_64-unknown-linux-gnu
+2026-12-14T14:57:14.5308242Z info: latest update on 2026-07-16 for version 1.97.1 (8bab26f4f 2026-07-14)
+2026-12-14T14:57:14.5308881Z info: downloading 3 components
+2026-12-14T14:57:21.4744492Z 
+2026-12-14T14:57:21.4804371Z   1.97.1-x86_64-unknown-linux-gnu installed - rustc 1.97.1 (8bab26f4f 2026-07-14)
+2026-12-14T14:57:21.4804811Z 
+2026-12-14T14:57:21.4934162Z ##[group]Run set -euo pipefail
+2026-12-14T14:57:21.4934545Z [36;1mset -euo pipefail[0m
+2026-12-14T14:57:21.4934801Z [36;1mmkdir -p evidence[0m
+2026-12-14T14:57:21.4935076Z [36;1mgit rev-parse HEAD > evidence/candidate.txt[0m
+2026-12-14T14:57:21.4935509Z [36;1mgit worktree add --detach "$RUNNER_TEMP/baseline" 76dab009047e4e852b204f230fa4eb25ac49e82c[0m
+2026-12-14T14:57:21.4936035Z [36;1mgit -C "$RUNNER_TEMP/baseline" rev-parse HEAD > evidence/baseline.txt[0m
+2026-12-14T14:57:21.4936455Z [36;1m{ rustc +1.97.1 -vV; uname -a; lscpu; } > evidence/environment.txt[0m
+2026-12-14T14:57:21.4936833Z [36;1mbase_features=()[0m
+2026-12-14T14:57:21.4937127Z [36;1mcandidate_features=(--features replay-research)[0m
+2026-12-14T14:57:21.4937430Z [36;1mif [[ "$BACKEND" == pext ]]; then[0m
+2026-12-14T14:57:21.4937684Z [36;1m  base_features=(--features pext)[0m
+2026-12-14T14:57:21.4938231Z [36;1m  candidate_features=(--features replay-research,pext)[0m
+2026-12-14T14:57:21.4938711Z [36;1mfi[0m
+2026-12-14T14:57:21.4939234Z [36;1mcargo +1.97.1 build --locked --release "${candidate_features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness[0m
+2026-12-14T14:57:21.4940068Z [36;1m(cd "$RUNNER_TEMP/baseline"; cargo +1.97.1 build --locked --release "${base_features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)[0m
+2026-12-14T14:57:21.4940948Z [36;1m"$RUNNER_TEMP/baseline/target/release/examples/native_full_witness" > evidence/baseline-witness.txt[0m
+2026-12-14T14:57:21.4941498Z [36;1mtarget/release/examples/native_full_witness > evidence/candidate-witness.txt[0m
+2026-12-14T14:57:21.4941945Z [36;1mcmp evidence/baseline-witness.txt evidence/candidate-witness.txt[0m
+2026-12-14T14:57:21.4942369Z [36;1msha256sum evidence/*witness.txt > evidence/witness.sha256[0m
+2026-12-14T14:57:21.4943245Z [36;1msha256sum "$RUNNER_TEMP/baseline/target/release/examples/native_board_ab" "$RUNNER_TEMP/baseline/target/release/examples/native_geometry_ab" target/release/examples/native_board_ab target/release/examples/native_geometry_ab > evidence/binaries.sha256[0m
+2026-12-14T14:57:21.4944363Z [36;1mpython3 scripts/prepublication-paired-gate.py --baseline "$RUNNER_TEMP/baseline/target/release/examples" --candidate target/release/examples --evidence evidence[0m
+2026-12-14T14:57:21.4976512Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-14T14:57:21.4976845Z env:
+2026-12-14T14:57:21.4977089Z   CARGO_BUILD_JOBS: 2
+2026-12-14T14:57:21.4977333Z   CARGO_INCREMENTAL: 0
+2026-12-14T14:57:21.4977561Z   BACKEND: pext
+2026-12-14T14:57:21.4977898Z ##[endgroup]
+2026-12-14T14:57:21.5060602Z Preparing worktree (detached HEAD 76dab009)
+2026-12-14T14:57:22.0803457Z HEAD is now at 76dab009 Correct 0.5.1 qualified archive artifact identity
+2026-12-14T14:57:22.1241220Z     Updating crates.io index
+2026-12-14T14:57:22.3984918Z  Downloading crates ...
+2026-12-14T14:57:22.4464320Z   Downloaded plotters-backend v0.3.7
+2026-12-14T14:57:22.4475308Z   Downloaded clap_lex v1.1.0
+2026-12-14T14:57:22.4528253Z   Downloaded ciborium-io v0.2.2
+2026-12-14T14:57:22.4533439Z   Downloaded ciborium v0.2.2
+2026-12-14T14:57:22.4545707Z   Downloaded cast v0.3.0
+2026-12-14T14:57:22.4558408Z   Downloaded cozy-chess-types v0.2.2
+2026-12-14T14:57:22.4564435Z   Downloaded arrayvec v0.7.8
+2026-12-14T14:57:22.4627725Z   Downloaded clap v4.6.6
+2026-12-14T14:57:22.4667224Z   Downloaded cfg-if v1.0.4
+2026-12-14T14:57:22.4673077Z   Downloaded bitflags v2.13.1
+2026-12-14T14:57:22.4691113Z   Downloaded ciborium-ll v0.2.2
+2026-12-14T14:57:22.4695908Z   Downloaded criterion v0.5.1
+2026-12-14T14:57:22.4725765Z   Downloaded btoi v0.5.0
+2026-12-14T14:57:22.4731975Z   Downloaded unicode-ident v1.0.24
+2026-12-14T14:57:22.4755575Z   Downloaded anstyle v1.0.14
+2026-12-14T14:57:22.4765609Z   Downloaded oorandom v11.1.5
+2026-12-14T14:57:22.4785547Z   Downloaded plotters-svg v0.3.7
+2026-12-14T14:57:22.4789925Z   Downloaded autocfg v1.5.1
+2026-12-14T14:57:22.4864215Z   Downloaded zmij v1.0.23
+2026-12-14T14:57:22.4891199Z   Downloaded nohash-hasher v0.2.0
+2026-12-14T14:57:22.4894543Z   Downloaded walkdir v2.5.0
+2026-12-14T14:57:22.4914504Z   Downloaded is-terminal v0.4.17
+2026-12-14T14:57:22.4921039Z   Downloaded same-file v1.0.6
+2026-12-14T14:57:22.4930085Z   Downloaded itoa v1.0.18
+2026-12-14T14:57:22.4949984Z   Downloaded criterion-plot v0.5.0
+2026-12-14T14:57:22.4950597Z   Downloaded crossbeam-epoch v0.9.20
+2026-12-14T14:57:22.4964559Z   Downloaded tinytemplate v1.2.1
+2026-12-14T14:57:22.4972085Z   Downloaded half v2.7.1
+2026-12-14T14:57:22.4988345Z   Downloaded serde_derive v1.0.229
+2026-12-14T14:57:22.5004020Z   Downloaded anes v0.1.6
+2026-12-14T14:57:22.5015269Z   Downloaded either v1.18.0
+2026-12-14T14:57:22.5022280Z   Downloaded quote v1.0.47
+2026-12-14T14:57:22.5033600Z   Downloaded crossbeam-deque v0.8.7
+2026-12-14T14:57:22.5041382Z   Downloaded crossbeam-utils v0.8.22
+2026-12-14T14:57:22.5055934Z   Downloaded once_cell v1.21.4
+2026-12-14T14:57:22.5069484Z   Downloaded clap_builder v4.6.6
+2026-12-14T14:57:22.5103416Z   Downloaded proc-macro2 v1.0.107
+2026-12-14T14:57:22.5116972Z   Downloaded memchr v2.8.3
+2026-12-14T14:57:22.5140256Z   Downloaded zerocopy-derive v0.8.56
+2026-12-14T14:57:22.5176870Z   Downloaded num-traits v0.2.19
+2026-12-14T14:57:22.5187960Z   Downloaded rayon-core v1.13.0
+2026-12-14T14:57:22.5203850Z   Downloaded serde_core v1.0.229
+2026-12-14T14:57:22.5216662Z   Downloaded serde v1.0.229
+2026-12-14T14:57:22.5234555Z   Downloaded itertools v0.10.5
+2026-12-14T14:57:22.5263684Z   Downloaded serde_json v1.0.151
+2026-12-14T14:57:22.5294522Z   Downloaded plotters v0.3.7
+2026-12-14T14:57:22.5333138Z   Downloaded regex-syntax v0.8.11
+2026-12-14T14:57:22.5374052Z   Downloaded aho-corasick v1.1.5
+2026-12-14T14:57:22.5401599Z   Downloaded rayon v1.12.0
+2026-12-14T14:57:22.5441919Z   Downloaded regex v1.13.1
+2026-12-14T14:57:22.5468650Z   Downloaded syn v2.0.119
+2026-12-14T14:57:22.5521459Z   Downloaded zerocopy v0.8.56
+2026-12-14T14:57:22.5606076Z   Downloaded syn v3.0.4
+2026-12-14T14:57:22.5660141Z   Downloaded cozy-chess v0.3.4
+2026-12-14T14:57:22.5715038Z   Downloaded shakmaty v0.30.1
+2026-12-14T14:57:22.5782303Z   Downloaded regex-automata v0.4.18
+2026-12-14T14:57:22.5863579Z   Downloaded libc v0.2.189
+2026-12-14T14:57:22.6266068Z    Compiling proc-macro2 v1.0.107
+2026-12-14T14:57:22.6266670Z    Compiling unicode-ident v1.0.24
+2026-12-14T14:57:22.6554678Z    Compiling quote v1.0.47
+2026-12-14T14:57:23.0714346Z    Compiling serde_core v1.0.229
+2026-12-14T14:57:23.1829396Z    Compiling crossbeam-utils v0.8.22
+2026-12-14T14:57:23.2505823Z    Compiling autocfg v1.5.1
+2026-12-14T14:57:23.4039535Z    Compiling num-traits v0.2.19
+2026-12-14T14:57:23.4502412Z    Compiling zerocopy v0.8.56
+2026-12-14T14:57:23.4975782Z    Compiling syn v2.0.119
+2026-12-14T14:57:23.5555900Z    Compiling crossbeam-epoch v0.9.20
+2026-12-14T14:57:23.6215745Z    Compiling syn v3.0.4
+2026-12-14T14:57:25.3082221Z    Compiling zerocopy-derive v0.8.56
+2026-12-14T14:57:26.0236737Z    Compiling zmij v1.0.23
+2026-12-14T14:57:26.0829086Z    Compiling serde v1.0.229
+2026-12-14T14:57:26.1520641Z    Compiling crossbeam-deque v0.8.7
+2026-12-14T14:57:26.5967193Z    Compiling serde_derive v1.0.229
+2026-12-14T14:57:27.9700301Z    Compiling serde_json v1.0.151
+2026-12-14T14:57:28.0089191Z    Compiling cfg-if v1.0.4
+2026-12-14T14:57:28.0228702Z    Compiling libc v0.2.189
+2026-12-14T14:57:28.1285278Z    Compiling either v1.18.0
+2026-12-14T14:57:28.2196955Z    Compiling rayon-core v1.13.0
+2026-12-14T14:57:28.3763808Z    Compiling half v2.7.1
+2026-12-14T14:57:28.5951450Z    Compiling cozy-chess-types v0.2.2
+2026-12-14T14:57:28.7095486Z    Compiling ciborium-io v0.2.2
+2026-12-14T14:57:28.7399605Z    Compiling regex-syntax v0.8.11
+2026-12-14T14:57:28.8831842Z    Compiling plotters-backend v0.3.7
+2026-12-14T14:57:29.0132192Z    Compiling itoa v1.0.18
+2026-12-14T14:57:29.0887347Z    Compiling clap_lex v1.1.0
+2026-12-14T14:57:29.2030253Z    Compiling anstyle v1.0.14
+2026-12-14T14:57:29.3014178Z    Compiling memchr v2.8.3
+2026-12-14T14:57:30.8365803Z    Compiling regex-automata v0.4.18
+2026-12-14T14:57:30.8649213Z    Compiling clap_builder v4.6.6
+2026-12-14T14:57:33.0398632Z    Compiling plotters-svg v0.3.7
+2026-12-14T14:57:33.1395483Z    Compiling cozy-chess v0.3.4
+2026-12-14T14:57:33.1969818Z    Compiling ciborium-ll v0.2.2
+2026-12-14T14:57:33.7979317Z    Compiling itertools v0.10.5
+2026-12-14T14:57:34.0066593Z    Compiling arrayvec v0.7.8
+2026-12-14T14:57:34.0968106Z    Compiling cast v0.3.0
+2026-12-14T14:57:34.1527719Z    Compiling same-file v1.0.6
+2026-12-14T14:57:34.1925112Z    Compiling gigachess v0.5.1 (/home/runner/work/gigachess-rs/gigachess-rs)
+2026-12-14T14:57:34.3101546Z    Compiling walkdir v2.5.0
+2026-12-14T14:57:34.5184285Z    Compiling criterion-plot v0.5.0
+2026-12-14T14:57:34.5305783Z    Compiling is-terminal v0.4.17
+2026-12-14T14:57:34.5498279Z    Compiling rayon v1.12.0
+2026-12-14T14:57:34.8194575Z    Compiling ciborium v0.2.2
+2026-12-14T14:57:35.1876291Z    Compiling plotters v0.3.7
+2026-12-14T14:57:35.7956729Z    Compiling clap v4.6.6
+2026-12-14T14:57:35.8097293Z    Compiling regex v1.13.1
+2026-12-14T14:57:35.8406479Z    Compiling tinytemplate v1.2.1
+2026-12-14T14:57:36.1763944Z    Compiling btoi v0.5.0
+2026-12-14T14:57:36.2164117Z    Compiling bitflags v2.13.1
+2026-12-14T14:57:36.2889376Z    Compiling once_cell v1.21.4
+2026-12-14T14:57:36.3297476Z    Compiling oorandom v11.1.5
+2026-12-14T14:57:36.3750416Z    Compiling anes v0.1.6
+2026-12-14T14:57:36.4633021Z    Compiling criterion v0.5.1
+2026-12-14T14:57:38.6893785Z    Compiling shakmaty v0.30.1
+2026-12-14T14:57:43.1688178Z warning: value assigned to `h` is never read
+2026-12-14T14:57:43.1688918Z    --> src/board.rs:943:21
+2026-12-14T14:57:43.1689279Z     |
+2026-12-14T14:57:43.1689797Z 943 |           let mut h = 0u64;
+2026-12-14T14:57:43.1690290Z     |                       ^^^^ this value is reassigned later and never used
+2026-12-14T14:57:43.1690690Z ...
+2026-12-14T14:57:43.1700292Z 980 | /             h = fold::<0, 0>(self)
+2026-12-14T14:57:43.1700903Z 981 | |                 ^ fold::<0, 1>(self)
+2026-12-14T14:57:43.1701940Z 982 | |                 ^ fold::<0, 2>(self)
+2026-12-14T14:57:43.1702319Z 983 | |                 ^ fold::<0, 3>(self)
+2026-12-14T14:57:43.1702651Z ...   |
+2026-12-14T14:57:43.1703011Z 990 | |                 ^ fold::<1, 4>(self)
+2026-12-14T14:57:43.1703402Z 991 | |                 ^ fold::<1, 5>(self);
+2026-12-14T14:57:43.1703998Z     | |____________________________________- `h` is overwritten here before the previous value is read
+2026-12-14T14:57:43.1704492Z     |
+2026-12-14T14:57:43.1704868Z     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+2026-12-14T14:57:43.1705258Z 
+2026-12-14T14:57:43.2502125Z warning: unused variable: `capture_hint`
+2026-12-14T14:57:43.2502904Z     --> src/board.rs:2267:9
+2026-12-14T14:57:43.2503246Z      |
+2026-12-14T14:57:43.2503524Z 2267 |         capture_hint: u8,
+2026-12-14T14:57:43.2504103Z      |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_capture_hint`
+2026-12-14T14:57:43.2504583Z      |
+2026-12-14T14:57:43.2504926Z      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+2026-12-14T14:57:43.2505304Z 
+2026-12-14T14:57:45.6539031Z warning: `gigachess` (lib) generated 2 warnings (run `cargo fix --lib -p gigachess` to apply 1 suggestion)
+2026-12-14T14:57:52.8332300Z     Finished `release` profile [optimized] target(s) in 30.72s
+2026-12-14T14:57:52.9192223Z    Compiling proc-macro2 v1.0.107
+2026-12-14T14:57:52.9192883Z    Compiling unicode-ident v1.0.24
+2026-12-14T14:57:52.9469625Z    Compiling quote v1.0.47
+2026-12-14T14:57:53.0113513Z    Compiling autocfg v1.5.1
+2026-12-14T14:57:53.1580165Z    Compiling crossbeam-utils v0.8.22
+2026-12-14T14:57:53.3069413Z    Compiling serde_core v1.0.229
+2026-12-14T14:57:53.3217363Z    Compiling syn v2.0.119
+2026-12-14T14:57:53.3869121Z    Compiling num-traits v0.2.19
+2026-12-14T14:57:53.4197504Z    Compiling zerocopy v0.8.56
+2026-12-14T14:57:53.5239277Z    Compiling crossbeam-epoch v0.9.20
+2026-12-14T14:57:55.0223891Z    Compiling syn v3.0.4
+2026-12-14T14:57:55.0586570Z    Compiling zerocopy-derive v0.8.56
+2026-12-14T14:57:55.7330739Z    Compiling zmij v1.0.23
+2026-12-14T14:57:55.7953444Z    Compiling serde v1.0.229
+2026-12-14T14:57:55.8728476Z    Compiling crossbeam-deque v0.8.7
+2026-12-14T14:57:56.1528259Z    Compiling serde_derive v1.0.229
+2026-12-14T14:57:57.9438828Z    Compiling cfg-if v1.0.4
+2026-12-14T14:57:57.9563339Z    Compiling libc v0.2.189
+2026-12-14T14:57:58.0592376Z    Compiling serde_json v1.0.151
+2026-12-14T14:57:58.0615629Z    Compiling either v1.18.0
+2026-12-14T14:57:58.0954196Z    Compiling rayon-core v1.13.0
+2026-12-14T14:57:58.1361430Z    Compiling half v2.7.1
+2026-12-14T14:57:58.4028134Z    Compiling plotters-backend v0.3.7
+2026-12-14T14:57:58.5330021Z    Compiling regex-syntax v0.8.11
+2026-12-14T14:57:58.5397140Z    Compiling anstyle v1.0.14
+2026-12-14T14:57:58.6287371Z    Compiling itoa v1.0.18
+2026-12-14T14:57:58.7000956Z    Compiling memchr v2.8.3
+2026-12-14T14:57:59.1489128Z    Compiling cozy-chess-types v0.2.2
+2026-12-14T14:57:59.3777420Z    Compiling ciborium-io v0.2.2
+2026-12-14T14:57:59.3938621Z    Compiling clap_lex v1.1.0
+2026-12-14T14:57:59.5037592Z    Compiling clap_builder v4.6.6
+2026-12-14T14:58:00.5647649Z    Compiling ciborium-ll v0.2.2
+2026-12-14T14:58:00.6482379Z    Compiling cozy-chess v0.3.4
+2026-12-14T14:58:00.7041363Z    Compiling regex-automata v0.4.18
+2026-12-14T14:58:02.9124440Z    Compiling plotters-svg v0.3.7
+2026-12-14T14:58:03.1661645Z    Compiling itertools v0.10.5
+2026-12-14T14:58:03.8848379Z    Compiling cast v0.3.0
+2026-12-14T14:58:03.9410106Z    Compiling same-file v1.0.6
+2026-12-14T14:58:03.9808544Z    Compiling arrayvec v0.7.8
+2026-12-14T14:58:03.9825452Z    Compiling gigachess v0.5.1 (/home/runner/work/_temp/baseline)
+2026-12-14T14:58:04.0709940Z    Compiling walkdir v2.5.0
+2026-12-14T14:58:04.0983738Z    Compiling is-terminal v0.4.17
+2026-12-14T14:58:04.1170831Z    Compiling criterion-plot v0.5.0
+2026-12-14T14:58:04.2808468Z    Compiling rayon v1.12.0
+2026-12-14T14:58:04.4159512Z    Compiling plotters v0.3.7
+2026-12-14T14:58:05.0698515Z    Compiling tinytemplate v1.2.1
+2026-12-14T14:58:05.5197554Z    Compiling regex v1.13.1
+2026-12-14T14:58:05.5655443Z    Compiling ciborium v0.2.2
+2026-12-14T14:58:05.8909108Z    Compiling clap v4.6.6
+2026-12-14T14:58:05.9053381Z    Compiling btoi v0.5.0
+2026-12-14T14:58:05.9213681Z    Compiling oorandom v11.1.5
+2026-12-14T14:58:05.9469975Z    Compiling bitflags v2.13.1
+2026-12-14T14:58:06.0587622Z    Compiling anes v0.1.6
+2026-12-14T14:58:06.1474651Z    Compiling once_cell v1.21.4
+2026-12-14T14:58:06.2319914Z    Compiling criterion v0.5.1
+2026-12-14T14:58:08.2590388Z    Compiling shakmaty v0.30.1
+2026-12-14T14:58:12.7295055Z warning: value assigned to `h` is never read
+2026-12-14T14:58:12.7295653Z    --> src/board.rs:943:21
+2026-12-14T14:58:12.7296211Z     |
+2026-12-14T14:58:12.7296510Z 943 |           let mut h = 0u64;
+2026-12-14T14:58:12.7296928Z     |                       ^^^^ this value is reassigned later and never used
+2026-12-14T14:58:12.7297371Z ...
+2026-12-14T14:58:12.7300302Z 980 | /             h = fold::<0, 0>(self)
+2026-12-14T14:58:12.7300776Z 981 | |                 ^ fold::<0, 1>(self)
+2026-12-14T14:58:12.7301316Z 982 | |                 ^ fold::<0, 2>(self)
+2026-12-14T14:58:12.7301707Z 983 | |                 ^ fold::<0, 3>(self)
+2026-12-14T14:58:12.7302158Z ...   |
+2026-12-14T14:58:12.7302434Z 990 | |                 ^ fold::<1, 4>(self)
+2026-12-14T14:58:12.7302804Z 991 | |                 ^ fold::<1, 5>(self);
+2026-12-14T14:58:12.7303364Z     | |____________________________________- `h` is overwritten here before the previous value is read
+2026-12-14T14:58:12.7303857Z     |
+2026-12-14T14:58:12.7304263Z     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+2026-12-14T14:58:12.7304672Z 
+2026-12-14T14:58:12.8104822Z warning: unused variable: `capture_hint`
+2026-12-14T14:58:12.8105328Z     --> src/board.rs:2267:9
+2026-12-14T14:58:12.8105875Z      |
+2026-12-14T14:58:12.8106430Z 2267 |         capture_hint: u8,
+2026-12-14T14:58:12.8106998Z      |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_capture_hint`
+2026-12-14T14:58:12.8107471Z      |
+2026-12-14T14:58:12.8108111Z      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+2026-12-14T14:58:12.8108505Z 
+2026-12-14T14:58:15.1705974Z warning: `gigachess` (lib) generated 2 warnings (run `cargo fix --lib -p gigachess` to apply 1 suggestion)
+2026-12-14T14:58:22.4262191Z     Finished `release` profile [optimized] target(s) in 29.56s
+2026-12-14T15:00:21.1886195Z ['core', 'movegen'] {'ratio': 1.0123209034770055, 'ci95': [0.9866201062508146, 1.0232228902388356]}
+2026-12-14T15:00:21.2087612Z ['core', 'make-undo'] {'ratio': 0.9945949929861222, 'ci95': [0.9913928118325759, 0.9969061851826255]}
+2026-12-14T15:00:21.2289026Z ['core', 'trusted-replay'] {'ratio': 0.9951542394600006, 'ci95': [0.9798274755248467, 1.0000646094473407]}
+2026-12-14T15:00:21.2491442Z ['core', 'checked-replay'] {'ratio': 0.9770344647255774, 'ci95': [0.9719105800327945, 0.9808216099040976]}
+2026-12-14T15:00:21.2694162Z ['core', 'parse-fen'] {'ratio': 0.9994415037066329, 'ci95': [0.9984409302963242, 1.0011056241213105]}
+2026-12-14T15:00:21.2896865Z ['core', 'render-fen'] {'ratio': 1.0154683028577112, 'ci95': [1.012254849485316, 1.0184646488024818]}
+2026-12-14T15:00:21.3099439Z ['core', 'perft'] {'ratio': 0.9767961400978566, 'ci95': [0.9749667279227341, 0.9780101965721368]}
+2026-12-14T15:00:49.4108430Z ['geometry', 'see-square-ordinary'] {'ratio': 0.9998295019450494, 'ci95': [0.9986427402222811, 1.0023827353802166]}
+2026-12-14T15:00:49.4310314Z ['geometry', 'see-moves-ordinary'] {'ratio': 0.9999285663261661, 'ci95': [0.9968690714548502, 1.0017205534446911]}
+2026-12-14T15:00:49.4514685Z ['geometry', 'see-square-complex'] {'ratio': 1.001503597214152, 'ci95': [0.9984811016873717, 1.005584855144011]}
+2026-12-14T15:00:49.4716156Z ['geometry', 'see-moves-complex'] {'ratio': 1.0014289865463768, 'ci95': [0.9998089890955933, 1.0019387485342817]}
+2026-12-14T15:00:49.4919300Z ['geometry', 'see-square-promotion'] {'ratio': 0.9978903403901155, 'ci95': [0.9960217529391915, 1.0002890034741854]}
+2026-12-14T15:00:49.5121112Z ['geometry', 'see-moves-promotion'] {'ratio': 1.0013980237481657, 'ci95': [0.9957674472943632, 1.0034450360162857]}
+2026-12-14T15:00:49.5326258Z ['geometry', 'see-square-en-passant'] {'ratio': 0.9991662625265337, 'ci95': [0.9923491536674411, 1.0083892617449663]}
+2026-12-14T15:00:49.5529370Z ['geometry', 'see-moves-en-passant'] {'ratio': 0.9982172795690912, 'ci95': [0.9875398242265367, 1.0126388565444238]}
+2026-12-14T15:00:49.5733583Z ['geometry', 'attacker-enumeration-256'] {'ratio': 1.0031951942592061, 'ci95': [1.0005309467245047, 1.0046529882880089]}
+2026-12-14T15:00:49.5935152Z ['geometry', 'pin-pairs-256'] {'ratio': 0.9998948186769073, 'ci95': [0.9974676321338778, 1.0021088019354911]}
+2026-12-14T15:00:49.6138825Z ['geometry', 'xray-lines-256'] {'ratio': 1.0057858611195227, 'ci95': [1.000755641873408, 1.015766710449535]}
+2026-12-14T15:00:49.6341181Z ['geometry', 'see-replay-sampled-256'] {'ratio': 0.9980561641343254, 'ci95': [0.9910177546710492, 1.0013554298212268]}
+2026-12-14T15:00:49.6542228Z ['geometry', 'see-replay-captures'] {'ratio': 1.0054490668421567, 'ci95': [1.0023297129855377, 1.008916009639595]}
+2026-12-14T15:00:49.6744397Z ['geometry', 'see-replay-exact-ge-zero'] {'ratio': 1.0051196212128082, 'ci95': [0.9980557463929833, 1.006850130836284]}
+2026-12-14T15:00:49.6945064Z ['geometry', 'see-replay-threshold-ge-zero'] {'ratio': 1.0096029953500594, 'ci95': [1.0062797809127684, 1.0180373102178593]}
+2026-12-14T15:00:49.7146636Z ['geometry', 'move-event-validated-captures'] {'ratio': 1.000873971634348, 'ci95': [0.9985772719344788, 1.0018038789921833]}
+2026-12-14T15:00:49.7171250Z Performance regression flags require remediation: [[['core', 'render-fen'], [1.012254849485316, 1.0184646488024818]], [['geometry', 'attacker-enumeration-256'], [1.0005309467245047, 1.0046529882880089]], [['geometry', 'xray-lines-256'], [1.000755641873408, 1.015766710449535]], [['geometry', 'see-replay-captures'], [1.0023297129855377, 1.008916009639595]], [['geometry', 'see-replay-threshold-ge-zero'], [1.0062797809127684, 1.0180373102178593]]]
+2026-12-14T15:00:49.7241697Z ##[error]Process completed with exit code 1.
+2026-12-14T15:00:49.7322556Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-14T15:00:49.7322922Z with:
+2026-12-14T15:00:49.7323186Z   name: isolated-replay-primitive-pext
+2026-12-14T15:00:49.7323504Z   path: evidence/
+2026-12-14T15:00:49.7323732Z   if-no-files-found: warn
+2026-12-14T15:00:49.7323978Z   compression-level: 6
+2026-12-14T15:00:49.7324202Z   overwrite: false
+2026-12-14T15:00:49.7324453Z   include-hidden-files: false
+2026-12-14T15:00:49.7324734Z env:
+2026-12-14T15:00:49.7324919Z   CARGO_BUILD_JOBS: 2
+2026-12-14T15:00:49.7325165Z   CARGO_INCREMENTAL: 0
+2026-12-14T15:00:49.7325399Z ##[endgroup]
+2026-12-14T15:00:49.8564742Z (node:4244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T15:00:49.8565608Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T15:00:49.9127127Z With the provided path, there will be 194 files uploaded
+2026-12-14T15:00:49.9128416Z Artifact name is valid!
+2026-12-14T15:00:49.9129153Z Root directory input is valid!
+2026-12-14T15:00:50.2968986Z Beginning upload of artifact content to blob storage
+2026-12-14T15:00:50.5592431Z (node:4244) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-14T15:00:51.2760059Z Uploaded bytes 627834
+2026-12-14T15:00:51.3662331Z Finished uploading artifact content to blob storage!
+2026-12-14T15:00:51.3663359Z SHA256 digest of uploaded artifact zip is ac16fa53bb8aabd63af7a2c74bc68d3cf4eebd620cc17cad1f4450e57c00d492
+2026-12-14T15:00:51.3664098Z Finalizing artifact upload
+2026-12-14T15:00:51.7612099Z Artifact isolated-replay-primitive-pext.zip successfully finalized. Artifact ID 16767301623
+2026-12-14T15:00:51.7613068Z Artifact isolated-replay-primitive-pext has been successfully uploaded! Final size is 627834 bytes. Artifact ID is 16767301623
+2026-12-14T15:00:51.7618167Z Artifact download URL: https://github.com/itshak/gigachess-rs/actions/runs/49315257727/artifacts/16767301623
+2026-12-14T15:00:51.7803403Z Post job cleanup.
+2026-12-14T15:00:51.8452040Z [command]/usr/bin/git version
+2026-12-14T15:00:51.8476939Z git version 2.56.1
+2026-12-14T15:00:51.8500712Z Temporarily overriding HOME='/home/runner/work/_temp/3c75535b-304c-4ac9-afee-56c6f5a4d75f' before making global git config changes
+2026-12-14T15:00:51.8501799Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T15:00:51.8504980Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/gigachess-rs/gigachess-rs
+2026-12-14T15:00:51.8537353Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T15:00:51.8564250Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T15:00:51.8797156Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T15:00:51.8821233Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T15:00:51.9164884Z Cleaning up orphan processes
+2026-12-14T15:00:51.9412176Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

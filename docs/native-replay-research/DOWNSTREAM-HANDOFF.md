@@ -95,3 +95,20 @@ experiment: on early Break the unread suffix is not validated;
 never use it where whole-record validation is required without
 separate proof. Preserve cancellation/error order and staged outputs.
 No production repository modifications or publications.
+
+
+## Checked-prefix qualification update
+
+Source 2832fde9b2ee1fbe79014e60dda9765c57d36660 passed the
+25K checked-prefix smoke job 49314873854 (both Magic and PEXT),
+23.0–29.2% paired lower latency vs separate checked event+play_fast.
+Matched output and observed plies on the valid corpus. Cold full
+admission plus replay was slower for every tested one-off workload,
+particularly early prefixes. Use the checked lane only where
+unvalidated suffix semantics are acceptable; no change to driver
+error/cancellation policy. See [SCREEN-CHECKED-PREFIX.md](SCREEN-CHECKED-PREFIX.md).
+Observed active ChessDB checked/post-event consumer branches; no
+duplicate downstream implementation. Existing public primitive
+regression gate flagged six sub-1.6% slowdowns in isolated
+feature-enabled candidate despite exact correctness witness.
+Keep production HOLD pending attribution and strict gate resolution.
