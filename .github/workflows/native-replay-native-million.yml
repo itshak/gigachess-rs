@@ -115,7 +115,7 @@ jobs:
           mkdir -p "$d"
           test "$(cat evidence/revision.txt)" = "$rev"
           p="$RUNNER_TEMP/plybyte/research/current-driver-bench"
-          cp research/native-replay-cursor-planes/probe.rs "$p/src/bin/native_fused_probe.rs"
+          cp research/native-replay-native-million/probe.rs "$p/src/bin/native_fused_probe.rs"
           python3 research/native-replay-cursor/patch.py "$RUNNER_TEMP/plybyte"
           git -C "$RUNNER_TEMP/plybyte" diff -- crates/plybyte-native/src/database.rs crates/plybyte-native/src/unified_api.rs > evidence/temporary-accessor.patch
           (cd "$d"; cargo +1.97.1 test --release --locked --features replay-research --test certified_replay_research)
