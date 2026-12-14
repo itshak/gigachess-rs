@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: MIT
+#![cfg(feature = "replay-research")]
+use gigachess::{
+    fen::parse_fen,
+    move_event::{MoveAction, MoveEvent},
+    replay::{
+        research::{CertificationError, CertifiedMoves},
+        Flow,
+    },
+    Board, Move,
+};
+
+fn projected(event: MoveEvent) -> Move {
+    match event.action {
+        MoveAction::Piece {
+            from,
+            to,
+            castle_rook: Some(_),
+            ..
+        } => Move::quiet(from, to),
+        _ => event.encoded,
+    }
+}
+#[test]
+fn certified_event_and_projection_variants() {
+    for fen in [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "4k3/P7/8/3pP3/8/8/7p/4K3 w - d6 12 40",
+        "4k3/8/8/8/8/8/8/R3K2R w KQ - 12 40",
+        "4k3/8/8/8/8/8/8/5KR1 w G - 12 40",
+        "4k3/8/8/8/8/8/8/2RK4 w C - 12 40",
+        "4k3/8/8/8/8/8/8/4K3 b - - 65535 65535",
+    ] {
+        let start = parse_fen(fen).unwrap();
+        for m in start
+            .legal_moves()
+            .into_iter()
+            .chain(std::iter::once(Move::NULL))
+        {
+            let mut expected = start;
+            if expected.play(m).is_err() {
+                continue;
+            }
+            let event = MoveEvent::from_validated(&start, m).unwrap();
+            let words = [m.word()];
+            let token = CertifiedMoves::certify(&start, &words, true).unwrap();
+            let mut count = 0;
+            let mut fast = token.replay_fast_events(|b, e, i| {
+                count += 1;
+                assert_eq!(i, 1);
+                assert_eq!(e, event);
+                assert_eq!(b.to_fen(), expected.to_fen());
+                Flow::Continue
+            });
+            assert_eq!(count, 1);
+            fast.refresh_caches().unwrap();
+            assert_eq!(fast.to_board96().unwrap(), expected.to_board96().unwrap());
+            let mut narrow = token.replay_fast_projected(|b, p, i| {
+                assert_eq!(i, 1);
+                assert_eq!(p, projected(event));
+                assert_eq!(b.to_fen(), expected.to_fen());
+                Flow::Continue
+            });
+            narrow.refresh_caches().unwrap();
+            assert_eq!(narrow.to_board96().unwrap(), expected.to_board96().unwrap());
+            assert_eq!(
+                token
+                    .replay_full(|_, _| Flow::Continue)
+                    .to_board96()
+                    .unwrap(),
+                expected.to_board96().unwrap()
+            );
+        }
+    }
+}
+#[test]
+fn admission_and_early_stop() {
+    let start = Board::startpos();
+    assert!(matches!(
+        CertifiedMoves::certify(&start, &[0], true),
+        Err(CertificationError::InvalidMove { ply: 0 })
+    ));
+    assert!(matches!(
+        CertifiedMoves::certify(&start, &[0x5001], true),
+        Err(CertificationError::InvalidMove { ply: 0 })
+    ));
+    assert!(matches!(
+        CertifiedMoves::certify(&start, &[0xffff], false),
+        Err(CertificationError::NullForbidden { ply: 0 })
+    ));
+    let checked = parse_fen("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1").unwrap();
+    assert!(matches!(
+        CertifiedMoves::certify(&checked, &[0xffff], true),
+        Err(CertificationError::InvalidMove { ply: 0 })
+    ));
+    let words = [0xffff, 0xffff];
+    let token = CertifiedMoves::certify(&start, &words, true).unwrap();
+    let mut expected = start;
+    expected.play(Move::NULL).unwrap();
+    let mut calls = 0;
+    let stopped = token.replay_fast_events(|_, _, _| {
+        calls += 1;
+        Flow::Break
+    });
+    assert_eq!(calls, 1);
+    assert_eq!(stopped.to_fen(), expected.to_fen());
+    let mut stale = start;
+    stale.play_fast(start.legal_moves()[0]).unwrap();
+    assert!(matches!(
+        CertifiedMoves::certify(&stale, &[], true),
+        Err(CertificationError::InvalidStart(_))
+    ));
+    let empty = CertifiedMoves::certify(&start, &[], false).unwrap();
+    assert_eq!(
+        empty
+            .replay_fast_events(|_, _, _| panic!("empty callback"))
+            .to_board96()
+            .unwrap(),
+        start.to_board96().unwrap()
+    );
+}

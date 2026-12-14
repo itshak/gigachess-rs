@@ -170,6 +170,25 @@ pub mod research {
             replay_moves2_trusted(&self.start, self.words, callback)
         }
 
+        /// Measurement control: same certified start/words and post-move
+        /// callback as the fused lane, but original separate event resolution.
+        #[inline(always)]
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let mv = Move::from_word(word);
+                let event = MoveEvent::from_validated(&board, mv).expect("certified event");
+                board.make_move_fast(mv);
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
         /// Research lane: callback sees post-transition position and event.
         /// No ply-0 event. Hash/checkers are stale in the fast board; use
         /// refresh_caches before handing it to a full-state consumer.
