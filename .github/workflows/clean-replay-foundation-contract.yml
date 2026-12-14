@@ -1,0 +1,140 @@
+name: Clean foundation contract and strict primitive regression
+on:
+  push:
+    branches: [research/maximum-native-replay-performance]
+    paths: ['.github/workflows/clean-replay-foundation-contract.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_INCREMENTAL: 0
+jobs:
+  contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 94974f0346cc99ae9ddd085b455ae11bd3ba2006
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Published public contract and experimental feature
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/revision.txt
+          rustc +1.97.1 -vV > evidence/environment.txt
+          cargo +1.97.1 test --locked --release --no-default-features 2>&1 | tee evidence/default-tests.txt
+          cargo +1.97.1 test --locked --release --all-features 2>&1 | tee evidence/all-tests.txt
+          cargo +1.97.1 check --locked --all-targets --all-features 2>&1 | tee evidence/check.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: clean-foundation-contract-${{ matrix.os }}
+          path: evidence/
+  paired:
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [magic, pext]
+        feature: [disabled, enabled]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 94974f0346cc99ae9ddd085b455ae11bd3ba2006
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Exact published baseline and unchanged primitive witness
+        shell: bash
+        env:
+          BACKEND: ${{ matrix.backend }}
+          RESEARCH: ${{ matrix.feature }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/candidate.txt
+          git worktree add --detach "$RUNNER_TEMP/baseline" 76dab009047e4e852b204f230fa4eb25ac49e82c
+          git -C "$RUNNER_TEMP/baseline" rev-parse HEAD > evidence/baseline.txt
+          { rustc +1.97.1 -vV; uname -a; lscpu; } > evidence/environment.txt
+          base_features=()
+          candidate_features=()
+          if [[ "$BACKEND" == pext ]]; then
+            base_features=(--features pext)
+            candidate_features=(--features pext)
+          fi
+          if [[ "$RESEARCH" == enabled ]]; then candidate_features+=(--features replay-foundation); fi
+          cargo +1.97.1 build --locked --release "${candidate_features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness
+          (cd "$RUNNER_TEMP/baseline"; cargo +1.97.1 build --locked --release "${base_features[@]}" --example native_board_ab --example native_geometry_ab --example native_full_witness)
+          "$RUNNER_TEMP/baseline/target/release/examples/native_full_witness" > evidence/baseline-witness.txt
+          target/release/examples/native_full_witness > evidence/candidate-witness.txt
+          cmp evidence/baseline-witness.txt evidence/candidate-witness.txt
+          sha256sum evidence/*witness.txt > evidence/witness.sha256
+          sha256sum "$RUNNER_TEMP/baseline/target/release/examples/native_board_ab" "$RUNNER_TEMP/baseline/target/release/examples/native_geometry_ab" target/release/examples/native_board_ab target/release/examples/native_geometry_ab > evidence/binaries.sha256
+          for bin in native_board_ab native_geometry_ab native_full_witness; do
+            objcopy --dump-section .text="$RUNNER_TEMP/base-$bin.text" "$RUNNER_TEMP/baseline/target/release/examples/$bin"
+            objcopy --dump-section .text="$RUNNER_TEMP/candidate-$bin.text" "target/release/examples/$bin"
+            sha256sum "$RUNNER_TEMP/base-$bin.text" "$RUNNER_TEMP/candidate-$bin.text" >> evidence/text-hashes.txt
+            if cmp -s "$RUNNER_TEMP/base-$bin.text" "$RUNNER_TEMP/candidate-$bin.text"; then printf '%s identical\n' "$bin" >> evidence/text-parity.txt; else printf '%s different\n' "$bin" >> evidence/text-parity.txt; fi
+          done
+          python3 scripts/prepublication-paired-gate.py --baseline "$RUNNER_TEMP/baseline/target/release/examples" --candidate target/release/examples --evidence evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: clean-foundation-primitive-${{ matrix.backend }}-${{ matrix.feature }}
+          path: evidence/
+  msrv-consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 94974f0346cc99ae9ddd085b455ae11bd3ba2006
+          persist-credentials: false
+      - run: rustup toolchain install 1.88.0 --profile minimal
+      - name: Actual external consumer on declared MSRV
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence "$RUNNER_TEMP/consumer/src"
+          cat > "$RUNNER_TEMP/consumer/Cargo.toml" <<MANIFEST
+          [package]
+          name = "replay-foundation-consumer"
+          version = "0.0.0"
+          edition = "2021"
+          [dependencies]
+          gigachess = { path = "$GITHUB_WORKSPACE", default-features = false, features = ["replay-foundation"] }
+          MANIFEST
+          cat > "$RUNNER_TEMP/consumer/src/main.rs" <<'RS'
+          use gigachess::{Board, replay::{Flow, foundation::SharedStartCertifiedBytes}};
+          fn main() {
+              let b = Board::startpos();
+              let m = b.legal_moves()[0];
+              let bytes = m.word().to_le_bytes();
+              let c = SharedStartCertifiedBytes::certify(&b, &bytes, false).unwrap();
+              let mut post = c.replay_fast_events_reference(|_, e, n| { assert_eq!(n, 1); assert_eq!(e.encoded, m); Flow::Continue });
+              post.refresh_caches().unwrap();
+              let mut r = b; r.play(m).unwrap();
+              assert_eq!(post.to_board96().unwrap(), r.to_board96().unwrap());
+          }
+          RS
+          cd "$RUNNER_TEMP/consumer"
+          cargo +1.88.0 run --release 2>&1 | tee "$GITHUB_WORKSPACE/evidence/msrv.txt"
+          cargo +1.88.0 tree -e normal,build > "$GITHUB_WORKSPACE/evidence/dependencies.txt"
+          if grep -Eq 'rayon|crossbeam' "$GITHUB_WORKSPACE/evidence/dependencies.txt"; then exit 1; fi
+          cp Cargo.lock "$GITHUB_WORKSPACE/evidence/consumer.Cargo.lock"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: clean-foundation-msrv
+          path: evidence/
