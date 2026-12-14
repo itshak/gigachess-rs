@@ -2,7 +2,9 @@
 
 **Disposition:** research only, HOLD for adoption. No publication.
 
-Completed 25K transition and certified fused observation results, exact candidate identities, assembly findings and pending promotion gates: [SCREEN-25K.md](SCREEN-25K.md).
+Completed 25K transition and certified fused observation results, exact candidate identities and assembly findings: [SCREEN-25K.md](SCREEN-25K.md).
+
+Completed 100K promotion, same-host native SCID comparison and subsequent experiment receipts: [SCREEN-100K-NATIVE.md](SCREEN-100K-NATIVE.md).
 
 Authority: ForcePly PlyByte OpenSpec compact-native-index-and-replay,
 f8984398fc78f1a658f95dd29f99bf8b50130d6d (all four documents read).

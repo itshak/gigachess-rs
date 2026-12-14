@@ -1,0 +1,1 @@
+open_ns=187810 verify_and_copy_ns=444093785 certification_ns=144193050 games=24813 moves=1648660
