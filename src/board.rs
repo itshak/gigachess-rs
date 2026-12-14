@@ -3290,7 +3290,9 @@ impl Board {
             }
         }
 
-        self.set_castling(self.rights_raw() & (self.castle_rights_after(role, us, from, to)));
+        if self.rights_raw() != 0 {
+            self.set_castling(self.rights_raw() & self.castle_rights_after(role, us, from, to));
+        }
 
         self.ep = if is_pawn && to.abs_diff(from) == 16 {
             (from + to) / 2
