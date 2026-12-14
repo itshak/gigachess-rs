@@ -3311,6 +3311,100 @@ impl Board {
         undo
     }
 
+    #[cfg(feature = "replay-foundation")]
+    #[allow(dead_code)]
+    #[inline(always)]
+    fn certified_role_at<const PLANES: bool>(&self, sq: u8, side: Color) -> usize {
+        if !PLANES {
+            return self.role_at_occupied(sq, side) as usize;
+        }
+        let b = bit(sq);
+        debug_assert_ne!(self.occ[side.index()] & b, 0);
+        let p = &self.roles;
+        usize::from((p[1] | p[3] | p[5]) & b != 0)
+            | (usize::from((p[2] | p[3]) & b != 0) << 1)
+            | (usize::from((p[4] | p[5]) & b != 0) << 2)
+    }
+
+    #[cfg(feature = "replay-foundation")]
+    #[allow(dead_code)]
+    #[inline(always)]
+    // Internal ordinary state-update fragment; caller has already resolved
+    // legality, mover, capture removal and special-move dispatch.
+    fn update_ordinary_state(
+        &mut self,
+        side: Color,
+        from: Square,
+        to: Square,
+        role: usize,
+        enemy: u64,
+    ) {
+        let them = side.other();
+        let ui = side.index();
+        let f = bit(from.0);
+        let t = bit(to.0);
+        let pawn = role == Role::Pawn.index();
+        self.bb_toggle(ui, role, f ^ t);
+        self.occ[ui] ^= f ^ t;
+        if role == Role::King.index() {
+            self.set_king_index(ui, to.0);
+        }
+        if self.rights_raw() != 0 {
+            self.set_castling(
+                self.rights_raw() & self.castle_rights_after(role as u8, side, from.0, to.0),
+            );
+        }
+        self.ep = if pawn && from.0.abs_diff(to.0) == 16 {
+            (from.0 + to.0) / 2
+        } else {
+            NO_EP
+        };
+        self.halfmove = if pawn || enemy != 0 {
+            0
+        } else {
+            self.halfmove.saturating_add(1)
+        };
+        self.fullmove = self.fullmove.saturating_add((side == Color::Black) as u16);
+        self.set_turn(them);
+    }
+
+    #[cfg(feature = "replay-foundation")]
+    pub(crate) fn checked_special_event(
+        &mut self,
+        mv: Move,
+    ) -> Result<crate::move_event::MoveEvent, IllegalMove> {
+        let event = crate::move_event::MoveEvent::from_validated(self, mv).ok_or(IllegalMove)?;
+        self.play_fast(mv)?;
+        Ok(event)
+    }
+
+    #[cfg(feature = "replay-foundation")]
+    #[allow(dead_code)]
+    pub(crate) fn certified_king_destination(&self, mv: Move) -> Move {
+        if !mv.is_null()
+            && self.occ_color(self.turn()) & bit(mv.to().0) != 0
+            && self.king_square(self.turn()) == mv.from()
+        {
+            let kingside = mv.to().file() > mv.from().file();
+            return Move::quiet(
+                mv.from(),
+                Square::from_coords(if kingside { 6 } else { 2 }, mv.from().rank()),
+            );
+        }
+        mv
+    }
+
+    #[cfg(feature = "replay-foundation")]
+    pub(crate) fn certified_special_event_reference(
+        &mut self,
+        mv: Move,
+    ) -> crate::move_event::MoveEvent {
+        let event = crate::move_event::MoveEvent::from_validated(self, mv)
+            .expect("certified special event");
+        self.make_move_fast(mv);
+        event
+    }
+
     /// Reverts a fast move (paired with `make_move_fast`).
     #[inline(always)]
     pub fn unmake_move_fast(&mut self, mv: Move, undo: Undo) {

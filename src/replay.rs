@@ -114,6 +114,438 @@ pub fn replay_moves2_batch(games: &[&[u16]]) -> Vec<ReplayOutcome> {
     }
 }
 
+/// Borrowed checked admission and reference replay.
+#[cfg(feature = "replay-foundation")]
+pub mod foundation {
+    use super::*;
+    use crate::{move_event::MoveEvent, Board96Error};
+    #[derive(Debug)]
+    pub enum CertificationError {
+        InvalidStart(Board96Error),
+        TruncatedBytes,
+        InvalidMove { ply: usize },
+        NullForbidden { ply: usize },
+    }
+
+    // Shared checked admission, with no representation or alignment assumptions.
+    fn certify_words(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        for (ply, word) in words.enumerate() {
+            let mv = Move::from_word(word);
+            if mv.is_null() && !allow_null {
+                return Err(CertificationError::NullForbidden { ply });
+            }
+            if MoveEvent::from_validated(&board, mv).is_none() || board.play(mv).is_err() {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+        }
+        Ok(())
+    }
+
+    fn certify_words_fast(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        certify_words_fast_from_valid_start(start, words, allow_null)
+    }
+
+    fn certify_words_fast_from_valid_start(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        let mut board = *start;
+        for (ply, word) in words.enumerate() {
+            let mv = Move::from_word(word);
+            if mv.is_null() {
+                if !allow_null {
+                    return Err(CertificationError::NullForbidden { ply });
+                }
+            } else if mv.to() == board.king_square(board.turn().other()) {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+            if board.play_fast(mv).is_err() {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+        }
+        Ok(())
+    }
+
+    #[derive(Debug)]
+    pub enum CheckedObservationError<E> {
+        Input(CertificationError),
+        Consumer(E),
+    }
+
+    /// Full successful validation outcome. The board is the terminal board,
+    /// not the board at the last callback. Fast caches are stale after a move.
+    pub struct CheckedObservation {
+        pub terminal: Board,
+        pub observed_plies: usize,
+        pub validated_plies: usize,
+    }
+
+    pub struct CertifiedBytes<'a> {
+        start: Board,
+        bytes: &'a [u8],
+    }
+
+    impl<'a> CertifiedBytes<'a> {
+        pub fn certify(
+            start: &Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self {
+                start: *start,
+                bytes,
+            })
+        }
+
+        /// Experimental checked admission without per-ply cache/event work.
+        /// Retains exact-byte binding and the same error/null contract.
+        pub fn certify_fast(
+            start: &Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self {
+                start: *start,
+                bytes,
+            })
+        }
+
+        /// This checks the precise borrowed range, not merely its address,
+        /// length, content hash or a caller-asserted record identifier.
+        /// Only use within the lifetime of the original immutable record.
+        pub fn is_same_borrow(&self, bytes: &[u8]) -> bool {
+            core::ptr::eq(self.bytes, bytes)
+        }
+
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+                let event = MoveEvent::from_validated(&board, mv).expect("certified event");
+                board.make_move_fast(mv);
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        #[inline(always)]
+        pub fn replay_full<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            let mut board = self.start;
+            if callback(&board, 0) == Flow::Break {
+                return board;
+            }
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                board.make_move_unchecked(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+
+    pub struct ValidatedReplayStart<'a> {
+        start: &'a Board,
+    }
+
+    impl<'a> ValidatedReplayStart<'a> {
+        pub fn new(start: &'a Board) -> Result<Self, CertificationError> {
+            start
+                .to_board96()
+                .map_err(CertificationError::InvalidStart)?;
+            Ok(Self { start })
+        }
+
+        /// Bind the exact immutable starting board and byte range, checking
+        /// every word; no repeated start validation for standard-start games.
+        pub fn certify_fast<'b>(
+            &'b self,
+            bytes: &'b [u8],
+            allow_null: bool,
+        ) -> Result<SharedStartCertifiedBytes<'b>, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast_from_valid_start(
+                self.start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(SharedStartCertifiedBytes {
+                start: self.start,
+                bytes,
+            })
+        }
+    }
+
+    pub struct SharedStartCertifiedBytes<'a> {
+        start: &'a Board,
+        bytes: &'a [u8],
+    }
+
+    impl<'a> SharedStartCertifiedBytes<'a> {
+        /// The established full checked admission remains the reference.
+        /// This constructor does not rely on the experimental fast admission.
+        pub fn certify(
+            start: &'a Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self { start, bytes })
+        }
+
+        /// Fast checked admission with repeated per-record start validation;
+        /// this is the control for the once-validated shared-start constructor.
+        pub fn certify_fast(
+            start: &'a Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self { start, bytes })
+        }
+
+        /// Exact live range and starting-board identity. Not a durable proof
+        /// of record identity, snapshot identity, or external authenticity.
+        pub fn is_same_borrow(&self, start: &Board, bytes: &[u8]) -> bool {
+            core::ptr::eq(self.start, start) && core::ptr::eq(self.bytes, bytes)
+        }
+
+        /// Observe each validated move with the published fast transition.
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            for (index, bytes) in self.bytes.chunks_exact(2).enumerate() {
+                let mv = Move::from_word(u16::from_le_bytes([bytes[0], bytes[1]]));
+                let event = board.certified_special_event_reference(mv);
+                if callback(&board, event, index + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        pub fn replay_positions_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            if callback(&board, 0) == Flow::Break {
+                return board;
+            }
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                board.make_move_fast(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+
+    pub struct CertifiedMoves<'a> {
+        start: Board,
+        words: &'a [u16],
+    }
+
+    impl<'a> CertifiedMoves<'a> {
+        pub fn certify(
+            start: &Board,
+            words: &'a [u16],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            certify_words(start, words.iter().copied(), allow_null)?;
+            Ok(Self {
+                start: *start,
+                words,
+            })
+        }
+
+        /// Full-state replay uses the existing trusted primitive, including
+        /// initial ply-0 callback and early termination.
+        pub fn replay_full<F>(&self, callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            replay_moves2_trusted(&self.start, self.words, callback)
+        }
+
+        /// Measurement control: same certified start/words and post-move
+        /// callback as the fused lane, but original separate event resolution.
+        #[inline(always)]
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let mv = Move::from_word(word);
+                let event = MoveEvent::from_validated(&board, mv).expect("certified event");
+                board.make_move_fast(mv);
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+
+    /// Validate and observe the requested prefix using the established
+    /// checked fast transition and separately resolved event facts.
+    /// A stop does not validate the suffix.
+    pub fn replay_checked_prefix<F>(
+        start: &Board,
+        bytes: &[u8],
+        allow_null: bool,
+        mut observe: F,
+    ) -> Result<(Board, usize), CertificationError>
+    where
+        F: FnMut(&Board, MoveEvent, usize) -> Flow,
+    {
+        if bytes.len() % 2 != 0 {
+            return Err(CertificationError::TruncatedBytes);
+        }
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        let mut count = 0;
+        for chunk in bytes.chunks_exact(2) {
+            let mv = Move::from_word(u16::from_le_bytes([chunk[0], chunk[1]]));
+            if mv.is_null() && !allow_null {
+                return Err(CertificationError::NullForbidden { ply: count });
+            }
+            let event = board
+                .checked_special_event(mv)
+                .map_err(|_| CertificationError::InvalidMove { ply: count })?;
+            count += 1;
+            if observe(&board, event, count) == Flow::Break {
+                return Ok((board, count));
+            }
+        }
+        Ok((board, count))
+    }
+
+    /// Reference whole-record observer. A stop suppresses subsequent
+    /// callbacks; all remaining moves are still checked. Poll once before
+    /// each move and after the record. Output is provisional until success.
+    pub fn replay_checked_observe_full<E, F, P>(
+        start: &Board,
+        bytes: &[u8],
+        allow_null: bool,
+        mut observe: F,
+        mut poll: P,
+    ) -> Result<CheckedObservation, CheckedObservationError<E>>
+    where
+        F: FnMut(&Board, MoveEvent, usize) -> Result<Flow, E>,
+        P: FnMut() -> Result<(), E>,
+    {
+        use CheckedObservationError::{Consumer, Input};
+        if bytes.len() % 2 != 0 {
+            return Err(Input(CertificationError::TruncatedBytes));
+        }
+        start
+            .to_board96()
+            .map_err(|e| Input(CertificationError::InvalidStart(e)))?;
+        let mut board = *start;
+        let mut observed_plies = 0;
+        let mut observing = true;
+        for (ply, chunk) in bytes.chunks_exact(2).enumerate() {
+            poll().map_err(Consumer)?;
+            let mv = Move::from_word(u16::from_le_bytes([chunk[0], chunk[1]]));
+            if mv.is_null() && !allow_null {
+                return Err(Input(CertificationError::NullForbidden { ply }));
+            }
+            if observing {
+                let event = board
+                    .checked_special_event(mv)
+                    .map_err(|_| Input(CertificationError::InvalidMove { ply }))?;
+                observed_plies = ply + 1;
+                observing =
+                    observe(&board, event, observed_plies).map_err(Consumer)? == Flow::Continue;
+            } else {
+                // The same structural event check as the reference observed lane.
+                board
+                    .checked_special_event(mv)
+                    .map_err(|_| Input(CertificationError::InvalidMove { ply }))?;
+            }
+        }
+        poll().map_err(Consumer)?;
+        Ok(CheckedObservation {
+            terminal: board,
+            observed_plies,
+            validated_plies: bytes.len() / 2,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
