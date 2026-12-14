@@ -61,7 +61,7 @@ def verify_samples(path,native=False):
                 oracle=(dict(records=rows[0]['records'],moves=rows[0]['moves'],digest=rows[0]['digest']) if native else s['oracle']))
 
 out={'paired':{},'layout':{},'strict_gate':{},'manifests':{}}
-for run in ['49324756391','49324756406','49318755421']:
+for run in ['49324756391','49324756406','49318755421','49363950730']:
     for p in sorted((root/run).rglob('summary.json')):
         key=str(p.parent.relative_to(root))
         out['paired'][key]=verify_samples(p.parent,native=(run=='49318755421'))
@@ -97,7 +97,7 @@ for p in sorted((root/'49324756414').rglob('paired-gate.json')):
     out['strict_gate'][str(p.parent.relative_to(root))]=dict(blocks=d['blocks'],cells=len(d['cells']),flags=d['flags'],inconclusive=d['inconclusive'],aa_drift=d['aa_drift'])
 # Validate all present archived files for the relevant completed runs.
 # Original compressed assembly is deliberately not committed; report omissions.
-for run in ['49324756391','49324756406','49318755421','49361634912','49361991369','49361419806','49361634881']:
+for run in ['49324756391','49324756406','49318755421','49361634912','49361991369','49361419806','49361634881','49363950730']:
     for p in sorted((root/run).rglob('SHA256SUMS-original-artifact')):
         checked=0;omitted=[]
         for row in p.read_text().splitlines():

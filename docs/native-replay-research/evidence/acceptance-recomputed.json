@@ -106,6 +106,12 @@
     "49361991369/completed": {
       "checked": 6,
       "omitted_assembly": []
+    },
+    "49363950730/completed": {
+      "checked": 12,
+      "omitted_assembly": [
+        "native-replay-cancellable-admission-smoke/assembly.asm.gz"
+      ]
     }
   },
   "paired": {
@@ -220,6 +226,17 @@
       },
       "rows": 420,
       "sha256": "2a904c85454023066f84caceea57633745c1408510543f7da27d23d8495711aa"
+    },
+    "49363950730/completed/native-replay-cancellable-admission-smoke": {
+      "arm_cells": 3,
+      "oracle": {
+        "admission": [
+          "00000000000060ed",
+          "1648660"
+        ]
+      },
+      "rows": 90,
+      "sha256": "52a4f1b9ed079879847d8c8a500ebc674edf56d7bc2e8bd242554af879e9d19f"
     }
   },
   "strict_gate": {

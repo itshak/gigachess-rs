@@ -106,3 +106,28 @@ Current engineering recommendation: retain 0.5.1 for the coordinated
 production release; retain qualified 471b176b as a research/diagnostic
 pin. Pending results and independent disposition may change that
 recommendation only with explicit owner/coordinator authorization.
+
+## Subsequent completed cancellable-admission result
+
+49363950730 SUCCESS, exact 2b250ba65cff750cec1fe3d15bf84dabe1dc9ebd;
+workflow e76cc2f2c2f56d56b0077d7e8fd44c376db642b3. Targeted
+Magic/PEXT exhaustive tests passed; exact 24,813 games and 1,648,660
+plies, 30 paired blocks with actual atomic Acquire polling.
+
+| Mode | Median ms | p95 ms | Paired ratio [95% CI] |
+|---|---:|---:|---:|
+| Plain admission A | 52.996 | 55.010 | 1 |
+| Plain admission A2 | 52.473 | 53.653 | .991338 [.987974,.995376] |
+| Cancellable admission B | 55.511 | 56.524 | 1.045795 [1.043056,1.050343] |
+
+Poll-enabled admission costs +4.58% paired latency (2.515ms absolute
+difference of medians on this corpus); A2 has -0.87% drift, explicitly
+retained. This is cost of the whole poll-enabled lane, not isolated
+atomic hardware instruction cost. No-op observer timings cannot
+substitute for this measurement. Optional API evaluation PASS for
+correctness and measured cost, not an optimization win and not a
+stable production API. Use only if actual cancellation contract
+requires it; coordinator selection and exact nonregression remain
+necessary. No blanket admission, no replacement pin.
+Raw evidence check expanded to include this seventh paired suite
+(90 more rows). Current reproducible JSON records updated totals.

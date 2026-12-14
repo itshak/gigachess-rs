@@ -111,3 +111,11 @@ hosted macos-15, architecture arm64, full default/all-features release
 tests and all-targets check. Complete platform contract now passes Linux
 x86/ARM, Windows, macOS ARM and external Rust 1.88 consumer. Earlier
 cancelled jobs retained. Enabled performance gate still HOLD.
+
+## Cancellable admission corrected result
+
+49363950730 SUCCESS (2b250ba6), both targeted backends, real 25K.
+Plain admission 52.996ms, poll-enabled 55.511ms; paired ratio
+1.045795 [1.043056,1.050343], A2 .991338 [.987974,.995376].
+Correctness evaluation complete; report +4.58% cost, no blanket
+adoption and no production dependency change. See ACCEPTANCE-CHECKPOINT.md.
