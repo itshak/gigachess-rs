@@ -132,3 +132,5 @@ Independent review and owner approval before any production adoption.
 Million-record evidence, minimal event and borrowed byte results: [SCREEN-MILLION-MINIMAL.md](SCREEN-MILLION-MINIMAL.md).
 
 Research-only downstream interface and trust requirements: [DOWNSTREAM-HANDOFF.md](DOWNSTREAM-HANDOFF.md).
+
+Integrated native minimal replay, rejected fixture, and sequential cursor experiment: [SCREEN-INTEGRATED-NATIVE.md](SCREEN-INTEGRATED-NATIVE.md).

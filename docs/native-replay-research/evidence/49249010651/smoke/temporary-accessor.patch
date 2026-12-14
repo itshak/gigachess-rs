@@ -1,0 +1,13 @@
+diff --git a/crates/plybyte-native/src/database.rs b/crates/plybyte-native/src/database.rs
+index 70b5e0c..f58dca5 100644
+--- a/crates/plybyte-native/src/database.rs
++++ b/crates/plybyte-native/src/database.rs
+@@ -490,6 +490,8 @@ pub struct MainlineView<'a> {
+     words: &'a [u8],
+ }
+ impl MainlineView<'_> {
++    #[doc(hidden)]
++    pub fn research_words_bytes(&self) -> &[u8] { self.words }
+     pub fn start(&self) -> &Start {
+         &self.start
+     }

@@ -61,3 +61,7 @@ the actual published GigaChess 0.5.1 reference in downstream paired
 tests, not only the internal separate-event reference.
 
 No production change is requested until qualified and authorized.
+
+## Native access follow-up
+
+See [SCREEN-INTEGRATED-NATIVE.md](SCREEN-INTEGRATED-NATIVE.md): integrated minimal native scan 17.9% behind SCID on 25K, prepared view diagnostic 7.6% faster but not equivalent. The pinned PlyByte point lookup performs two database gets; its existing opening cursor pattern is the basis for a temporary CI-only sequential scan experiment 49251367438. PlyByte agent should independently investigate ordered native cursor and sparse survivor access without assuming dense-scan findings apply to all queries. No production modifications have been made.
