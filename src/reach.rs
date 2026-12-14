@@ -119,10 +119,15 @@ impl ReachSignature {
             board.piece_bb(Color::White, Role::Rook).count_ones() as u8,
             board.piece_bb(Color::White, Role::Queen).count_ones() as u8,
         ];
+        // A single promotion supplies only one new non-pawn role. The
+        // sum of role deficits (not just each individual deficit) must fit
+        // within the available pawn-promotion budget.
+        let mut white_deficit = 0u16;
         for i in 0..4 {
-            if cur_white_pieces[i] + white_excess_pawns < self.white_pieces[i] {
-                return true;
-            }
+            white_deficit += u16::from(self.white_pieces[i].saturating_sub(cur_white_pieces[i]));
+        }
+        if white_deficit > u16::from(white_excess_pawns) {
+            return true;
         }
 
         let black_excess_pawns = cur_black_pawns - self.black_pawns;
@@ -132,14 +137,44 @@ impl ReachSignature {
             board.piece_bb(Color::Black, Role::Rook).count_ones() as u8,
             board.piece_bb(Color::Black, Role::Queen).count_ones() as u8,
         ];
+        let mut black_deficit = 0u16;
         for i in 0..4 {
-            if cur_black_pieces[i] + black_excess_pawns < self.black_pieces[i] {
-                return true;
-            }
+            black_deficit += u16::from(self.black_pieces[i].saturating_sub(cur_black_pieces[i]));
+        }
+        if black_deficit > u16::from(black_excess_pawns) {
+            return true;
         }
 
         false
     }
+}
+
+/// Necessary condition for reaching the target's castling rights from a
+/// playable current board by legal forward moves (including legal passes).
+///
+/// Rights cannot be regained and a surviving right cannot change its original
+/// rook square. Variant mismatch yields no proof: the caller owns variant
+/// matching policy. Mainline facts are never a proof about another branch.
+/// Only reads logical board state, not cached hash/checkers.
+#[inline]
+pub fn castling_rights_unreachable_from(target: &Board, current: &Board) -> bool {
+    if target.variant() != current.variant() {
+        return false;
+    }
+    let required = target.castling_rights();
+    if required & !current.castling_rights() != 0 {
+        return true;
+    }
+    if target.is_chess960() {
+        for right in 0..4 {
+            if required & (1 << right) != 0
+                && target.castling_rook_square(right) != current.castling_rook_square(right)
+            {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 #[cfg(test)]
