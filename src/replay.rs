@@ -164,6 +164,14 @@ pub mod research {
         start
             .to_board96()
             .map_err(CertificationError::InvalidStart)?;
+        certify_words_fast_from_valid_start(start, words, allow_null)
+    }
+
+    fn certify_words_fast_from_valid_start(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
         let mut board = *start;
         for (ply, word) in words.enumerate() {
             let mv = Move::from_word(word);
@@ -313,6 +321,45 @@ pub mod research {
         }
     }
 
+    /// An immutable start whose full coherence was checked once. Its
+    /// private fields and shared borrow prevent mutation during reuse.
+    /// No move record is certified until checked admission succeeds.
+    pub struct ValidatedReplayStart<'a> {
+        start: &'a Board,
+    }
+
+    impl<'a> ValidatedReplayStart<'a> {
+        pub fn new(start: &'a Board) -> Result<Self, CertificationError> {
+            start
+                .to_board96()
+                .map_err(CertificationError::InvalidStart)?;
+            Ok(Self { start })
+        }
+
+        /// Bind the exact immutable starting board and byte range, checking
+        /// every word; no repeated start validation for standard-start games.
+        pub fn certify_fast<'b>(
+            &'b self,
+            bytes: &'b [u8],
+            allow_null: bool,
+        ) -> Result<SharedStartCertifiedBytes<'b>, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast_from_valid_start(
+                self.start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(SharedStartCertifiedBytes {
+                start: self.start,
+                bytes,
+            })
+        }
+    }
+
     /// Research-only compact certificate for a shared, immutable starting
     /// board and a borrowed little-endian record. Useful when millions of
     /// standard-start games share one board rather than copying 96 bytes
@@ -343,6 +390,26 @@ pub mod research {
             Ok(Self { start, bytes })
         }
 
+        /// Fast checked admission with repeated per-record start validation;
+        /// this is the control for the once-validated shared-start constructor.
+        pub fn certify_fast(
+            start: &'a Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self { start, bytes })
+        }
+
         /// Exact live range and starting-board identity. Not a durable proof
         /// of record identity, snapshot identity, or external authenticity.
         pub fn is_same_borrow(&self, start: &Board, bytes: &[u8]) -> bool {
@@ -361,6 +428,65 @@ pub mod research {
                         b[0], b[1],
                     ])));
                 if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+        /// Experimental complete event replay with bit-plane role decoding.
+        #[inline(always)]
+        pub fn replay_fast_events_planes<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event = board.certified_fast_event_select::<true>(Move::from_word(
+                    u16::from_le_bytes([b[0], b[1]]),
+                ));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Post-move positions only; no event or cache coherence demanded.
+        /// Explicit ply zero observation is included for all three variants.
+        #[inline(always)]
+        pub fn replay_positions_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            if callback(&board, 0) == Flow::Break {
+                return board;
+            }
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                board.make_move_fast(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Same position-only contract, specializing the ordinary kernel
+        /// so unused event construction can be eliminated by the compiler.
+        #[inline(always)]
+        pub fn replay_positions_minimal<const PLANES: bool, F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            if callback(&board, 0) == Flow::Break {
+                return board;
+            }
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                board.certified_fast_event_select::<PLANES>(Move::from_word(u16::from_le_bytes([
+                    b[0], b[1],
+                ])));
+                if callback(&board, i + 1) == Flow::Break {
                     break;
                 }
             }

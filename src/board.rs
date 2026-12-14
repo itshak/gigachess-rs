@@ -3384,6 +3384,32 @@ impl Board {
         &mut self,
         mv: Move,
     ) -> crate::move_event::MoveEvent {
+        self.certified_fast_event_select::<false>(mv)
+    }
+
+    // Alternative occupied-square role decode. Role planes are mutually
+    // exclusive on a certified board; encode role discriminants with
+    // three Boolean bit-plane tests instead of a data-dependent chain.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    fn certified_role_at<const PLANES: bool>(&self, sq: u8, side: Color) -> usize {
+        if !PLANES {
+            return self.role_at_occupied(sq, side) as usize;
+        }
+        let b = bit(sq);
+        debug_assert_ne!(self.occ[side.index()] & b, 0);
+        let p = &self.roles;
+        usize::from((p[1] | p[3] | p[5]) & b != 0)
+            | (usize::from((p[2] | p[3]) & b != 0) << 1)
+            | (usize::from((p[4] | p[5]) & b != 0) << 2)
+    }
+
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_fast_event_select<const PLANES: bool>(
+        &mut self,
+        mv: Move,
+    ) -> crate::move_event::MoveEvent {
         use crate::move_event::{CapturedPiece, MoveAction, MoveEvent};
         const ROLES: [Role; 6] = [
             Role::Pawn,
@@ -3404,14 +3430,14 @@ impl Board {
         let to = mv.to();
         let f = bit(from.0);
         let t = bit(to.0);
-        let role = self.role_at_occupied(from.0, side) as usize;
+        let role = self.certified_role_at::<PLANES>(from.0, side);
         let enemy = self.occ[ti] & t;
         let pawn = role == Role::Pawn.index();
         if self.occ[ui] & t != 0 || (pawn && from.file() != to.file() && enemy == 0) {
             return self.certified_special_event_reference(mv);
         }
         let captured = if enemy != 0 {
-            let cap = self.role_at_occupied(to.0, them) as usize;
+            let cap = self.certified_role_at::<PLANES>(to.0, them);
             self.bb_remove(ti, cap, t);
             self.occ[ti] &= !t;
             Some(CapturedPiece {
