@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rev=fcedc64df704b4d6ac4a444334b11abd60afef42
+          rev=2e19b9816aa1472db2dac6d5247176e6a34e24c7
           git fetch --no-tags origin "$rev"
           git diff --stat 76dab009047e4e852b204f230fa4eb25ac49e82c "$rev" > evidence/production-diff-stat.txt
           git diff --unified=0 76dab009047e4e852b204f230fa4eb25ac49e82c "$rev" -- src/board.rs src/replay.rs Cargo.toml > evidence/research-source.patch

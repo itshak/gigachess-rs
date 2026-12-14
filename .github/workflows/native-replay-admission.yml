@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rev=bc6ce7788a327eebd9627b810cb7f81546813121
+          rev=2917c56797b6708f78ca1a3bc26b5fc03e68da7d
           git fetch --no-tags origin "$rev"
           d="$RUNNER_TEMP/demand"
           mkdir -p "$d" evidence/admission evidence/minimal
