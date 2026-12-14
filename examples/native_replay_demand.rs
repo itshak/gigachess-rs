@@ -52,8 +52,49 @@ mod experiment {
             byte(h, b);
         }
     }
+    // Deliberately consume every event field, including capture identity,
+    // promotion and actual rook relocation. A separate sink from UCI.
+    #[inline(always)]
+    fn full_event(h: &mut u64, e: MoveEvent) {
+        let mut key = u64::from(e.encoded.word()) | ((e.side as u64) << 16);
+        match e.action {
+            MoveAction::Null => key |= 1 << 17,
+            MoveAction::Piece {
+                mover,
+                from,
+                to,
+                resulting_role,
+                captured,
+                castle_rook,
+            } => {
+                key |= (mover.code() as u64) << 18;
+                key |= (from.index() as u64) << 22;
+                key |= (to.index() as u64) << 28;
+                key |= (resulting_role as u64) << 34;
+                if let Some(c) = captured {
+                    key |= 1 << 37;
+                    key |= (c.piece.code() as u64) << 38;
+                    key |= (c.square.index() as u64) << 42;
+                }
+                if let Some(r) = castle_rook {
+                    // Separate mixing avoids packing beyond a u64.
+                    *h = h.rotate_left(7)
+                        ^ (0x1000 | (r.from.index() as u64) << 6 | r.to.index() as u64);
+                }
+            }
+        }
+        *h = h.rotate_left(7) ^ key;
+    }
+    #[inline(always)]
+    fn observe<const FULL: bool>(h: &mut u64, e: MoveEvent) {
+        if FULL {
+            full_event(h, e);
+        } else {
+            token(h, projected(e));
+        }
+    }
     #[inline(never)]
-    fn sample<const MODE: u8>(games: &[CertifiedMoves<'_>]) -> (u128, u64) {
+    fn sample<const MODE: u8, const FULL: bool>(games: &[CertifiedMoves<'_>]) -> (u128, u64) {
         let t = Instant::now();
         let mut h = 14695981039346656037u64;
         for (i, game) in black_box(games).iter().enumerate() {
@@ -61,15 +102,19 @@ mod experiment {
             number(&mut h, i as u64);
             let board = match MODE {
                 0 => game.replay_fast_events_reference(|_, e, _| {
-                    token(&mut h, projected(e));
+                    observe::<FULL>(&mut h, e);
                     Flow::Continue
                 }),
                 1 => game.replay_fast_events(|_, e, _| {
-                    token(&mut h, projected(e));
+                    observe::<FULL>(&mut h, e);
                     Flow::Continue
                 }),
                 2 => game.replay_fast_projected(|_, m, _| {
                     token(&mut h, m);
+                    Flow::Continue
+                }),
+                3 => game.replay_fast_events_minimal(|_, e, _| {
+                    observe::<FULL>(&mut h, e);
                     Flow::Continue
                 }),
                 _ => unreachable!(),
@@ -120,6 +165,19 @@ mod experiment {
             f.refresh_caches().unwrap();
             assert_eq!(f.to_board96().unwrap(), reference.to_board96().unwrap());
             reference = start;
+            let mut minimal = c.replay_fast_events_minimal(|b, e, i| {
+                let m = Move::from_word(g[i - 1]);
+                assert_eq!(e, MoveEvent::from_validated(&reference, m).unwrap());
+                reference.play(m).unwrap();
+                assert_eq!(b.to_fen(), reference.to_fen());
+                Flow::Continue
+            });
+            minimal.refresh_caches().unwrap();
+            assert_eq!(
+                minimal.to_board96().unwrap(),
+                reference.to_board96().unwrap()
+            );
+            reference = start;
             let mut p = c.replay_fast_projected(|b, m, i| {
                 let canonical = Move::from_word(g[i - 1]);
                 assert_eq!(
@@ -137,9 +195,13 @@ mod experiment {
         for line in io::stdin().lock().lines() {
             let mode = line.unwrap();
             let (ns, h) = match mode.as_str() {
-                "reference" => sample::<0>(&certified),
-                "fused" => sample::<1>(&certified),
-                "projection" => sample::<2>(&certified),
+                "reference" => sample::<0, false>(&certified),
+                "fused" => sample::<1, false>(&certified),
+                "projection" => sample::<2, false>(&certified),
+                "minimal" => sample::<3, false>(&certified),
+                "reference-full-event" => sample::<0, true>(&certified),
+                "fused-full-event" => sample::<1, true>(&certified),
+                "minimal-full-event" => sample::<3, true>(&certified),
                 _ => panic!("mode"),
             };
             println!("{mode}\t{ns}\t{h:016x}");
