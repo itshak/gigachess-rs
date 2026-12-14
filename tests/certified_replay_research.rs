@@ -130,3 +130,50 @@ fn admission_and_early_stop() {
         start.to_board96().unwrap()
     );
 }
+
+#[test]
+fn borrowed_bytes_exact_identity_and_checked_boundaries() {
+    use gigachess::replay::research::CertifiedBytes;
+    let start = Board::startpos();
+    let m = start.legal_moves()[0];
+    let [lo, hi] = m.word().to_le_bytes();
+    let backing = [99, lo, hi];
+    let bytes = &backing[1..];
+    let duplicate = [lo, hi];
+    let cert = CertifiedBytes::certify(&start, bytes, false).unwrap();
+    assert!(cert.is_same_borrow(bytes));
+    assert!(!cert.is_same_borrow(&duplicate));
+    assert!(!cert.is_same_borrow(&bytes[..0]));
+    assert!(matches!(
+        CertifiedBytes::certify(&start, &backing, false),
+        Err(CertificationError::TruncatedBytes)
+    ));
+    assert!(matches!(
+        CertifiedBytes::certify(&start, &[0, 0], false),
+        Err(CertificationError::InvalidMove { ply: 0 })
+    ));
+    assert!(matches!(
+        CertifiedBytes::certify(&start, &[255, 255], false),
+        Err(CertificationError::NullForbidden { ply: 0 })
+    ));
+    let mut expected = start;
+    expected.play(m).unwrap();
+    let event = MoveEvent::from_validated(&start, m).unwrap();
+    let mut calls = 0;
+    let mut actual = cert.replay_fast_events(|b, e, i| {
+        assert_eq!(i, 1);
+        assert_eq!(b.to_fen(), expected.to_fen());
+        assert_eq!(e, event);
+        calls += 1;
+        Flow::Break
+    });
+    assert_eq!(calls, 1);
+    actual.refresh_caches().unwrap();
+    assert_eq!(actual.to_board96().unwrap(), expected.to_board96().unwrap());
+    assert_eq!(
+        cert.replay_full(|_, _| Flow::Continue)
+            .to_board96()
+            .unwrap(),
+        expected.to_board96().unwrap()
+    );
+}

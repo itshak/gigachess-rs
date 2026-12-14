@@ -125,8 +125,121 @@ pub mod research {
     #[derive(Debug)]
     pub enum CertificationError {
         InvalidStart(Board96Error),
+        TruncatedBytes,
         InvalidMove { ply: usize },
         NullForbidden { ply: usize },
+    }
+
+    // Shared checked admission, with no representation or alignment assumptions.
+    fn certify_words(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        for (ply, word) in words.enumerate() {
+            let mv = Move::from_word(word);
+            if mv.is_null() && !allow_null {
+                return Err(CertificationError::NullForbidden { ply });
+            }
+            if MoveEvent::from_validated(&board, mv).is_none() || board.play(mv).is_err() {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+        }
+        Ok(())
+    }
+
+    /// Research-only certificate for the exact borrowed little-endian bytes.
+    /// No allocation, alignment requirement, unchecked construction or conversion
+    /// to an owned word vector. Lifetime is bounded by the backing record.
+    pub struct CertifiedBytes<'a> {
+        start: Board,
+        bytes: &'a [u8],
+    }
+
+    impl<'a> CertifiedBytes<'a> {
+        pub fn certify(
+            start: &Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self {
+                start: *start,
+                bytes,
+            })
+        }
+
+        /// This checks the precise borrowed range, not merely its address,
+        /// length, content hash or a caller-asserted record identifier.
+        /// Only use within the lifetime of the original immutable record.
+        pub fn is_same_borrow(&self, bytes: &[u8]) -> bool {
+            core::ptr::eq(self.bytes, bytes)
+        }
+
+        /// Post-transition events; caches deliberately stale, as for CertifiedMoves.
+        #[inline(always)]
+        pub fn replay_fast_events<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event =
+                    board.certified_fast_event(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        #[inline(always)]
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+                let event = MoveEvent::from_validated(&board, mv).expect("certified event");
+                board.make_move_fast(mv);
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        #[inline(always)]
+        pub fn replay_full<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            let mut board = self.start;
+            if callback(&board, 0) == Flow::Break {
+                return board;
+            }
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                board.make_move_unchecked(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
     }
 
     // No public construction or mutation; the exact start is copied and the
@@ -142,19 +255,7 @@ pub mod research {
             words: &'a [u16],
             allow_null: bool,
         ) -> Result<Self, CertificationError> {
-            start
-                .to_board96()
-                .map_err(CertificationError::InvalidStart)?;
-            let mut board = *start;
-            for (ply, &word) in words.iter().enumerate() {
-                let mv = Move::from_word(word);
-                if mv.is_null() && !allow_null {
-                    return Err(CertificationError::NullForbidden { ply });
-                }
-                if MoveEvent::from_validated(&board, mv).is_none() || board.play(mv).is_err() {
-                    return Err(CertificationError::InvalidMove { ply });
-                }
-            }
+            certify_words(start, words.iter().copied(), allow_null)?;
             Ok(Self {
                 start: *start,
                 words,
