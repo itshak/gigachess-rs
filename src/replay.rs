@@ -114,6 +114,365 @@ pub fn replay_moves2_batch(games: &[&[u16]]) -> Vec<ReplayOutcome> {
     }
 }
 
+/// Experimental certification for a borrowed immutable moves2 slice.
+/// Database snapshot/record identity remains the storage adapter's responsibility.
+/// The ordinary release does not expose this research module.
+#[cfg(feature = "replay-research")]
+pub mod research {
+    use super::*;
+    use crate::{move_event::MoveEvent, Board96Error};
+
+    #[derive(Debug)]
+    pub enum CertificationError {
+        InvalidStart(Board96Error),
+        TruncatedBytes,
+        InvalidMove { ply: usize },
+        NullForbidden { ply: usize },
+    }
+
+    // Shared checked admission, with no representation or alignment assumptions.
+    fn certify_words(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        for (ply, word) in words.enumerate() {
+            let mv = Move::from_word(word);
+            if mv.is_null() && !allow_null {
+                return Err(CertificationError::NullForbidden { ply });
+            }
+            if MoveEvent::from_validated(&board, mv).is_none() || board.play(mv).is_err() {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+        }
+        Ok(())
+    }
+
+    // Experimental alternative admission. The checked fast transition
+    // validates geometry and fresh king safety without updating caches.
+    // Explicitly retain the event path's prohibition on king capture;
+    // permissive input boards may otherwise expose such pseudo-moves.
+    fn certify_words_fast(
+        start: &Board,
+        words: impl Iterator<Item = u16>,
+        allow_null: bool,
+    ) -> Result<(), CertificationError> {
+        start
+            .to_board96()
+            .map_err(CertificationError::InvalidStart)?;
+        let mut board = *start;
+        for (ply, word) in words.enumerate() {
+            let mv = Move::from_word(word);
+            if mv.is_null() {
+                if !allow_null {
+                    return Err(CertificationError::NullForbidden { ply });
+                }
+            } else if mv.to() == board.king_square(board.turn().other()) {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+            if board.play_fast(mv).is_err() {
+                return Err(CertificationError::InvalidMove { ply });
+            }
+        }
+        Ok(())
+    }
+
+    /// Research-only certificate for the exact borrowed little-endian bytes.
+    /// No allocation, alignment requirement, unchecked construction or conversion
+    /// to an owned word vector. Lifetime is bounded by the backing record.
+    pub struct CertifiedBytes<'a> {
+        start: Board,
+        bytes: &'a [u8],
+    }
+
+    impl<'a> CertifiedBytes<'a> {
+        pub fn certify(
+            start: &Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self {
+                start: *start,
+                bytes,
+            })
+        }
+
+        /// Experimental checked admission without per-ply cache/event work.
+        /// Retains exact-byte binding and the same error/null contract.
+        pub fn certify_fast(
+            start: &Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words_fast(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self {
+                start: *start,
+                bytes,
+            })
+        }
+
+        /// This checks the precise borrowed range, not merely its address,
+        /// length, content hash or a caller-asserted record identifier.
+        /// Only use within the lifetime of the original immutable record.
+        pub fn is_same_borrow(&self, bytes: &[u8]) -> bool {
+            core::ptr::eq(self.bytes, bytes)
+        }
+
+        /// Post-transition events; caches deliberately stale, as for CertifiedMoves.
+        #[inline(always)]
+        pub fn replay_fast_events<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event =
+                    board.certified_fast_event(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Minimal forward kernel over the exact certified byte range.
+        #[inline(always)]
+        pub fn replay_fast_events_minimal<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event =
+                    board.certified_fast_event_minimal(Move::from_word(u16::from_le_bytes([
+                        b[0], b[1],
+                    ])));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        #[inline(always)]
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let mv = Move::from_word(u16::from_le_bytes([b[0], b[1]]));
+                let event = MoveEvent::from_validated(&board, mv).expect("certified event");
+                board.make_move_fast(mv);
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        #[inline(always)]
+        pub fn replay_full<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            let mut board = self.start;
+            if callback(&board, 0) == Flow::Break {
+                return board;
+            }
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                board.make_move_unchecked(Move::from_word(u16::from_le_bytes([b[0], b[1]])));
+                if callback(&board, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+
+    /// Research-only compact certificate for a shared, immutable starting
+    /// board and a borrowed little-endian record. Useful when millions of
+    /// standard-start games share one board rather than copying 96 bytes
+    /// into every certificate. Both borrows must remain live and immutable.
+    pub struct SharedStartCertifiedBytes<'a> {
+        start: &'a Board,
+        bytes: &'a [u8],
+    }
+
+    impl<'a> SharedStartCertifiedBytes<'a> {
+        /// The established full checked admission remains the reference.
+        /// This constructor does not rely on the experimental fast admission.
+        pub fn certify(
+            start: &'a Board,
+            bytes: &'a [u8],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            if bytes.len() % 2 != 0 {
+                return Err(CertificationError::TruncatedBytes);
+            }
+            certify_words(
+                start,
+                bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]])),
+                allow_null,
+            )?;
+            Ok(Self { start, bytes })
+        }
+
+        /// Exact live range and starting-board identity. Not a durable proof
+        /// of record identity, snapshot identity, or external authenticity.
+        pub fn is_same_borrow(&self, start: &Board, bytes: &[u8]) -> bool {
+            core::ptr::eq(self.start, start) && core::ptr::eq(self.bytes, bytes)
+        }
+
+        #[inline(always)]
+        pub fn replay_fast_events_minimal<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = *self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event =
+                    board.certified_fast_event_minimal(Move::from_word(u16::from_le_bytes([
+                        b[0], b[1],
+                    ])));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+
+    // No public construction or mutation; the exact start is copied and the
+    // exact immutable words remain borrowed for the token's lifetime.
+    pub struct CertifiedMoves<'a> {
+        start: Board,
+        words: &'a [u16],
+    }
+
+    impl<'a> CertifiedMoves<'a> {
+        pub fn certify(
+            start: &Board,
+            words: &'a [u16],
+            allow_null: bool,
+        ) -> Result<Self, CertificationError> {
+            certify_words(start, words.iter().copied(), allow_null)?;
+            Ok(Self {
+                start: *start,
+                words,
+            })
+        }
+
+        /// Full-state replay uses the existing trusted primitive, including
+        /// initial ply-0 callback and early termination.
+        pub fn replay_full<F>(&self, callback: F) -> Board
+        where
+            F: FnMut(&Board, usize) -> Flow,
+        {
+            replay_moves2_trusted(&self.start, self.words, callback)
+        }
+
+        /// Measurement control: same certified start/words and post-move
+        /// callback as the fused lane, but original separate event resolution.
+        #[inline(always)]
+        pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let mv = Move::from_word(word);
+                let event = MoveEvent::from_validated(&board, mv).expect("certified event");
+                board.make_move_fast(mv);
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Research lane: callback sees post-transition position and event.
+        /// No ply-0 event. Hash/checkers are stale in the fast board; use
+        /// refresh_caches before handing it to a full-state consumer.
+        #[inline(always)]
+        pub fn replay_fast_events<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let event = board.certified_fast_event(Move::from_word(word));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Experimental ordinary forward event kernel; same admission,
+        /// callback, early-stop and stale-cache contract as replay_fast_events.
+        #[inline(always)]
+        pub fn replay_fast_events_minimal<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let event = board.certified_fast_event_minimal(Move::from_word(word));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
+        /// Research lane: same fast transition, narrower observation.
+        /// Emits king-destination projection, not canonical moves2.
+        /// No ply-0 event; cache contract identical to replay_fast_events.
+        #[inline(always)]
+        pub fn replay_fast_projected<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, Move, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, &word) in self.words.iter().enumerate() {
+                let mv = Move::from_word(word);
+                let projected = board.certified_king_destination(mv);
+                board.make_move_fast(mv);
+                if callback(&board, projected, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

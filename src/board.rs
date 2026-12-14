@@ -3311,6 +3311,181 @@ impl Board {
         undo
     }
 
+    // This entry is restricted to the research certified-stream adapter.
+    // It combines actual transition outputs with the already known mover;
+    // the ordinary unchecked public API does not acquire a new contract.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_fast_event(&mut self, mv: Move) -> crate::move_event::MoveEvent {
+        use crate::move_event::{CapturedPiece, MoveAction, MoveEvent, RookMove};
+        let side = self.turn();
+        if mv.is_null() {
+            self.make_move_fast(mv);
+            return MoveEvent {
+                side,
+                encoded: mv,
+                action: MoveAction::Null,
+            };
+        }
+        let from = mv.from();
+        let encoded_to = mv.to();
+        let code = self.piece_code_at_color(from.0, side);
+        let mover = Piece::from_code(code).expect("certified mover");
+        let undo = self.make_move_fast(mv);
+        let (to, castle_rook) = if undo.castled {
+            let kingside = encoded_to.file() > from.file();
+            (
+                Square::from_coords(if kingside { 6 } else { 2 }, from.rank()),
+                Some(RookMove {
+                    from: encoded_to,
+                    to: Square::from_coords(if kingside { 5 } else { 3 }, from.rank()),
+                }),
+            )
+        } else {
+            (encoded_to, None)
+        };
+        let captured = Piece::from_code(undo.captured).map(|piece| {
+            let square = if mover.role == Role::Pawn
+                && undo.ep == encoded_to.0
+                && from.file() != encoded_to.file()
+            {
+                Square(if side == Color::White {
+                    encoded_to.0 - 8
+                } else {
+                    encoded_to.0 + 8
+                })
+            } else {
+                encoded_to
+            };
+            CapturedPiece { square, piece }
+        });
+        MoveEvent {
+            side,
+            encoded: mv,
+            action: MoveAction::Piece {
+                mover,
+                from,
+                to,
+                resulting_role: mv.promotion().unwrap_or(mover.role),
+                captured,
+                castle_rook,
+            },
+        }
+    }
+
+    // Research-only ordinary forward transition. The certificate proves that
+    // source occupancy, promotion, geometry and king safety have been checked.
+    // Rare special moves retain the existing fused event implementation.
+    // No Undo is constructed on this path; all logical Board96 fields remain
+    // current, and only the already-declared stale caches are skipped.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_fast_event_minimal(
+        &mut self,
+        mv: Move,
+    ) -> crate::move_event::MoveEvent {
+        use crate::move_event::{CapturedPiece, MoveAction, MoveEvent};
+        const ROLES: [Role; 6] = [
+            Role::Pawn,
+            Role::Knight,
+            Role::Bishop,
+            Role::Rook,
+            Role::Queen,
+            Role::King,
+        ];
+        if mv.word() >> 12 != 0 {
+            return self.certified_special_event_reference(mv);
+        }
+        let side = self.turn();
+        let them = side.other();
+        let ui = side.index();
+        let ti = them.index();
+        let from = mv.from();
+        let to = mv.to();
+        let f = bit(from.0);
+        let t = bit(to.0);
+        let role = self.role_at_occupied(from.0, side) as usize;
+        let enemy = self.occ[ti] & t;
+        let pawn = role == Role::Pawn.index();
+        if self.occ[ui] & t != 0 || (pawn && from.file() != to.file() && enemy == 0) {
+            return self.certified_special_event_reference(mv);
+        }
+        let captured = if enemy != 0 {
+            let cap = self.role_at_occupied(to.0, them) as usize;
+            self.bb_remove(ti, cap, t);
+            self.occ[ti] &= !t;
+            Some(CapturedPiece {
+                square: to,
+                piece: Piece::new(them, ROLES[cap]),
+            })
+        } else {
+            None
+        };
+        self.bb_toggle(ui, role, f ^ t);
+        self.occ[ui] ^= f ^ t;
+        if role == Role::King.index() {
+            self.set_king_index(ui, to.0);
+        }
+        if self.rights_raw() != 0 {
+            self.set_castling(
+                self.rights_raw() & self.castle_rights_after(role as u8, side, from.0, to.0),
+            );
+        }
+        self.ep = if pawn && from.0.abs_diff(to.0) == 16 {
+            (from.0 + to.0) / 2
+        } else {
+            NO_EP
+        };
+        self.halfmove = if pawn || enemy != 0 {
+            0
+        } else {
+            self.halfmove.saturating_add(1)
+        };
+        self.fullmove = self.fullmove.saturating_add((side == Color::Black) as u16);
+        self.set_turn(them);
+        let role = ROLES[role];
+        MoveEvent {
+            side,
+            encoded: mv,
+            action: MoveAction::Piece {
+                mover: Piece::new(side, role),
+                from,
+                to,
+                resulting_role: role,
+                captured,
+                castle_rook: None,
+            },
+        }
+    }
+
+    // Only used after certification, and only for the explicit projection
+    // that renders castling with the king's final square. This is not the
+    // canonical moves2 word and must not be fed back into replay.
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    pub(crate) fn certified_king_destination(&self, mv: Move) -> Move {
+        if !mv.is_null()
+            && self.occ_color(self.turn()) & bit(mv.to().0) != 0
+            && self.king_square(self.turn()) == mv.from()
+        {
+            let kingside = mv.to().file() > mv.from().file();
+            return Move::quiet(
+                mv.from(),
+                Square::from_coords(if kingside { 6 } else { 2 }, mv.from().rank()),
+            );
+        }
+        mv
+    }
+
+    #[cfg(feature = "replay-research")]
+    #[inline(always)]
+    fn certified_special_event_reference(&mut self, mv: Move) -> crate::move_event::MoveEvent {
+        let event = crate::move_event::MoveEvent::from_validated(self, mv)
+            .expect("certified special event");
+        self.make_move_fast(mv);
+        event
+    }
+
     /// Reverts a fast move (paired with `make_move_fast`).
     #[inline(always)]
     pub fn unmake_move_fast(&mut self, mv: Move, undo: Undo) {
