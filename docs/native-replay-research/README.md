@@ -2,6 +2,8 @@
 
 **Disposition:** research only, HOLD for adoption. No publication.
 
+Completed 25K transition and certified fused observation results, exact candidate identities, assembly findings and pending promotion gates: [SCREEN-25K.md](SCREEN-25K.md).
+
 Authority: ForcePly PlyByte OpenSpec compact-native-index-and-replay,
 f8984398fc78f1a658f95dd29f99bf8b50130d6d (all four documents read).
 Development: aiserver as debian, isolated worktree

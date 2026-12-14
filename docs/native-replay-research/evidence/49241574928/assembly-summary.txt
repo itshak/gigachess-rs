@@ -1,0 +1,444 @@
+arm0 native_replay_screen::sample::<0, false>: 159 static instruction lines
+f9d51:	e8 5a ac 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+f9ed3:	e8 d8 aa 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+f9efe:	e8 dd a9 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+
+arm0 native_replay_screen::sample::<1, false>: 1555 static instruction lines
+f9f80:	e8 2b aa 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fa334:	e8 c7 02 02 00       	call   11a600 <<gigachess::board::Board>::is_pseudo_legal>
+fb021:	e8 8a 99 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fb062:	e8 79 98 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fb0c2:	e8 4c 8c 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb275:	e8 99 8a 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb289:	e8 85 8a 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb29a:	e8 74 8a 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb454:	e8 ba 88 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb5e0:	e8 2e 87 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb776:	e8 15 a3 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm0 native_replay_screen::sample::<1, true>: 1654 static instruction lines
+fb7b0:	e8 fb 91 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fbb86:	e8 35 ee 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+fbd64:	e8 97 e8 01 00       	call   11a600 <<gigachess::board::Board>::is_pseudo_legal>
+fc9dc:	e8 cf 7f 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fca1d:	e8 be 7e 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fca78:	e8 63 7d 01 00       	call   1147e0 <core::option::unwrap_failed>
+fca89:	e8 85 72 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcc1a:	e8 f4 70 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcc2b:	e8 e3 70 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcc3f:	e8 cf 70 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fce20:	e8 ee 6e 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcfb3:	e8 5b 6d 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fd15f:	e8 2c 89 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm0 native_replay_screen::sample::<2, false>: 246 static instruction lines
+fd1a0:	e8 0b 78 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fd46d:	e8 0e 1b 02 00       	call   11ef80 <<gigachess::board::Board>::play>
+fd4a7:	e8 04 75 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fd4e5:	e8 f6 73 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fd558:	e8 33 85 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm0 native_replay_screen::sample::<2, true>: 372 static instruction lines
+fd590:	e8 1b 74 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fd870:	e8 4b d1 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+fda2c:	e8 4f 15 02 00       	call   11ef80 <<gigachess::board::Board>::play>
+fda56:	e8 55 6f 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fda94:	e8 47 6e 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fdaef:	e8 ec 6c 01 00       	call   1147e0 <core::option::unwrap_failed>
+fdb13:	e8 78 7f 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm0 native_replay_screen::sample::<3, false>: 774 static instruction lines
+fdb50:	e8 5b 6e 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fe650:	e8 5b 63 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fe691:	e8 4a 62 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fe6f1:	e8 1d 56 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fe705:	e8 09 56 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fe716:	e8 f8 55 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm0 native_replay_screen::sample::<3, true>: 888 static instruction lines
+fe750:	e8 5b 62 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fea6c:	e8 4f bf 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+ff414:	e8 97 55 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+ff455:	e8 86 54 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+ff4b0:	e8 2b 53 01 00       	call   1147e0 <core::option::unwrap_failed>
+ff4c1:	e8 4d 48 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+ff4d2:	e8 3c 48 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+ff4e6:	e8 28 48 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm0 native_replay_screen::sample::<4, false>: 1978 static instruction lines
+ff520:	e8 8b 54 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+ffc2f:	e8 3c 9c 01 00       	call   119870 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+ffc93:	e8 98 8f 01 00       	call   118c30 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+1013eb:	e8 c0 35 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+10142c:	e8 af 34 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+10148c:	e8 82 28 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+10149d:	e8 71 28 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm0 native_replay_screen::sample::<4, true>: 2178 static instruction lines
+1014e0:	e8 cb 34 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+10180b:	e8 b0 91 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+101d51:	e8 1a 7b 01 00       	call   119870 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+101da5:	e8 86 6e 01 00       	call   118c30 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+1036cc:	e8 df 12 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+10370d:	e8 ce 11 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+103768:	e8 73 10 01 00       	call   1147e0 <core::option::unwrap_failed>
+103779:	e8 95 05 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+10378a:	e8 84 05 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm0 native_replay_screen::sample::<5, false>: 1521 static instruction lines
+1037c0:	e8 eb 11 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+103c81:	e8 ba 59 00 00       	call   109640 <<gigachess::board::Board>::make_move_general::<true, false, false, 1, false>>
+103cd5:	e8 16 50 00 00       	call   108cf0 <<gigachess::board::Board>::make_move_general::<true, false, false, 0, false>>
+104fb7:	e8 f4 f9 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+104ff8:	e8 e3 f8 04 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+105058:	e8 b6 ec 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm0 native_replay_screen::sample::<6, false>: 1662 static instruction lines
+105090:	e8 1b f9 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+1056e1:	e8 7a 2a 00 00       	call   108160 <<gigachess::board::Board>::make_move_general::<false, true, false, 1, false>>
+105741:	e8 8a 1f 00 00       	call   1076d0 <<gigachess::board::Board>::make_move_general::<false, true, false, 0, false>>
+1069cd:	e8 de df 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+106a0e:	e8 cd de 04 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+106a6e:	e8 a0 d2 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm0 native_replay_screen::sample::<7, false>: 799 static instruction lines
+106ab0:	e8 fb de 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+106de5:	e8 36 48 01 00       	call   11b620 <<gigachess::board::Board>::is_legal>
+1075e0:	e8 cb d3 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+107621:	e8 ba d2 04 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+107688:	e8 73 d1 00 00       	call   114800 <core::panicking::panic>
+107699:	e8 75 c6 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+1076aa:	e8 64 c6 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+1076be:	e8 50 c6 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<0, false>: 159 static instruction lines
+f9d51:	e8 5a ac 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+f9ed3:	e8 d8 aa 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+f9efe:	e8 dd a9 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+
+arm1 native_replay_screen::sample::<1, false>: 1555 static instruction lines
+f9f80:	e8 2b aa 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fa334:	e8 c7 02 02 00       	call   11a600 <<gigachess::board::Board>::is_pseudo_legal>
+fb021:	e8 8a 99 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fb062:	e8 79 98 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fb0c2:	e8 4c 8c 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb275:	e8 99 8a 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb289:	e8 85 8a 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb29a:	e8 74 8a 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb454:	e8 ba 88 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb5e0:	e8 2e 87 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fb776:	e8 15 a3 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm1 native_replay_screen::sample::<1, true>: 1654 static instruction lines
+fb7b0:	e8 fb 91 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fbb86:	e8 35 ee 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+fbd64:	e8 97 e8 01 00       	call   11a600 <<gigachess::board::Board>::is_pseudo_legal>
+fc9dc:	e8 cf 7f 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fca1d:	e8 be 7e 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fca78:	e8 63 7d 01 00       	call   1147e0 <core::option::unwrap_failed>
+fca89:	e8 85 72 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcc1a:	e8 f4 70 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcc2b:	e8 e3 70 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcc3f:	e8 cf 70 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fce20:	e8 ee 6e 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fcfb3:	e8 5b 6d 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fd15f:	e8 2c 89 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm1 native_replay_screen::sample::<2, false>: 246 static instruction lines
+fd1a0:	e8 0b 78 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fd46d:	e8 0e 1b 02 00       	call   11ef80 <<gigachess::board::Board>::play>
+fd4a7:	e8 04 75 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fd4e5:	e8 f6 73 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fd558:	e8 33 85 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm1 native_replay_screen::sample::<2, true>: 372 static instruction lines
+fd590:	e8 1b 74 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fd870:	e8 4b d1 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+fda2c:	e8 4f 15 02 00       	call   11ef80 <<gigachess::board::Board>::play>
+fda56:	e8 55 6f 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fda94:	e8 47 6e 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fdaef:	e8 ec 6c 01 00       	call   1147e0 <core::option::unwrap_failed>
+fdb13:	e8 78 7f 01 00       	call   115a90 <core::result::unwrap_failed>
+
+arm1 native_replay_screen::sample::<3, false>: 774 static instruction lines
+fdb50:	e8 5b 6e 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fe650:	e8 5b 63 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fe691:	e8 4a 62 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fe6f1:	e8 1d 56 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fe705:	e8 09 56 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+fe716:	e8 f8 55 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<3, true>: 888 static instruction lines
+fe750:	e8 5b 62 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+fea6c:	e8 4f bf 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+ff414:	e8 97 55 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+ff455:	e8 86 54 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+ff4b0:	e8 2b 53 01 00       	call   1147e0 <core::option::unwrap_failed>
+ff4c1:	e8 4d 48 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+ff4d2:	e8 3c 48 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+ff4e6:	e8 28 48 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<4, false>: 1978 static instruction lines
+ff520:	e8 8b 54 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+ffc2f:	e8 3c 9c 01 00       	call   119870 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+ffc93:	e8 98 8f 01 00       	call   118c30 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+1013eb:	e8 c0 35 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+10142c:	e8 af 34 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+10148c:	e8 82 28 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+10149d:	e8 71 28 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<4, true>: 2178 static instruction lines
+1014e0:	e8 cb 34 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+10180b:	e8 b0 91 01 00       	call   11a9c0 <<gigachess::move_event::MoveEvent>::from_validated>
+101d51:	e8 1a 7b 01 00       	call   119870 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+101da5:	e8 86 6e 01 00       	call   118c30 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+1036cc:	e8 df 12 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+10370d:	e8 ce 11 05 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+103768:	e8 73 10 01 00       	call   1147e0 <core::option::unwrap_failed>
+103779:	e8 95 05 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+10378a:	e8 84 05 01 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<5, false>: 1521 static instruction lines
+1037c0:	e8 eb 11 05 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+103c81:	e8 ba 59 00 00       	call   109640 <<gigachess::board::Board>::make_move_general::<true, false, false, 1, false>>
+103cd5:	e8 16 50 00 00       	call   108cf0 <<gigachess::board::Board>::make_move_general::<true, false, false, 0, false>>
+104fb7:	e8 f4 f9 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+104ff8:	e8 e3 f8 04 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+105058:	e8 b6 ec 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<6, false>: 1662 static instruction lines
+105090:	e8 1b f9 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+1056e1:	e8 7a 2a 00 00       	call   108160 <<gigachess::board::Board>::make_move_general::<false, true, false, 1, false>>
+105741:	e8 8a 1f 00 00       	call   1076d0 <<gigachess::board::Board>::make_move_general::<false, true, false, 0, false>>
+1069cd:	e8 de df 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+106a0e:	e8 cd de 04 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+106a6e:	e8 a0 d2 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm1 native_replay_screen::sample::<7, false>: 799 static instruction lines
+106ab0:	e8 fb de 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+106de5:	e8 36 48 01 00       	call   11b620 <<gigachess::board::Board>::is_legal>
+1075e0:	e8 cb d3 04 00       	call   1549b0 <<std::sys::pal::unix::time::Timespec>::now>
+107621:	e8 ba d2 04 00       	call   1548e0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+107688:	e8 73 d1 00 00       	call   114800 <core::panicking::panic>
+107699:	e8 75 c6 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+1076aa:	e8 64 c6 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+1076be:	e8 50 c6 00 00       	call   113d13 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<0, false>: 159 static instruction lines
+f9d31:	e8 5a b3 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+f9eb3:	e8 d8 b1 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+f9ede:	e8 dd b0 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+
+arm2 native_replay_screen::sample::<1, false>: 1784 static instruction lines
+f9f60:	e8 2b b1 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fa757:	e8 34 0f 02 00       	call   11b690 <<gigachess::board::Board>::is_castling_move>
+fb416:	e8 75 9c 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fb457:	e8 64 9b 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fb4b7:	e8 f7 92 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fb632:	e8 7c 91 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fb805:	e8 a9 8f 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fb978:	e8 36 8e 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fbb15:	e8 16 aa 01 00       	call   116530 <core::result::unwrap_failed>
+
+arm2 native_replay_screen::sample::<1, true>: 1953 static instruction lines
+fbb50:	e8 3b 95 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fbf5e:	e8 3d f1 01 00       	call   11b0a0 <<gigachess::move_event::MoveEvent>::from_validated>
+fc4f8:	e8 93 f1 01 00       	call   11b690 <<gigachess::board::Board>::is_castling_move>
+fd20e:	e8 7d 7e 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fd24f:	e8 6c 7d 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fd2aa:	e8 d1 7f 01 00       	call   115280 <core::option::unwrap_failed>
+fd2bb:	e8 f3 74 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fd443:	e8 6b 73 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fd614:	e8 9a 71 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fd790:	e8 1e 70 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+fd93c:	e8 ef 8b 01 00       	call   116530 <core::result::unwrap_failed>
+
+arm2 native_replay_screen::sample::<2, false>: 246 static instruction lines
+fd980:	e8 0b 77 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fdc4d:	e8 0e 1a 02 00       	call   11f660 <<gigachess::board::Board>::play>
+fdc87:	e8 04 74 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fdcc5:	e8 f6 72 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fdd38:	e8 f3 87 01 00       	call   116530 <core::result::unwrap_failed>
+
+arm2 native_replay_screen::sample::<2, true>: 372 static instruction lines
+fdd70:	e8 1b 73 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fe050:	e8 4b d0 01 00       	call   11b0a0 <<gigachess::move_event::MoveEvent>::from_validated>
+fe20c:	e8 4f 14 02 00       	call   11f660 <<gigachess::board::Board>::play>
+fe236:	e8 55 6e 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fe274:	e8 47 6d 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fe2cf:	e8 ac 6f 01 00       	call   115280 <core::option::unwrap_failed>
+fe2f3:	e8 38 82 01 00       	call   116530 <core::result::unwrap_failed>
+
+arm2 native_replay_screen::sample::<3, false>: 777 static instruction lines
+fe330:	e8 5b 6d 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fee37:	e8 54 62 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+fee78:	e8 43 61 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+feed8:	e8 d6 58 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+feeec:	e8 c2 58 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+feefd:	e8 b1 58 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<3, true>: 891 static instruction lines
+fef40:	e8 4b 61 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+ff25c:	e8 3f be 01 00       	call   11b0a0 <<gigachess::move_event::MoveEvent>::from_validated>
+ffbfb:	e8 90 54 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+ffc3c:	e8 7f 53 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+ffc97:	e8 e4 55 01 00       	call   115280 <core::option::unwrap_failed>
+ffca8:	e8 06 4b 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+ffcb9:	e8 f5 4a 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+ffccd:	e8 e1 4a 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<4, false>: 1978 static instruction lines
+ffd10:	e8 7b 53 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+10041f:	e8 ec 9e 01 00       	call   11a310 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+100483:	e8 48 92 01 00       	call   1196d0 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+101bdb:	e8 b0 34 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+101c1c:	e8 9f 33 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+101c7c:	e8 32 2b 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+101c8d:	e8 21 2b 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<4, true>: 2178 static instruction lines
+101cd0:	e8 bb 33 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+101ffb:	e8 a0 90 01 00       	call   11b0a0 <<gigachess::move_event::MoveEvent>::from_validated>
+102541:	e8 ca 7d 01 00       	call   11a310 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+102595:	e8 36 71 01 00       	call   1196d0 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+103ebc:	e8 cf 11 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+103efd:	e8 be 10 05 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+103f58:	e8 23 13 01 00       	call   115280 <core::option::unwrap_failed>
+103f69:	e8 45 08 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+103f7a:	e8 34 08 01 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<5, false>: 1521 static instruction lines
+103fb0:	e8 db 10 05 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+104471:	e8 5a 59 00 00       	call   109dd0 <<gigachess::board::Board>::make_move_general::<true, false, false, 1, false>>
+1044c5:	e8 b6 4f 00 00       	call   109480 <<gigachess::board::Board>::make_move_general::<true, false, false, 0, false>>
+1057a7:	e8 e4 f8 04 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+1057e8:	e8 d3 f7 04 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+105848:	e8 66 ef 00 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<6, false>: 1662 static instruction lines
+105880:	e8 0b f8 04 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+105ed1:	e8 1a 2a 00 00       	call   1088f0 <<gigachess::board::Board>::make_move_general::<false, true, false, 1, false>>
+105f31:	e8 2a 1f 00 00       	call   107e60 <<gigachess::board::Board>::make_move_general::<false, true, false, 0, false>>
+1071bd:	e8 ce de 04 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+1071fe:	e8 bd dd 04 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+10725e:	e8 50 d5 00 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm2 native_replay_screen::sample::<7, false>: 771 static instruction lines
+1072a0:	e8 eb dd 04 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+1075dd:	e8 1e 47 01 00       	call   11bd00 <<gigachess::board::Board>::is_legal>
+107d7a:	e8 11 d3 04 00       	call   155090 <<std::sys::pal::unix::time::Timespec>::now>
+107dbb:	e8 00 d2 04 00       	call   154fc0 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+107e22:	e8 79 d4 00 00       	call   1152a0 <core::panicking::panic>
+107e33:	e8 7b c9 00 00       	call   1147b3 <core::panicking::panic_bounds_check>
+107e44:	e8 6a c9 00 00       	call   1147b3 <core::panicking::panic_bounds_check>
+107e58:	e8 56 c9 00 00       	call   1147b3 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<0, false>: 159 static instruction lines
+f9d41:	e8 9a c8 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+f9ec3:	e8 18 c7 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+f9eee:	e8 1d c6 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+
+arm3 native_replay_screen::sample::<1, false>: 2003 static instruction lines
+f9f70:	e8 6b c6 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fa79c:	e8 7f 23 02 00       	call   11cb20 <<gigachess::board::Board>::is_castling_move>
+fb70f:	e8 cc ae 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fb750:	e8 bb ad 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fb7b0:	e8 8e a4 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fb94b:	e8 f3 a2 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fbb0c:	e8 32 a1 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fbc88:	e8 b6 9f 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fbdb6:	e8 05 bc 01 00       	call   1179c0 <core::result::unwrap_failed>
+fbdc7:	e8 77 9e 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<1, true>: 2103 static instruction lines
+fbe90:	e8 4b a7 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fc2ab:	e8 80 02 02 00       	call   11c530 <<gigachess::move_event::MoveEvent>::from_validated>
+fc83e:	e8 dd 02 02 00       	call   11cb20 <<gigachess::board::Board>::is_castling_move>
+fd7a4:	e8 37 8e 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fd7e5:	e8 26 8d 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fd840:	e8 cb 8e 01 00       	call   116710 <core::option::unwrap_failed>
+fd851:	e8 ed 83 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fd9e8:	e8 56 82 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fdbb3:	e8 8b 80 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fdd48:	e8 f6 7e 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+fde39:	e8 82 9b 01 00       	call   1179c0 <core::result::unwrap_failed>
+
+arm3 native_replay_screen::sample::<2, false>: 246 static instruction lines
+fdf30:	e8 ab 86 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fe1fd:	e8 ae 29 02 00       	call   120bb0 <<gigachess::board::Board>::play>
+fe237:	e8 a4 83 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fe275:	e8 96 82 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fe2e8:	e8 d3 96 01 00       	call   1179c0 <core::result::unwrap_failed>
+
+arm3 native_replay_screen::sample::<2, true>: 372 static instruction lines
+fe320:	e8 bb 82 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fe600:	e8 2b df 01 00       	call   11c530 <<gigachess::move_event::MoveEvent>::from_validated>
+fe7bc:	e8 ef 23 02 00       	call   120bb0 <<gigachess::board::Board>::play>
+fe7e6:	e8 f5 7d 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+fe824:	e8 e7 7c 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+fe87f:	e8 8c 7e 01 00       	call   116710 <core::option::unwrap_failed>
+fe8a3:	e8 18 91 01 00       	call   1179c0 <core::result::unwrap_failed>
+
+arm3 native_replay_screen::sample::<3, false>: 1031 static instruction lines
+fe8e0:	e8 fb 7c 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+ff7d3:	e8 08 6e 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+ff814:	e8 f7 6c 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+ff874:	e8 ca 63 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+ff885:	e8 b9 63 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+ff899:	e8 a5 63 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<3, true>: 1086 static instruction lines
+ff8d0:	e8 0b 6d 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+ffc0d:	e8 1e c9 01 00       	call   11c530 <<gigachess::move_event::MoveEvent>::from_validated>
+10088f:	e8 4c 5d 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+1008d0:	e8 3b 5c 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+10092b:	e8 e0 5d 01 00       	call   116710 <core::option::unwrap_failed>
+10093c:	e8 02 53 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+10094d:	e8 f1 52 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+100961:	e8 dd 52 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<4, false>: 1978 static instruction lines
+1009a0:	e8 3b 5c 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+1010af:	e8 ec a6 01 00       	call   11b7a0 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+101113:	e8 48 9a 01 00       	call   11ab60 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+10286b:	e8 70 3d 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+1028ac:	e8 5f 3c 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+10290c:	e8 32 33 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+10291d:	e8 21 33 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<4, true>: 2178 static instruction lines
+102960:	e8 7b 3c 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+102c8b:	e8 a0 98 01 00       	call   11c530 <<gigachess::move_event::MoveEvent>::from_validated>
+1031d1:	e8 ca 85 01 00       	call   11b7a0 <<gigachess::board::Board>::make_move_general::<true, true, false, 1, false>>
+103225:	e8 36 79 01 00       	call   11ab60 <<gigachess::board::Board>::make_move_general::<true, true, false, 0, false>>
+104b4c:	e8 8f 1a 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+104b8d:	e8 7e 19 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+104be8:	e8 23 1b 01 00       	call   116710 <core::option::unwrap_failed>
+104bf9:	e8 45 10 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+104c0a:	e8 34 10 01 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<5, false>: 1521 static instruction lines
+104c40:	e8 9b 19 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+105101:	e8 5a 5c 00 00       	call   10ad60 <<gigachess::board::Board>::make_move_general::<true, false, false, 1, false>>
+105155:	e8 b6 52 00 00       	call   10a410 <<gigachess::board::Board>::make_move_general::<true, false, false, 0, false>>
+106437:	e8 a4 01 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+106478:	e8 93 00 05 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+1064d8:	e8 66 f7 00 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<6, false>: 1662 static instruction lines
+106510:	e8 cb 00 05 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+106b61:	e8 1a 2d 00 00       	call   109880 <<gigachess::board::Board>::make_move_general::<false, true, false, 1, false>>
+106bc1:	e8 2a 22 00 00       	call   108df0 <<gigachess::board::Board>::make_move_general::<false, true, false, 0, false>>
+107e4d:	e8 8e e7 04 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+107e8e:	e8 7d e6 04 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+107eee:	e8 50 dd 00 00       	call   115c43 <core::panicking::panic_bounds_check>
+
+arm3 native_replay_screen::sample::<7, false>: 973 static instruction lines
+107f30:	e8 ab e6 04 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+108281:	e8 0a 4f 01 00       	call   11d190 <<gigachess::board::Board>::is_legal>
+108d09:	e8 d2 d8 04 00       	call   1565e0 <<std::sys::pal::unix::time::Timespec>::now>
+108d4a:	e8 c1 d7 04 00       	call   156510 <<std::sys::pal::unix::time::Timespec>::sub_timespec>
+108db1:	e8 7a d9 00 00       	call   116730 <core::panicking::panic>
+108dc2:	e8 7c ce 00 00       	call   115c43 <core::panicking::panic_bounds_check>
+108dd6:	e8 68 ce 00 00       	call   115c43 <core::panicking::panic_bounds_check>
+108de7:	e8 57 ce 00 00       	call   115c43 <core::panicking::panic_bounds_check>
