@@ -1,0 +1,2 @@
+benchmark_read_age_seconds=1800
+verify_ns=12379683313 point_setup_ns=757301103 cursor_setup_ns=282162902 shared_cert_ns=3539624489 parity_ns=35182716364 games=996160 moves=66636922 shared_token_bytes=24 shared_capacity=996160

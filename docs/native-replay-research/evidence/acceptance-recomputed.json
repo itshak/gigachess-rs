@@ -112,7 +112,22 @@
       "omitted_assembly": [
         "native-replay-cancellable-admission-smoke/assembly.asm.gz"
       ]
+    },
+    "49364172431/completed": {
+      "checked": 27,
+      "omitted_assembly": []
     }
+  },
+  "million_identity": {
+    "imported_records": 996160,
+    "oracle": {
+      "digest": "a41ba9da8fa643a1",
+      "moves": 66636922,
+      "records": 996160
+    },
+    "read_age_seconds": 1800,
+    "revision": "471b176b758e68e63864be7d520d960a479e86ea",
+    "word_sha256": "2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12"
   },
   "paired": {
     "49318755421/rich": {
@@ -237,6 +252,16 @@
       },
       "rows": 90,
       "sha256": "52a4f1b9ed079879847d8c8a500ebc674edf56d7bc2e8bd242554af879e9d19f"
+    },
+    "49364172431/completed/native-replay-consolidated-native-million": {
+      "arm_cells": 6,
+      "oracle": {
+        "digest": "a41ba9da8fa643a1",
+        "moves": 66636922,
+        "records": 996160
+      },
+      "rows": 180,
+      "sha256": "03f6d595c8a51b04f2de5004f923b2996b7b2fc0d09ceb35d7ee9a8ebb4ec8e7"
     }
   },
   "strict_gate": {

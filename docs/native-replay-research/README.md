@@ -154,3 +154,15 @@ identity, native million retry, macOS ARM retry and cancellable admission propos
 Current consolidated reviewer entry point: [ACCEPTANCE-CHECKPOINT.md](ACCEPTANCE-CHECKPOINT.md).
 The reproducible raw-evidence check is in research/native-replay-acceptance/verify.py;
 current engineering result is evidence/acceptance-recomputed.json.
+
+
+## Final bounded engineering checkpoint
+
+Read [ISSUE-48-FINAL-ENGINEERING-DISPOSITION.md](ISSUE-48-FINAL-ENGINEERING-DISPOSITION.md)
+for the latest authoritative statuses. Native million run 49364172431
+SUCCESS: 996,160 games, 66,636,922 plies, exact digest a41ba9da8fa643a1,
+paired B/SCID .936317 [.935270,.938119], 6.37% lower latency.
+Cancellable admission and macOS ARM completed. All bounded retries
+closed. Strict enabled gate remains HOLD; no waiver. Preserve
+released 0.5.1 for current production, research pin 471b176b,
+separate optional 2b250ba6. No independent acceptance or publication.

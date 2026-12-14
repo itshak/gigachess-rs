@@ -61,10 +61,35 @@ def verify_samples(path,native=False):
                 oracle=(dict(records=rows[0]['records'],moves=rows[0]['moves'],digest=rows[0]['digest']) if native else s['oracle']))
 
 out={'paired':{},'layout':{},'strict_gate':{},'manifests':{}}
-for run in ['49324756391','49324756406','49318755421','49363950730']:
+for run in ['49324756391','49324756406','49318755421','49363950730','49364172431']:
     for p in sorted((root/run).rglob('summary.json')):
         key=str(p.parent.relative_to(root))
-        out['paired'][key]=verify_samples(p.parent,native=(run=='49318755421'))
+        out['paired'][key]=verify_samples(p.parent,native=(run in ('49318755421','49364172431')))
+
+# Pin the independent million-source oracle and receipt identities, not
+# merely agreement between benchmark arms.
+million=root/'49364172431/completed/native-replay-consolidated-native-million'
+expected=dict(records=996160,moves=66636922,digest='a41ba9da8fa643a1')
+assert out['paired'][str(million.relative_to(root))]['oracle']==expected
+o=json.loads((million/'oracle.json').read_text())
+assert o==dict(games=expected['records'],plies=expected['moves'],digest=expected['digest'])
+assert (million/'revision.txt').read_text().strip()=='471b176b758e68e63864be7d520d960a479e86ea'
+assert (million/'references.txt').read_text().strip()=='official SCID 4a0d935680980ef135db089d7292bac18f76b1ca'
+word_hash='2a125a23e3d875ec42b183a6d3a4db69016293e5431b938ca52dc421bec50f12'
+for f in ['words.sha256','projected-words.sha256']:
+    assert (million/f).read_text().split()[0]==word_hash
+assert json.loads((million/'scid-import.json').read_text())['games']==expected['records']
+assert json.loads((million/'projected-import.json').read_text())['committed']==expected['records']
+p=json.loads((million/'projection.json').read_text())
+assert (p['source_games'],p['games'],p['plies'],p['excluded_empty'],p['excluded_nonstandard'],p['excluded_null'])==(1000000,996160,66636922,3840,0,0)
+p=json.loads((million/'projected-verification.json').read_text())
+assert (p['source_games'],p['games'],p['plies'],p['excluded_empty'],p['excluded_nonstandard'],p['excluded_null'])==(996160,996160,66636922,0,0,0)
+for arm in ['A','A2','B','C','P']:
+    lines=(million/f'{arm}.setup.txt').read_text().splitlines()
+    assert lines[0]=='benchmark_read_age_seconds=1800'
+    setup=dict(x.split('=') for x in lines[1].split())
+    assert (int(setup['games']),int(setup['moves']),int(setup['shared_token_bytes']),int(setup['shared_capacity']))==(996160,66636922,24,996160)
+out['million_identity']=dict(revision=(million/'revision.txt').read_text().strip(),word_sha256=word_hash,oracle=expected,imported_records=996160,read_age_seconds=1800)
 
 # Exact layout diagnostic: recompute paired CIs, compare per-block raw TSVs
 # with published summary and witness; verify source arms outside this parser.
@@ -97,7 +122,7 @@ for p in sorted((root/'49324756414').rglob('paired-gate.json')):
     out['strict_gate'][str(p.parent.relative_to(root))]=dict(blocks=d['blocks'],cells=len(d['cells']),flags=d['flags'],inconclusive=d['inconclusive'],aa_drift=d['aa_drift'])
 # Validate all present archived files for the relevant completed runs.
 # Original compressed assembly is deliberately not committed; report omissions.
-for run in ['49324756391','49324756406','49318755421','49361634912','49361991369','49361419806','49361634881','49363950730']:
+for run in ['49324756391','49324756406','49318755421','49361634912','49361991369','49361419806','49361634881','49363950730','49364172431']:
     for p in sorted((root/run).rglob('SHA256SUMS-original-artifact')):
         checked=0;omitted=[]
         for row in p.read_text().splitlines():
