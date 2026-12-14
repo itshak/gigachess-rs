@@ -184,6 +184,7 @@ pub mod research {
         }
         board
             .play_fast(mv)
+            .map(|_| ())
             .map_err(|_| CertificationError::InvalidMove { ply })
     }
 
