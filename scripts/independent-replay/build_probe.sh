@@ -4,7 +4,10 @@ source_dir=$1
 target_dir=$2
 probe=$3
 out=$4
-CARGO_TARGET_DIR="$target_dir" cargo build --manifest-path "$source_dir/Cargo.toml" --locked --release --lib
-rustc --edition=2021 -C opt-level=3 -C lto=fat -C codegen-units=1 -C panic=abort \
-  --extern "gigachess=$target_dir/release/libgigachess.rlib" \
-  -L "dependency=$target_dir/release/deps" "$probe" -o "$out"
+mkdir -p "$source_dir/examples"
+dest="$source_dir/examples/independent_hash_probe.rs"
+test ! -e "$dest"
+cp "$probe" "$dest"
+trap 'rm -- "$dest"' EXIT
+CARGO_TARGET_DIR="$target_dir" cargo build --manifest-path "$source_dir/Cargo.toml" --locked --release --example independent_hash_probe
+cp "$target_dir/release/examples/independent_hash_probe" "$out"

@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14, windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
         features: ['', 'pext', 'parallel']
     runs-on: ${{ matrix.os }}
     steps:
@@ -23,13 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: dtolnay/rust-toolchain@stable
       - name: Build independent baseline controls and candidate
         shell: bash
         run: |
           set -euxo pipefail
           base=76dab009047e4e852b204f230fa4eb25ac49e82c
+          git fetch --no-tags --depth=1 origin "$base"
           root="$RUNNER_TEMP/independent-replay"
           mkdir -p "$root"/{baseline-A,baseline-A2}
           for arm in A A2; do
@@ -43,7 +44,7 @@ jobs:
           sha256sum "$root"/{A,A2,C} >> "$root/identities.txt"
       - name: Counterbalanced hash-only measurements
         shell: bash
-        run: python3 scripts/independent-replay/paired_hash.py "$RUNNER_TEMP/independent-replay" 6 25000 100000 1000000 | tee "$RUNNER_TEMP/independent-replay/summary.txt"
+        run: python3 scripts/independent-replay/paired_hash.py "$RUNNER_TEMP/independent-replay" 12 25000 100000 1000000 | tee "$RUNNER_TEMP/independent-replay/summary.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

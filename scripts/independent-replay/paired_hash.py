@@ -39,5 +39,8 @@ with (root/"raw.csv").open("w") as f:
         # Ratios are paired by round, not ratios of unrelated aggregate runs.
         summary = {a: round(statistics.median(samples[a])/1e6,3) for a in arms}
         ratios = [x/y for x,y in zip(samples["A"],samples["C"])]
-        print(size, summary, "median paired A/C",round(statistics.median(ratios),4),flush=True)
+        boot = random.Random(0xE010 + size)
+        medians = sorted(statistics.median(boot.choices(ratios, k=len(ratios))) for _ in range(10000))
+        print(size, summary, "median paired A/C",round(statistics.median(ratios),4),
+              "paired bootstrap 95% interval", [round(medians[i],4) for i in (250,9749)],flush=True)
         corpus.unlink()

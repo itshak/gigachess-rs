@@ -32,3 +32,18 @@ Hypothesis: removing checker maintenance and unused failure rollback reduces
 cost without changing checked replay semantics. Retention requires exact parity,
 controlled release measurements, and primitive nonregression; no speedup
 claimed before measurement. No dependency, wire format, or license change.
+
+## E01 local evidence and CI repair
+
+Initial code candidate 36a3c6b2a0a55c79a0c518ecac74856c5291c929:
+4/4 targeted tests passed, including 131072 exhaustive word/prefix cases,
+960 starting arrangements, and exceptional custom positions. Local synthetic
+25000-game, 1983380-ply run: six paired A/C rounds, A median 98.291 ms,
+C median 78.320 ms, median paired speedup 1.2593. Every per-game output
+matched exactly. Raw samples and build identities preserved in evidence/e01-local.
+The shared server is not an isolated qualification runner; results preliminary.
+One C round was slower than its paired A. A2 and B were absent.
+CI 49402005961 hash control failed at manual rustc linking (E0463); replace
+probe linkage with Cargo-managed example builds. macOS-14 jobs cancelled
+without steps; retry on macOS-15. Narrow baseline fetch to exact authorized
+revision. This changes infrastructure only, not E01 implementation or tests.
