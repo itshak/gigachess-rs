@@ -1,0 +1,150 @@
+{"block": 0, "rank": 0, "arm": "A2", "mode": "copied", "scan_ns": 172924953, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 0, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 219121093, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 0, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173856354, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 0, "rank": 3, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 5999508, "scan_ns": 131287057}
+{"block": 0, "rank": 4, "arm": "A", "mode": "copied", "scan_ns": 172982407, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 1, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218571304, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 1, "rank": 1, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174062689, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 1, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6044745, "scan_ns": 131171947}
+{"block": 1, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 173596922, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 1, "rank": 4, "arm": "A", "mode": "copied", "scan_ns": 172323527, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 2, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173882883, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 2, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 5969614, "scan_ns": 134221860}
+{"block": 2, "rank": 2, "arm": "A2", "mode": "copied", "scan_ns": 173106712, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 2, "rank": 3, "arm": "R", "mode": "borrowed-reference", "scan_ns": 219313617, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 2, "rank": 4, "arm": "A", "mode": "copied", "scan_ns": 172692801, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 3, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 220341831, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 3, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6534917, "scan_ns": 131137996}
+{"block": 3, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172962818, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 3, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172443824, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 3, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174739576, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 4, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218633933, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 4, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 5926132, "scan_ns": 131684053}
+{"block": 4, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174403816, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 4, "rank": 3, "arm": "A", "mode": "copied", "scan_ns": 172752042, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 4, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 172472110, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 5, "rank": 0, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6032619, "scan_ns": 131249973}
+{"block": 5, "rank": 1, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174264872, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 5, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172592777, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 5, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 173028640, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 5, "rank": 4, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218498485, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 6, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218070864, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 6, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172729139, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 6, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174205314, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 6, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172664003, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 6, "rank": 4, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6102251, "scan_ns": 131335369}
+{"block": 7, "rank": 0, "arm": "A2", "mode": "copied", "scan_ns": 172722829, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 7, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 219430598, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 7, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172696180, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 7, "rank": 3, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174003506, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 7, "rank": 4, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6025558, "scan_ns": 131074634}
+{"block": 8, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218637430, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 8, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 5998909, "scan_ns": 131542484}
+{"block": 8, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 173372497, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 8, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172578827, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 8, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173870190, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 9, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173756902, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 9, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172230594, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 9, "rank": 2, "arm": "R", "mode": "borrowed-reference", "scan_ns": 220472844, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 9, "rank": 3, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6425867, "scan_ns": 131433294}
+{"block": 9, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 172677592, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 10, "rank": 0, "arm": "A", "mode": "copied", "scan_ns": 172529564, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 10, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218525975, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 10, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6114990, "scan_ns": 131602873}
+{"block": 10, "rank": 3, "arm": "B", "mode": "borrowed-fused", "scan_ns": 176007258, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 10, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 174868961, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 11, "rank": 0, "arm": "A", "mode": "copied", "scan_ns": 184155173, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 11, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6200185, "scan_ns": 131324292}
+{"block": 11, "rank": 2, "arm": "A2", "mode": "copied", "scan_ns": 173346258, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 11, "rank": 3, "arm": "R", "mode": "borrowed-reference", "scan_ns": 219146750, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 11, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 177091496, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 12, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218227155, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 12, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172755267, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 12, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6060469, "scan_ns": 131071330}
+{"block": 12, "rank": 3, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174163042, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 12, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 172903325, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 13, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174300514, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 13, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172522305, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 13, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6119476, "scan_ns": 131188244}
+{"block": 13, "rank": 3, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218951625, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 13, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 173204771, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 14, "rank": 0, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6541468, "scan_ns": 131346978}
+{"block": 14, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 219425584, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 14, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174090116, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 14, "rank": 3, "arm": "A", "mode": "copied", "scan_ns": 175310655, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 14, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 172472623, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 15, "rank": 0, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6039178, "scan_ns": 131359807}
+{"block": 15, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218920990, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 15, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172676423, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 15, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172157058, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 15, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174036647, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 16, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174055425, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 16, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172429730, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 16, "rank": 2, "arm": "A2", "mode": "copied", "scan_ns": 173084083, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 16, "rank": 3, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6024817, "scan_ns": 131230376}
+{"block": 16, "rank": 4, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218870806, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 17, "rank": 0, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6074861, "scan_ns": 131201513}
+{"block": 17, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218732152, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 17, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 173097313, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 17, "rank": 3, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174192327, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 17, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 172575754, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 18, "rank": 0, "arm": "A2", "mode": "copied", "scan_ns": 172080414, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 18, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172294441, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 18, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6013891, "scan_ns": 131262874}
+{"block": 18, "rank": 3, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174051138, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 18, "rank": 4, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218339423, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 19, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 217930110, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 19, "rank": 1, "arm": "A2", "mode": "copied", "scan_ns": 172324544, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 19, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173859026, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 19, "rank": 3, "arm": "A", "mode": "copied", "scan_ns": 172594983, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 19, "rank": 4, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6058436, "scan_ns": 131325406}
+{"block": 20, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218701567, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 20, "rank": 1, "arm": "A2", "mode": "copied", "scan_ns": 172624807, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 20, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6091375, "scan_ns": 131328220}
+{"block": 20, "rank": 3, "arm": "A", "mode": "copied", "scan_ns": 172930106, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 20, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174612846, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 21, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 176814671, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 21, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6050856, "scan_ns": 131352326}
+{"block": 21, "rank": 2, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218367464, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 21, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172702361, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 21, "rank": 4, "arm": "A", "mode": "copied", "scan_ns": 172551278, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 22, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174194400, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 22, "rank": 1, "arm": "A2", "mode": "copied", "scan_ns": 173253561, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 22, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172522617, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 22, "rank": 3, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6020097, "scan_ns": 131175282}
+{"block": 22, "rank": 4, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218924627, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 23, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174190664, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 23, "rank": 1, "arm": "A2", "mode": "copied", "scan_ns": 175072943, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 23, "rank": 2, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6359316, "scan_ns": 131381625}
+{"block": 23, "rank": 3, "arm": "A", "mode": "copied", "scan_ns": 172946112, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 23, "rank": 4, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218572999, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 24, "rank": 0, "arm": "A", "mode": "copied", "scan_ns": 173088150, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 24, "rank": 1, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218361898, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 24, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174577274, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 24, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172507595, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 24, "rank": 4, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6064552, "scan_ns": 131231515}
+{"block": 25, "rank": 0, "arm": "A", "mode": "copied", "scan_ns": 173033890, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 25, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6110079, "scan_ns": 131279886}
+{"block": 25, "rank": 2, "arm": "A2", "mode": "copied", "scan_ns": 173238321, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 25, "rank": 3, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218492090, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 25, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173979724, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 26, "rank": 0, "arm": "A2", "mode": "copied", "scan_ns": 172283315, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 26, "rank": 1, "arm": "A", "mode": "copied", "scan_ns": 172463910, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 26, "rank": 2, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173567746, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 26, "rank": 3, "arm": "R", "mode": "borrowed-reference", "scan_ns": 222121886, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 26, "rank": 4, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6002871, "scan_ns": 131323310}
+{"block": 27, "rank": 0, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174054624, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 27, "rank": 1, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6056050, "scan_ns": 131692273}
+{"block": 27, "rank": 2, "arm": "R", "mode": "borrowed-reference", "scan_ns": 219022251, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 27, "rank": 3, "arm": "A", "mode": "copied", "scan_ns": 172466986, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 27, "rank": 4, "arm": "A2", "mode": "copied", "scan_ns": 172573683, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 28, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 218513301, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 28, "rank": 1, "arm": "A2", "mode": "copied", "scan_ns": 172703664, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 28, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172589096, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 28, "rank": 3, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6128225, "scan_ns": 131381015}
+{"block": 28, "rank": 4, "arm": "B", "mode": "borrowed-fused", "scan_ns": 174317220, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 29, "rank": 0, "arm": "R", "mode": "borrowed-reference", "scan_ns": 222762670, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 29, "rank": 1, "arm": "B", "mode": "borrowed-fused", "scan_ns": 173765868, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 29, "rank": 2, "arm": "A", "mode": "copied", "scan_ns": 172159853, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 29, "rank": 3, "arm": "A2", "mode": "copied", "scan_ns": 172716933, "records": 100000, "moves": 6717385, "digest": "6b6afd2db17db829"}
+{"block": 29, "rank": 4, "arm": "SCID", "records": 100000, "moves": 6717385, "comments": 0, "nags": 0, "variations": 0, "digest": "6b6afd2db17db829", "open_ns": 6034457, "scan_ns": 131321878}

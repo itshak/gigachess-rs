@@ -72,8 +72,7 @@ direct event/FEN/final Board96 parity and checked admission.
 
 B saves 4.6% paired native scan time relative to A, retains exact
 live borrowed range and snapshot identity. B/SCID separate medians
-1.2661; needs another ~21.0% reduction. New 100K job still executing
-at this checkpoint. Setup verification, lookup, byte and word
+1.2661; needs another ~21.0% reduction. 100K job subsequently completed; see below. Setup verification, lookup, byte and word
 certification, copying and full parity recorded individually; all
 arms prepared both certificate kinds to enable matched diagnostic.
 Production byte-only mode would not need the copied certificates.
@@ -104,3 +103,75 @@ No production API, published dependency, or persistent proof.
 
 All experimental paths remain feature gated. No persistent trust
 admission, stable API or downstream production changes are authorized.
+
+## Native borrowed 100K: completed, scan nonregression not established
+
+Both jobs of run 49247148678 succeeded. 100,000 games, 6,717,385
+plies; exact digest 6b6afd2db17db829. Thirty paired blocks, exact
+record bytes and all intermediate event/FEN parity.
+
+| Arm | Median ms | p95 ms | Paired ratio to A [95% CI] |
+|---|---:|---:|---:|
+| A copied fused | 172.685 | 175.311 | 1 |
+| A2 copied fused | 172.703 | 174.869 | 1.00039 [0.99860,1.00179] |
+| B borrowed fused | 174.127 | 176.815 | 1.00873 [1.00745,1.00962] |
+| R borrowed separate | 218.717 | 222.122 | 1.26635 [1.26425,1.26867] |
+| SCID GameView | 131.324 | 131.692 | 0.76044 [0.75921,0.76122] |
+
+B is 0.87% slower than copied fused, with stable A/A2. Borrowing
+eliminates word-copy and equality work in its lane, but that
+does not prove a speedup. It may alter locality; the cause of this
+regression remains unmeasured. Verification 1.16–1.23 s,
+byte admission ~439–444 ms, copied-word admission ~434–436 ms,
+copy ~19–21 ms, lookup ~54–59 ms separately. Same-run native
+B/SCID median ratio 1.326; approximately 24.6% further
+latency reduction required. Do not select the borrowed path solely
+for performance. Memory/layout and trust benefits remain relevant.
+
+## Checked fast ablation: completed
+
+Run 49248107631, source 55e9d649f1446e984d37175abcfcc19619de26e4.
+Exact published A and independent A2; all five source arms passed
+11 targeted correctness tests each. The full paired matrix is in
+evidence/49248107631/summary.json (raw 30-block samples retained).
+Paired latency changes vs A, negative is faster:
+
+| Mode | Rights only | Mover only | Combined ordinary | + hypothetical safety |
+|---|---:|---:|---:|---:|
+| Checked-fast | -0.02% | -9.01% | -15.47% | -14.32% |
+| Checked-full | +1.37% | +0.84% | +1.10% | +3.48% |
+| Trusted-fast | -1.32% | -4.52% | -6.76% | -8.79% |
+| Trusted-full | +0.20% | +0.23% | +0.16% | +0.64% |
+| Checked-fast-event | -0.40% | -5.45% | -5.42% | -7.32% |
+| Checked-full-event | -1.08% | +1.19% | +2.06% | -1.06% |
+| Trusted-fast-event | +0.58% | +2.46% | +0.18% | -2.02% |
+| Trusted-full-event | +0.08% | -0.58% | +0.28% | -1.01% |
+
+Rights-only negligible checked gain. Mover reuse materially improves
+checked fast; ordinary kernel compounds gains. Hypothetical king safety
+improves checked event relative to ordinary but worsens checked word
+relative to ordinary. Whole-binary regressions, including unchanged
+full-transition paths, remain; do not assert a causal layout finding
+without evidence. None of these arms qualifies as a production replacement.
+Instead isolate the new feature-gated forward kernel on published source.
+
+## Compact and isolated research candidates
+
+Shared immutable start candidate abad7679adc330bd0f6f92dc6baf216d1fe0580a.
+A shared-start certificate borrows the exact Board and byte slice instead
+of copying Board96 per record. On a 64-bit host expected struct footprint
+24 vs 112 bytes, 88 bytes saved per certificate (88 MB per million);
+this is a layout calculation, not RSS measurement. Both borrows must
+remain live. Test actual size, exact start and range identity, malformed
+input and state parity. No persistent trust or cross-snapshot reuse.
+
+Isolated candidate fcedc64df704b4d6ac4a444334b11abd60afef42 is
+based directly on exact published 76dab009047e4e852b204f230fa4eb25ac49e82c.
+Source changes to existing board/replay files and Cargo.toml are
+insertions only. Existing public checked transitions and MoveEvent
+implementation unchanged. The research minimal ordinary kernel uses
+published checked separate-event/fast transition fallback for special
+moves; no cumulative B1/B2/B3 default changes. Includes all research
+certificates and fast admission alternative. Need new paired timing and
+Magic/PEXT correctness, not inheritance of B3 timing. Workflow source
+a576e2bb7806565889fbbe9efcaabb3503d55bd6. Release not authorized.

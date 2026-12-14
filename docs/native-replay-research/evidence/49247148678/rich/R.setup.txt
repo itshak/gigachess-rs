@@ -1,0 +1,1 @@
+open_ns=81781 verify_ns=1233019582 lookup_ns=58256948 byte_cert_ns=442626595 copy_ns=20921690 word_cert_ns=435742975 parity_ns=2824298253 games=100000 moves=6717385
