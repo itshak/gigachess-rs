@@ -271,7 +271,6 @@ pub mod foundation {
         }
 
         #[inline(always)]
-        #[inline(always)]
         pub fn replay_full<F>(&self, mut callback: F) -> Board
         where
             F: FnMut(&Board, usize) -> Flow,
@@ -443,7 +442,6 @@ pub mod foundation {
         }
 
         /// Post-move event observation using the published separate operations.
-        #[inline(always)]
         #[inline(always)]
         pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
         where
