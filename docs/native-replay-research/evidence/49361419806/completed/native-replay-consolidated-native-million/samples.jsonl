@@ -1,0 +1,14 @@
+{"block": 0, "rank": 0, "arm": "C", "mode": "point-chain", "scan_ns": 1988976807, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 0, "rank": 1, "arm": "B", "mode": "cursor-planes", "scan_ns": 1298550341, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 0, "rank": 2, "arm": "P", "mode": "prepared-planes", "scan_ns": 1219731806, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 0, "rank": 3, "arm": "A2", "mode": "cursor-chain", "scan_ns": 1609150921, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 0, "rank": 4, "arm": "SCID", "records": 996160, "moves": 66636922, "comments": 0, "nags": 0, "variations": 0, "digest": "a41ba9da8fa643a1", "open_ns": 65975151, "scan_ns": 1660813918}
+{"block": 0, "rank": 5, "arm": "A", "mode": "cursor-chain", "scan_ns": 1605800940, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 1, "rank": 0, "arm": "C", "mode": "point-chain", "scan_ns": 1992250690, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 1, "rank": 1, "arm": "B", "mode": "cursor-planes", "scan_ns": 1296516083, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 1, "rank": 2, "arm": "A2", "mode": "cursor-chain", "scan_ns": 1600900860, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 1, "rank": 3, "arm": "P", "mode": "prepared-planes", "scan_ns": 1220201547, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 1, "rank": 4, "arm": "SCID", "records": 996160, "moves": 66636922, "comments": 0, "nags": 0, "variations": 0, "digest": "a41ba9da8fa643a1", "open_ns": 66019152, "scan_ns": 1664254170}
+{"block": 1, "rank": 5, "arm": "A", "mode": "cursor-chain", "scan_ns": 1605755043, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 2, "rank": 0, "arm": "C", "mode": "point-chain", "scan_ns": 1998206162, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}
+{"block": 2, "rank": 1, "arm": "P", "mode": "prepared-planes", "scan_ns": 1219749993, "records": 996160, "moves": 66636922, "digest": "a41ba9da8fa643a1"}

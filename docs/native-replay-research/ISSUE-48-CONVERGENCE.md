@@ -124,3 +124,6 @@ cannot justify an attributable source fix, report that blocker
 for independent review rather than random layout tuning. Native
 million, macOS and optional cancellable admission remain pending.
 No independent publication.
+
+Subsequent exact attribution and harness remediation:
+[ISSUE-48-ATTRIBUTION-AND-REMEDIATION.md](ISSUE-48-ATTRIBUTION-AND-REMEDIATION.md).

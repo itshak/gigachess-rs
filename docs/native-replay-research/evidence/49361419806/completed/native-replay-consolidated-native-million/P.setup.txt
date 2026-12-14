@@ -1,0 +1,5 @@
+verify_ns=15237656214 point_setup_ns=669536159 cursor_setup_ns=146605459 shared_cert_ns=4231905762 parity_ns=62123486151 games=996160 moves=66636922 shared_token_bytes=24 shared_capacity=996160
+
+thread 'main' (8186) panicked at src/bin/native_fused_probe.rs:120:8:
+called `Result::unwrap()` on an `Err` value: Cancelled
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
