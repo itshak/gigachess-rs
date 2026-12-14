@@ -65,3 +65,33 @@ No production change is requested until qualified and authorized.
 ## Native access follow-up
 
 See [SCREEN-INTEGRATED-NATIVE.md](SCREEN-INTEGRATED-NATIVE.md): integrated minimal native scan 17.9% behind SCID on 25K, prepared view diagnostic 7.6% faster but not equivalent. The pinned PlyByte point lookup performs two database gets; its existing opening cursor pattern is the basis for a temporary CI-only sequential scan experiment 49251367438. PlyByte agent should independently investigate ordered native cursor and sparse survivor access without assuming dense-scan findings apply to all queries. No production modifications have been made.
+
+
+## Current qualified warm native checkpoint (2026-12-14)
+
+Supersede earlier diagnostic pin for warm replay with isolated
+2e19b9816aa1472db2dac6d5247176e6a34e24c7. See
+[SCREEN-NATIVE-PARITY.md](SCREEN-NATIVE-PARITY.md). New native
+cursor run 49251367438 shows 18.2%/16.8% paired cursor improvement
+and SCID-relative ratios 0.95336/1.00406 on 25K/100K.
+Actual token layout 24 B vs 128 B, not 112 B. This independently
+corroborates PlyByte A05 point-get versus cursor measurements.
+PlyByte agent's research/compact-adaptive-native-indexes
+bcf693a7738a2fe59d8e330b1c3ba88bcb053694 already records the
+access-only screen; use the exact new temporary patch and evidence
+to justify production-design qualification, not an unreviewed merge.
+ChessDB dossier 447c6a9fcaac3ea6e1ddd22c6c3027458b101011 explicitly
+identifies the post-event epoch consumer as outstanding. Preserve
+its compiled target, outgoing continuation, branch-local semantics
+and native planner freedom. Coordinate a diagnostic event-driven
+adapter using the isolated candidate, actual ordered query results,
+observed plies, and both preparation and scan costs.
+Do not require every native driver to use the same lane.
+
+Fast admission tests are now passed for the two research revisions;
+not yet a production authorization. New checked prefix source
+2832fde9b2ee1fbe79014e60dda9765c57d36660 is a separate unqualified
+experiment: on early Break the unread suffix is not validated;
+never use it where whole-record validation is required without
+separate proof. Preserve cancellation/error order and staged outputs.
+No production repository modifications or publications.

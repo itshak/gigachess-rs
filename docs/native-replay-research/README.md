@@ -134,3 +134,5 @@ Million-record evidence, minimal event and borrowed byte results: [SCREEN-MILLIO
 Research-only downstream interface and trust requirements: [DOWNSTREAM-HANDOFF.md](DOWNSTREAM-HANDOFF.md).
 
 Integrated native minimal replay, rejected fixture, and sequential cursor experiment: [SCREEN-INTEGRATED-NATIVE.md](SCREEN-INTEGRATED-NATIVE.md).
+
+Warm native parity and corrected isolated qualification: [SCREEN-NATIVE-PARITY.md](SCREEN-NATIVE-PARITY.md).
