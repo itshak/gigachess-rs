@@ -168,6 +168,17 @@ fn borrowed_bytes_exact_identity_and_checked_boundaries() {
         Flow::Break
     });
     assert_eq!(calls, 1);
+    let mut minimal = cert.replay_fast_events_minimal(|b, e, i| {
+        assert_eq!(i, 1);
+        assert_eq!(e, event);
+        assert_eq!(b.to_fen(), expected.to_fen());
+        Flow::Break
+    });
+    minimal.refresh_caches().unwrap();
+    assert_eq!(
+        minimal.to_board96().unwrap(),
+        expected.to_board96().unwrap()
+    );
     actual.refresh_caches().unwrap();
     assert_eq!(actual.to_board96().unwrap(), expected.to_board96().unwrap());
     assert_eq!(

@@ -206,6 +206,25 @@ pub mod research {
             board
         }
 
+        /// Minimal forward kernel over the exact certified byte range.
+        #[inline(always)]
+        pub fn replay_fast_events_minimal<F>(&self, mut callback: F) -> Board
+        where
+            F: FnMut(&Board, MoveEvent, usize) -> Flow,
+        {
+            let mut board = self.start;
+            for (i, b) in self.bytes.chunks_exact(2).enumerate() {
+                let event =
+                    board.certified_fast_event_minimal(Move::from_word(u16::from_le_bytes([
+                        b[0], b[1],
+                    ])));
+                if callback(&board, event, i + 1) == Flow::Break {
+                    break;
+                }
+            }
+            board
+        }
+
         #[inline(always)]
         pub fn replay_fast_events_reference<F>(&self, mut callback: F) -> Board
         where
