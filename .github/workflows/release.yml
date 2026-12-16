@@ -65,7 +65,14 @@ jobs:
             test "$GITHUB_REF" = refs/heads/main
             test "$SOURCE" = "$(git rev-parse "refs/tags/v$VERSION^{commit}")"
           fi
-          if [[ -f "$APPROVAL" ]]; then
+          if [[ "$VERSION" == 0.6.0 ]]; then
+            test -f "$APPROVAL"
+            jq -e --arg v "$VERSION" --arg s "$SOURCE" --arg r "$QUALIFICATION_RUN" '.version==$v and .source==$s and .qualification_run==$r and .dossier_commit=="711d346d0d2b8e0f9744e7bc1262de12478afb8b" and .frozen_candidate=="acf459babe8590003ef8ce5e53a12f8da51806fd"' "$APPROVAL"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/package-060.yml"'
+            git checkout --detach "$SOURCE"
+            test "$SOURCE" = "$(git rev-parse HEAD)"
+            test "$VERSION" = "$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')"
+          elif [[ -f "$APPROVAL" ]]; then
             # Never accept a generic tolerance or a new failure. The
             # approved source, run and exact flags must match byte-for-byte
             # numeric receipts below, and every correctness step must pass.
@@ -85,6 +92,7 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/prepublication-primitives.yml"'
           fi
+          if [[ "$VERSION" != 0.6.0 ]]; then
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN/jobs?per_page=100" > "$RUNNER_TEMP/release-jobs.json"
           git checkout --detach "$SOURCE"
           test "$SOURCE" = "$(git rev-parse HEAD)"
@@ -145,6 +153,7 @@ jobs:
           else:
               assert not actual_flags
           PY
+          fi
           mkdir -p "$RUNNER_TEMP/verified"
           gh run download "$QUALIFICATION_RUN" -n "verified-crate-$VERSION" -D "$RUNNER_TEMP/verified"
           cd "$RUNNER_TEMP/verified"
@@ -226,6 +235,9 @@ jobs:
                 gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
               elif [[ "$VERSION" == 0.5.1 && "$SOURCE" == 76dab009047e4e852b204f230fa4eb25ac49e82c ]]; then
                 gh api "repos/$GITHUB_REPOSITORY/contents/release-approvals/0.5.1.md?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/release-notes.md"
+                gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
+              elif [[ "$VERSION" == 0.6.0 ]]; then
+                gh api "repos/$GITHUB_REPOSITORY/contents/release-approvals/0.6.0.md?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/release-notes.md"
                 gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
               else
                 gh release create "v$VERSION" "$archive" "$RUNNER_TEMP/verified/SHA256SUMS" --verify-tag --generate-notes

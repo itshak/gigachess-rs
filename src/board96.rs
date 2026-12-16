@@ -88,7 +88,7 @@ impl Board {
         }
     }
 
-    fn validate_board96(&self, caches: bool) -> Result<(), Board96Error> {
+    pub(crate) fn validate_board96(&self, caches: bool) -> Result<(), Board96Error> {
         let mut union = 0u64;
         for plane in self.roles {
             if union & plane != 0 {

@@ -1,3 +1,21 @@
+# Upgrading from 0.5.1 to 0.6.0
+
+0.6.0 is an additive minor release. Existing 0.5.x callers, `Board96` v1
+snapshots, and canonical 16-bit `moves2` streams require no changes or
+re-indexing.
+
+- To adopt the new independently authored fused forward replay and move-event
+  facilities, enable the optional `replay-foundation` feature in `Cargo.toml`:
+  `gigachess = { version = "0.6.0", default-features = false, features = ["replay-foundation"] }`.
+- Fast replay lanes retain the existing stale-cache contract: call
+  `refresh_caches()` before requiring coherent Polyglot hashes or cached
+  checkers, or use `replay_full`.
+- `ValidatedReplayStart` and certified replay tokens bind live borrows only;
+  drivers remain responsible for snapshot/generation identity and native
+  physical validation.
+
+---
+
 # Upgrading from 0.4.1 to 0.5.0
 
 This is a breaking Rust API/feature release; existing valid Board96 v1

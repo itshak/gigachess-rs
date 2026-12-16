@@ -1,6 +1,6 @@
 [package]
 name = "gigachess"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 rust-version = "1.88"
 authors = ["GigaChess Contributors"]
@@ -16,6 +16,7 @@ include = ["/src/**/*.rs", "/tests/**/*.rs", "/tests/data/*", "/benches/**/*.rs"
 
 [features]
 default = []
+replay-foundation = []
 parallel = ["dep:rayon"]
 pext = [] # Enables hardware PEXT (BMI2) 1-cycle bitboards
 

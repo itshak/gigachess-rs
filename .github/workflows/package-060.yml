@@ -1,0 +1,92 @@
+name: Package and verify GigaChess 0.6.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/package-060.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Verify package, deterministic repack, docs, tests, and MSRV 1.88 consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "0.6.0" = "$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')"
+          cargo +1.97.1 package --locked
+          cargo +1.97.1 package --list --locked
+          mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/consumer/src"
+          cp target/package/gigachess-0.6.0.crate "$RUNNER_TEMP/verified/"
+          (cd "$RUNNER_TEMP/verified" && sha256sum gigachess-0.6.0.crate > SHA256SUMS)
+          git rev-parse HEAD > "$RUNNER_TEMP/verified/commit.txt"
+          git worktree add --detach "$RUNNER_TEMP/repack" HEAD
+          (cd "$RUNNER_TEMP/repack" && cargo +1.97.1 package --locked --no-verify)
+          cmp "$RUNNER_TEMP/repack/target/package/gigachess-0.6.0.crate" "$RUNNER_TEMP/verified/gigachess-0.6.0.crate"
+          tar -xOzf "$RUNNER_TEMP/verified/gigachess-0.6.0.crate" gigachess-0.6.0/.cargo_vcs_info.json | jq -e --arg sha "$(git rev-parse HEAD)" '.git.sha1 == $sha and (.git.dirty // false) == false and .path_in_vcs == ""'
+          git worktree remove "$RUNNER_TEMP/repack" --force
+          tar -xzf "$RUNNER_TEMP/verified/gigachess-0.6.0.crate" -C "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer/gigachess-0.6.0"
+          grep -Fq "Copyright (c) 2026 Yahor Barkouski" licenses/UltraChess-MIT.txt
+          test -f THIRD_PARTY_NOTICES.md
+          RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links" cargo +1.97.1 doc --locked --no-deps --all-features
+          cargo +1.97.1 test --locked --doc --all-features
+          cargo +1.97.1 check --locked --all-targets --all-features
+          cargo +1.97.1 test --locked --release --no-default-features
+          cargo +1.97.1 test --locked --release --all-features
+          cd ..
+          cat > Cargo.toml <<'MANIFEST'
+          [package]
+          name = "gigachess-060-consumer"
+          version = "0.0.0"
+          edition = "2021"
+          [dependencies]
+          gigachess = { path = "gigachess-0.6.0", version = "=0.6.0", default-features = false, features = ["replay-foundation"] }
+          MANIFEST
+          cat > src/main.rs <<'RUST'
+          use gigachess::{Board, replay::{Flow, foundation::ValidatedReplayStart}};
+          fn main() {
+              let b = Board::startpos();
+              assert_eq!(std::mem::size_of::<Board>(), 96);
+              let m = b.legal_moves()[0];
+              let bytes = m.word().to_le_bytes();
+              let p = ValidatedReplayStart::new(&b).unwrap();
+              let c = p.certify_independent(&bytes, false).unwrap();
+              let setup = p.prepare_directory();
+              let mut post = c.replay_fast_events_prepared_directory(&setup, |_, e, n| {
+                  assert_eq!(n, 1); assert_eq!(e.encoded, m); Flow::Continue
+              }).unwrap();
+              post.refresh_caches().unwrap();
+              let mut r = b; r.play(m).unwrap();
+              assert_eq!(post.to_board96().unwrap(), r.to_board96().unwrap());
+          }
+          RUST
+          cargo +1.97.1 run --release
+          cargo +1.97.1 tree -e normal,build > "$RUNNER_TEMP/verified/serial-dependencies.txt"
+          if grep -Eq 'rayon|crossbeam' "$RUNNER_TEMP/verified/serial-dependencies.txt"; then exit 1; fi
+          cargo +1.97.1 tree -e normal,build --features gigachess/parallel > "$RUNNER_TEMP/verified/parallel-dependencies.txt"
+          grep -q rayon "$RUNNER_TEMP/verified/parallel-dependencies.txt"
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo +1.88.0 run --release
+          cargo +1.88.0 check --features gigachess/parallel,gigachess/pext
+          cargo +1.88.0 -V > "$RUNNER_TEMP/verified/msrv.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-crate-0.6.0
+          path: ${{ runner.temp }}/verified/
+          retention-days: 90
+          if-no-files-found: error

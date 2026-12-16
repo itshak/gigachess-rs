@@ -7,7 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.5.1] — candidate
+## [0.6.0]
+
+### Added
+
+- Independently authored fused forward replay and exact `MoveEvent` generation
+  under the optional `replay-foundation` feature (`replay::foundation`):
+  - Shared validated start proofs (`ValidatedReplayStart`) and prepared
+    directory setup (`prepare_directory`) for immutable word and little-endian
+    byte streams.
+  - Certified event and position traversal (`replay_fast_events_independent`,
+    `replay_positions_independent`, prepared directory variants, and full-cache
+    `replay_full`).
+  - Checked prefix and complete-record observation with suffix validation and
+    fallible cancellation (`replay_checked_prefix_independent`,
+    `replay_checked_observe_full_independent`).
+  - Direct checked combined move execution and event generation
+    (`Board::play_fast_event_independent`).
+
+### Preserved Contracts
+
+- Preserves the exact 96-byte `Board96` representation, canonical 16-bit
+  `moves2` wire format, all existing 0.5.x public APIs, serial default
+  dependencies (`arrayvec` only), and Rust 1.88 MSRV.
+
+## [0.5.1] — 2026-12-11
 
 ### Performance
 

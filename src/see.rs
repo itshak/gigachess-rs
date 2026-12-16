@@ -55,18 +55,8 @@ struct Position {
 }
 impl Position {
     fn from_board(board: &Board) -> Self {
-        let mut result = Self {
-            roles: [0; 6],
-            colors: [0; 2],
-        };
-        for color in [Color::White, Color::Black] {
-            for role in ROLES {
-                let bits = board.piece_bb(color, role);
-                result.roles[role.index()] |= bits;
-                result.colors[color.index()] |= bits;
-            }
-        }
-        result
+        let (roles, colors) = board.exchange_bitplanes();
+        Self { roles, colors }
     }
     fn attackers(self, target: Square, color: Color) -> u64 {
         let p = self.roles;

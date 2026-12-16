@@ -79,6 +79,7 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
     }
 
     let mut board = Board::empty();
+    let mut piece_hash = 0u64;
 
     // 1) Piece placement: ranks 8..1, '/' separated, bytes direct (no `chars` UTF-8 decode,
     //    no `to_digit` — branchless byte compare, like `ultrachess` `144ns` path).
@@ -111,6 +112,9 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
         }
         let sq = (rank as u8) * 8 + file as u8;
         board.put_piece_no_hash(sq, code);
+        // Placement already has the exact piece and square; fold the key
+        // now rather than rediscovering pieces from the completed board.
+        piece_hash ^= crate::zobrist::piece_key_indices((code / 6) as usize, (code % 6) as usize, sq);
         file += 1;
     }
     if rank != 0 || file != 8 {
@@ -128,53 +132,33 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
     //    of the color on its back rank on that side of the king (X-FEN);
     //    file letters (Shredder-FEN, uppercase = White) name the rook file
     //    directly. Rights are stored with the rook square backing each.
-    //    Fast path for standard (king on e1/e8, rooks on a/h): directly map
-    //    K→h1/a1 etc. without scanning `piece_bb` (ultrachess parity, saves
-    //    `rooks.leading_zeros` per `KQkq` letter on `M1` `ARM`).
+    //    Resolve each right once; a corner rook on the standard king rank
+    //    is already the outermost rook on that side.
     let mut castling = 0u8;
     let mut castle_rook_sq = [0u8; 4];
-    let is_standard_king =
-        board.king_square(Color::White).0 == 4 && board.king_square(Color::Black).0 == 60;
-    let is_standard_castling_field = castling_field
-        .bytes()
-        .all(|b| matches!(b, b'K' | b'Q' | b'k' | b'q' | b'-'));
-    let use_fast_standard = is_standard_king
-        && is_standard_castling_field
-        && castling_field.bytes().all(|b| {
-            let (color, sq) = match b {
-                b'K' => (Color::White, 7),
-                b'Q' => (Color::White, 0),
-                b'k' => (Color::Black, 63),
-                b'q' => (Color::Black, 56),
-                _ => return true,
-            };
-            board.piece_bb(color, Role::Rook) & (1u64 << sq) != 0
-        });
     if castling_field != "-" {
         for b in castling_field.bytes() {
             let (right, rook_sq) = match b {
                 b'K' | b'Q' | b'k' | b'q' => {
-                    if use_fast_standard {
-                        // Standard fixed squares: h1/a1/h8/a8, no scan
-                        let (right, sq) = match b {
-                            b'K' => (0, 7),
-                            b'Q' => (1, 0),
-                            b'k' => (2, 63),
-                            _ => (3, 56),
-                        };
-                        (right, sq)
+                    let (color, kingside, right, corner) = match b {
+                        b'K' => (Color::White, true, 0, 7),
+                        b'Q' => (Color::White, false, 1, 0),
+                        b'k' => (Color::Black, true, 2, 63),
+                        _ => (Color::Black, false, 3, 56),
+                    };
+                    let ksq = board.king_square(color).0;
+                    let rooks = board.piece_bb(color, Role::Rook);
+                    // A corner rook on the king's rank is necessarily the
+                    // outermost rook on that side. Resolve each letter once,
+                    // including mixed X-FEN/Shredder-FEN fields.
+                    if ksq == (if color == Color::White { 4 } else { 60 })
+                        && rooks & (1u64 << corner) != 0
+                    {
+                        (right, corner)
                     } else {
-                        let (color, kingside) = match b {
-                            b'K' => (Color::White, true),
-                            b'Q' => (Color::White, false),
-                            b'k' => (Color::Black, true),
-                            _ => (Color::Black, false),
-                        };
-                        let ksq = board.king_square(color).0;
                         let rank = ksq >> 3;
                         // Outermost rook of the color on its back rank.
-                        let rooks = board.piece_bb(color, Role::Rook)
-                            & crate::types::RANK_BB[rank as usize];
+                        let rooks = rooks & crate::types::RANK_BB[rank as usize];
                         if rooks == 0 {
                             return Err(FenError(
                                 "castling letter with no rook on the king's rank".into(),
@@ -190,22 +174,7 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
                                 "castling letter with no rook on that side of the king".into(),
                             ));
                         }
-                        (
-                            if kingside {
-                                if color == Color::White {
-                                    0
-                                } else {
-                                    2
-                                }
-                            } else {
-                                if color == Color::White {
-                                    1
-                                } else {
-                                    3
-                                }
-                            },
-                            rook_sq,
-                        )
+                        (right, rook_sq)
                     }
                 }
                 b'A'..=b'H' => {
@@ -319,7 +288,7 @@ fn parse_fen_with_legality(fen: &str, require_reachable: bool) -> Result<Board, 
         return Err(FenError("side not to move king is in check".into()));
     }
 
-    board.set_state(turn, castling, castle_rook_sq, ep, halfmove, fullmove);
+    board.set_fen_state(turn, castling, castle_rook_sq, ep, halfmove, fullmove, piece_hash);
     Ok(board)
 }
 
