@@ -1,0 +1,23 @@
+{
+  "version": "0.6.0",
+  "source": "a3059a2fa81316e9c7fec5fb15c30c68adf66e0c",
+  "qualification_run": "49686339205",
+  "archive_sha256": "3b09ff077ebd66cddb3a28e73fc522fce514b41f7322c371d50dd74d60deca77",
+  "frozen_candidate": "acf459babe8590003ef8ce5e53a12f8da51806fd",
+  "frozen_candidate_archive_sha256": "bd3aec418db307d4c48fe3f93bcd91587c67df4a1ed5b342705b1386d745c1c4",
+  "dossier_repo": "forceply/release-reviews",
+  "dossier_branch": "benchmark/gigachess-060-d22-remediation",
+  "dossier_commit": "711d346d0d2b8e0f9744e7bc1262de12478afb8b",
+  "dossier_sha256": "d9f2c6a8a06cbd31b719a47e6ee2a92143048a0780b578058e4f301e2c10a630",
+  "platform_runs": {
+    "linux_macos_msrv": "49635374898",
+    "windows": "49653051815"
+  },
+  "downstream_runs": {
+    "chessdb_cbvault_100k_1m": "49657043172",
+    "plybyte_100k": "49655851121",
+    "plybyte_1m": "49675008925",
+    "scidvault_100k_1m_and_counts": "49658516772"
+  },
+  "owner_approval": "Explicit owner approval recorded in issue #49 (#issuecomment-7748153674) and coordinating release session on 2026-12-16."
+}
